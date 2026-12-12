@@ -19,6 +19,7 @@ import {
 } from "react-icons/fi";
 import api from "../../api";
 import { toast, Toaster } from "react-hot-toast";
+import SummaryStatCard from "../SummaryStatCard";
 
 const getOrderDisplayId = (order) =>
     order?.order_id || `ORD${String(order?.id ?? "").padStart(5, "0")}`;
@@ -269,25 +270,19 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
             {/* Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                    { label: "Total Orders", value: filteredOrders.length, icon: <FiPackage />, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-100", status: "All" },
-                    { label: "Pending", value: orders.filter(o => ['Order Placed', 'Processing', 'New'].includes(normalizeStatus(o.status))).length, icon: <FiClock />, color: "text-amber-500", bg: "bg-amber-50", border: "border-amber-100", status: "Order Placed" },
-                    { label: "In Transit", value: orders.filter(o => ['Shipping', 'Out for Delivery', 'Shipped', 'Packing', 'Ready to Deliver'].includes(normalizeStatus(o.status))).length, icon: <FiTruck />, color: "text-indigo-500", bg: "bg-indigo-50", border: "border-indigo-100", status: "Shipping" },
-                    { label: "Delivered", value: orders.filter(o => normalizeStatus(o.status) === 'Delivered').length, icon: <FiCheckCircle />, color: "text-emerald-500", bg: "bg-emerald-50", border: "border-emerald-100", status: "Delivered" }
-                ].map((stat, index) => (
-                    <button
-                        key={index}
+                    { label: "Total Orders", value: filteredOrders.length, icon: <FiPackage size={22} />, status: "All", gradient: "linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)", shadow: "0 10px 32px rgba(71,118,230,0.28)", bars: [35, 55, 42, 68, 51, 72, 90] },
+                    { label: "Pending", value: orders.filter(o => ['Order Placed', 'Processing', 'New'].includes(normalizeStatus(o.status))).length, icon: <FiClock size={22} />, status: "Order Placed", gradient: "linear-gradient(135deg, #f7971e 0%, #ffd200 100%)", shadow: "0 10px 32px rgba(240,150,30,0.25)", bars: [45, 62, 38, 72, 55, 80, 66], darkText: true },
+                    { label: "In Transit", value: orders.filter(o => ['Shipping', 'Out for Delivery', 'Shipped', 'Packing', 'Ready to Deliver'].includes(normalizeStatus(o.status))).length, icon: <FiTruck size={22} />, status: "Shipping", gradient: "linear-gradient(135deg, #f953c6 0%, #b91d73 100%)", shadow: "0 10px 32px rgba(249,83,198,0.23)", bars: [30, 48, 62, 44, 75, 58, 88] },
+                    { label: "Delivered", value: orders.filter(o => normalizeStatus(o.status) === 'Delivered').length, icon: <FiCheckCircle size={22} />, status: "Delivered", gradient: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)", shadow: "0 10px 32px rgba(17,153,142,0.28)", bars: [42, 34, 62, 55, 78, 64, 86] }
+                ].map((stat) => (
+                    <SummaryStatCard
+                        key={stat.status}
+                        {...stat}
+                        value={loading ? "-" : stat.value}
+                        badge="Click to filter"
+                        active={activeStatus === stat.status}
                         onClick={() => setActiveStatus(stat.status)}
-                        className={`bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 group hover:shadow-md transition-all text-left w-full
-                        ${activeStatus === stat.status ? 'border-blue-500 bg-blue-50/10' : 'border-gray-100'}`}
-                    >
-                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl shadow-sm border ${stat.bg} ${stat.color} ${stat.border} group-hover:scale-105 transition-transform shrink-0`}>
-                            {stat.icon}
-                        </div>
-                        <div className="truncate">
-                            <p className="text-xs font-semibold text-gray-500 truncate mb-1">{stat.label}</p>
-                            <h3 className="text-2xl font-bold text-gray-800">{loading ? '-' : stat.value}</h3>
-                        </div>
-                    </button>
+                    />
                 ))}
             </div>
 

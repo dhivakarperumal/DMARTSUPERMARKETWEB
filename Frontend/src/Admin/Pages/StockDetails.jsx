@@ -17,6 +17,7 @@ import {
     FiList
 } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
+import SummaryStatCard from "../SummaryStatCard";
 
 const StockDetails = () => {
     const navigate = useNavigate();
@@ -259,33 +260,31 @@ const StockDetails = () => {
 
             {/* Stock Alerts Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div className="bg-white p-6 rounded-[2rem] border-2 border-amber-100 shadow-sm flex items-center gap-4">
-                    <div className="w-12 h-12 bg-amber-50 text-amber-500 rounded-2xl flex items-center justify-center text-xl shadow-sm">
-                        <FiAlertCircle />
-                    </div>
-                    <div>
-                        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Low Stock Alerts</p>
-                        <p className="text-2xl font-black text-slate-800">{lowStockCount} items</p>
-                    </div>
-                </div>
-                <div className="bg-white p-6 rounded-[2rem] border-2 border-red-100 shadow-sm flex items-center gap-4">
-                    <div className="w-12 h-12 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center text-xl shadow-sm">
-                        <FiTrendingDown />
-                    </div>
-                    <div>
-                        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Out of Stock</p>
-                        <p className="text-2xl font-black text-slate-800">{outOfStockCount} items</p>
-                    </div>
-                </div>
-                <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm flex items-center gap-4">
-                    <div className="w-12 h-12 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center text-xl shadow-sm">
-                        <FiPackage />
-                    </div>
-                    <div>
-                        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Inventory Value</p>
-                        <p className="text-2xl font-black text-slate-800">₹{totalInventoryValue.toLocaleString()}</p>
-                    </div>
-                </div>
+                <SummaryStatCard
+                    label="Low Stock Alerts"
+                    value={lowStockCount}
+                    icon={<FiAlertCircle size={22} />}
+                    gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+                    shadow="0 10px 32px rgba(240,150,30,0.25)"
+                    badge="Items below threshold"
+                    darkText
+                />
+                <SummaryStatCard
+                    label="Out of Stock"
+                    value={outOfStockCount}
+                    icon={<FiTrendingDown size={22} />}
+                    gradient="linear-gradient(135deg, #f953c6 0%, #b91d73 100%)"
+                    shadow="0 10px 32px rgba(249,83,198,0.23)"
+                    badge="Zero stock items"
+                />
+                <SummaryStatCard
+                    label="Total Inventory Value"
+                    value={`₹${totalInventoryValue.toLocaleString()}`}
+                    icon={<FiPackage size={22} />}
+                    gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+                    shadow="0 10px 32px rgba(71,118,230,0.28)"
+                    badge="Current valuation"
+                />
             </div>
 
             {/* Controls */}

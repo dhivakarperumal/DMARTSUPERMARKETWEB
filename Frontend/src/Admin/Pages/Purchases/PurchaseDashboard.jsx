@@ -3,8 +3,9 @@ import api from "../../../api";
 import {
   FiShoppingBag, FiTrendingUp, FiUsers, FiClock,
   FiCheckCircle, FiAlertCircle, FiDollarSign, FiRefreshCw,
-  FiPackage, FiArrowUp, FiArrowDown
+  FiPackage
 } from "react-icons/fi";
+import SummaryStatCard from "../../SummaryStatCard";
 
 /* ─── Mini Bar Chart (pure CSS) ─── */
 const BarChart = ({ data, color = "#6366f1" }) => {
@@ -46,26 +47,6 @@ const BarChart = ({ data, color = "#6366f1" }) => {
     </div>
   );
 };
-
-/* ─── Stat Card ─── */
-const StatCard = ({ label, value, sub, icon: Icon, color, trend }) => (
-  <div className={`bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition-shadow group`}>
-    <div className="flex justify-between items-start mb-3">
-      <div className={`w-10 h-10 ${color} rounded-xl flex items-center justify-center shadow-sm`}>
-        <Icon size={18} className="text-white" />
-      </div>
-      {trend !== undefined && (
-        <div className={`flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full ${trend >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
-          {trend >= 0 ? <FiArrowUp size={10}/> : <FiArrowDown size={10}/>}
-          {Math.abs(trend)}%
-        </div>
-      )}
-    </div>
-    <p className="text-2xl font-black text-slate-800 leading-tight">{value}</p>
-    <p className="text-xs font-bold text-gray-500 mt-1">{label}</p>
-    {sub && <p className="text-[10px] text-gray-400 mt-0.5">{sub}</p>}
-  </div>
-);
 
 const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const fmtNum = (n) => Number(n || 0).toLocaleString('en-IN');
@@ -123,7 +104,7 @@ const PurchaseDashboard = () => {
   const s = stats || {};
 
   return (
-    <div className="p-4 md:p-8 min-h-screen bg-slate-50 pb-20">
+    <div className="p-2 md:p-2 min-h-screen bg-slate-50 pb-20">
 
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
@@ -145,18 +126,18 @@ const PurchaseDashboard = () => {
 
       {/* ─── KPI Cards Row 1 ─── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Today's Purchases" value={fmt(s.today?.amount)} sub={`${fmtNum(s.today?.count)} invoices`} icon={FiShoppingBag} color="bg-gradient-to-br from-indigo-500 to-indigo-600" />
-        <StatCard label="This Week" value={fmt(s.week?.amount)} sub={`${fmtNum(s.week?.count)} invoices`} icon={FiTrendingUp} color="bg-gradient-to-br from-violet-500 to-violet-600" />
-        <StatCard label="This Month" value={fmt(s.month?.amount)} sub={`${fmtNum(s.month?.count)} invoices`} icon={FiPackage} color="bg-gradient-to-br from-blue-500 to-blue-600" />
-        <StatCard label="Total Purchases" value={fmt(s.total?.amount)} sub={`${fmtNum(s.total?.count)} all time`} icon={FiDollarSign} color="bg-gradient-to-br from-cyan-500 to-cyan-600" />
+        <SummaryStatCard label="Today's Purchases" value={fmt(s.today?.amount)} badge={`${fmtNum(s.today?.count)} invoices`} icon={<FiShoppingBag size={22} />} gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)" shadow="0 10px 32px rgba(17,153,142,0.28)" />
+        <SummaryStatCard label="This Week" value={fmt(s.week?.amount)} badge={`${fmtNum(s.week?.count)} invoices`} icon={<FiTrendingUp size={22} />} gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)" shadow="0 10px 32px rgba(71,118,230,0.28)" />
+        <SummaryStatCard label="This Month" value={fmt(s.month?.amount)} badge={`${fmtNum(s.month?.count)} invoices`} icon={<FiPackage size={22} />} gradient="linear-gradient(135deg, #f953c6 0%, #b91d73 100%)" shadow="0 10px 32px rgba(249,83,198,0.23)" />
+        <SummaryStatCard label="Total Purchases" value={fmt(s.total?.amount)} badge={`${fmtNum(s.total?.count)} all time`} icon={<FiDollarSign size={22} />} gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)" shadow="0 10px 32px rgba(240,150,30,0.25)" darkText />
       </div>
 
       {/* ─── KPI Cards Row 2 ─── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <StatCard label="Outstanding Balance" value={fmt(s.outstanding)} sub="Due to suppliers" icon={FiAlertCircle} color="bg-gradient-to-br from-red-500 to-red-600" />
-        <StatCard label="Total Paid" value={fmt(s.paid)} sub="Across all invoices" icon={FiCheckCircle} color="bg-gradient-to-br from-emerald-500 to-emerald-600" />
-        <StatCard label="Pending Orders" value={fmtNum(s.pendingPOs)} sub="Purchase orders" icon={FiClock} color="bg-gradient-to-br from-amber-500 to-amber-600" />
-        <StatCard label="Total Suppliers" value={fmtNum(s.suppliers)} sub="Active suppliers" icon={FiUsers} color="bg-gradient-to-br from-pink-500 to-pink-600" />
+        <SummaryStatCard label="Outstanding Balance" value={fmt(s.outstanding)} badge="Due to suppliers" icon={<FiAlertCircle size={22} />} gradient="linear-gradient(135deg, #e53935 0%, #b31217 100%)" shadow="0 10px 32px rgba(179,18,23,0.24)" />
+        <SummaryStatCard label="Total Paid" value={fmt(s.paid)} badge="Across all invoices" icon={<FiCheckCircle size={22} />} gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)" shadow="0 10px 32px rgba(17,153,142,0.28)" />
+        <SummaryStatCard label="Pending Orders" value={fmtNum(s.pendingPOs)} badge="Purchase orders" icon={<FiClock size={22} />} gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)" shadow="0 10px 32px rgba(240,150,30,0.25)" darkText />
+        <SummaryStatCard label="Total Suppliers" value={fmtNum(s.suppliers)} badge="Active suppliers" icon={<FiUsers size={22} />} gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)" shadow="0 10px 32px rgba(71,118,230,0.28)" />
       </div>
 
       {/* ─── Charts Row ─── */}

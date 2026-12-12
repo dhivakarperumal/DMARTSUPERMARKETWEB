@@ -19,11 +19,25 @@ import {
 } from "react-icons/fi";
 import { compressAndUpload } from "../../utils/uploadService";
 import { toast, Toaster } from "react-hot-toast";
+import SummaryStatCard from "../SummaryStatCard";
+
+const isCategoryActive = (category) =>
+    category.show_in_navbar !== false &&
+    category.show_in_navbar !== 0 &&
+    category.show_in_navbar !== "0";
 
 const Category = () => {
     // ---- Global State ----
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
+    const categoryCounts = useMemo(() => {
+        const active = categories.filter(isCategoryActive).length;
+        return {
+            total: categories.length,
+            active,
+            inactive: categories.length - active
+        };
+    }, [categories]);
 
     const fetchCategories = async () => {
         try {
@@ -67,7 +81,7 @@ const Category = () => {
     const openNavbarPopup = () => {
         // Initialise checkboxes from current categories state
         const initial = {};
-        categories.forEach(c => { initial[c.catId] = c.show_in_navbar !== false; });
+        categories.forEach(c => { initial[c.catId] = isCategoryActive(c); });
         setNavbarChecked(initial);
         setNavbarPopupOpen(true);
     };
@@ -267,7 +281,7 @@ const Category = () => {
             description: category.description,
             subcategory: "",
             image: Array.isArray(category.images) ? category.images[0] || "" : category.images || "",
-            show_in_navbar: category.show_in_navbar !== false
+            show_in_navbar: isCategoryActive(category)
         });
         setSubcategories(category.subcategory || []);
         setIsEditing(true);
@@ -278,6 +292,20 @@ const Category = () => {
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <Toaster position="top-right" />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {[
+                    { label: "Total Categories", value: categoryCounts.total, badge: "All categories", icon: <FiGrid size={22} />, gradient: "linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)", shadow: "0 10px 32px rgba(71,118,230,0.28)" },
+                    { label: "Active", value: categoryCounts.active, badge: "Shown in navbar", icon: <FiEye size={22} />, gradient: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)", shadow: "0 10px 32px rgba(17,153,142,0.28)" },
+                    { label: "Inactive", value: categoryCounts.inactive, badge: "Hidden from navbar", icon: <FiEyeOff size={22} />, gradient: "linear-gradient(135deg, #f953c6 0%, #b91d73 100%)", shadow: "0 10px 32px rgba(249,83,198,0.23)" }
+                ].map((stat) => (
+                    <SummaryStatCard
+                        key={stat.label}
+                        {...stat}
+                        value={loading ? "—" : stat.value}
+                        bars={[42, 58, 38, 72, 54, 80, 92]}
+                    />
+                ))}
+            </div>
             {/* Header Section */}
             <div className="bg-white flex items-center justify-between rounded-[2rem] border border-gray-100 shadow-sm p-4 md:p-5 flex flex-col md:flex-row gap-4 items-center">
                 <div>

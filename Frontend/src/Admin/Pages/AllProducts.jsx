@@ -22,6 +22,7 @@ import {
     FiDatabase,
     FiDownload
 } from "react-icons/fi";
+import SummaryStatCard from "../SummaryStatCard";
 
 const AllProducts = () => {
     const navigate = useNavigate();
@@ -335,78 +336,65 @@ const AllProducts = () => {
             ) : (
                 <>
                     {/* ── Premium Stats Cards ── */}
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
                         {[
                             {
                                 label: "Total Products",
                                 value: stats.total,
                                 sub: "In catalog",
                                 icon: <FiBox size={20} />,
-                                gradient: "from-blue-500 to-blue-600",
-                                ring: "ring-blue-100",
+                                gradient: "linear-gradient(135deg, #f7971e 0%, #ffd200 100%)",
+                                shadow: "0 10px 32px rgba(240,150,30,0.25)",
                                 pct: 100,
-                                barColor: "bg-blue-400"
+                                bars: [40, 55, 38, 68, 51, 74, 88],
+                                darkText: true
                             },
                             {
                                 label: "Combos",
                                 value: stats.combos,
                                 sub: stats.total > 0 ? `${Math.round((stats.combos/stats.total)*100)}% of catalog` : "0%",
                                 icon: <FiLayout size={20} />,
-                                gradient: "from-indigo-500 to-indigo-600",
-                                ring: "ring-indigo-100",
+                                gradient: "linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)",
+                                shadow: "0 10px 32px rgba(71,118,230,0.28)",
                                 pct: stats.total > 0 ? (stats.combos/stats.total)*100 : 0,
-                                barColor: "bg-indigo-400"
+                                bars: [30, 48, 62, 42, 75, 58, 86]
                             },
                             {
                                 label: "Active",
                                 value: stats.active,
                                 sub: stats.total > 0 ? `${Math.round((stats.active/stats.total)*100)}% of catalog` : "0%",
                                 icon: <FiCheckCircle size={20} />,
-                                gradient: "from-emerald-500 to-emerald-600",
-                                ring: "ring-emerald-100",
+                                gradient: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)",
+                                shadow: "0 10px 32px rgba(17,153,142,0.28)",
                                 pct: stats.total > 0 ? (stats.active/stats.total)*100 : 0,
-                                barColor: "bg-emerald-400"
+                                bars: [50, 42, 70, 58, 82, 64, 90]
                             },
                             {
                                 label: "Low Stock",
                                 value: stats.lowStock,
                                 sub: "Need restocking",
                                 icon: <FiAlertCircle size={20} />,
-                                gradient: "from-amber-400 to-amber-500",
-                                ring: "ring-amber-100",
+                                gradient: "linear-gradient(135deg, #f953c6 0%, #b91d73 100%)",
+                                shadow: "0 10px 32px rgba(249,83,198,0.23)",
                                 pct: stats.total > 0 ? (stats.lowStock/stats.total)*100 : 0,
-                                barColor: "bg-amber-400"
+                                bars: [44, 60, 36, 74, 54, 82, 66]
                             },
                             {
                                 label: "Out of Stock",
                                 value: stats.outOfStock,
                                 sub: "Urgent attention",
                                 icon: <FiXCircle size={20} />,
-                                gradient: "from-rose-500 to-rose-600",
-                                ring: "ring-rose-100",
+                                gradient: "linear-gradient(135deg, #e53935 0%, #b31217 100%)",
+                                shadow: "0 10px 32px rgba(179,18,23,0.24)",
                                 pct: stats.total > 0 ? (stats.outOfStock/stats.total)*100 : 0,
-                                barColor: "bg-rose-400"
+                                bars: [62, 46, 70, 42, 78, 56, 86]
                             },
-                        ].map((stat, i) => (
-                            <div key={i} className="group bg-white rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 overflow-hidden">
-                                <div className="p-5 md:p-6">
-                                    <div className="flex items-start justify-between mb-4">
-                                        <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center text-white shadow-lg ring-4 ${stat.ring} group-hover:scale-110 transition-transform duration-300`}>
-                                            {stat.icon}
-                                        </div>
-                                        <span className="text-[9px] font-black uppercase tracking-widest text-gray-300 bg-gray-50 border border-gray-100 px-2 py-1 rounded-lg">
-                                            {stat.pct.toFixed(0)}%
-                                        </span>
-                                    </div>
-                                    <p className="text-3xl font-black text-slate-800 leading-none tabular-nums">{stat.value}</p>
-                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1.5">{stat.label}</p>
-                                    <p className="text-[10px] text-gray-300 font-bold mt-0.5">{stat.sub}</p>
-                                </div>
-                                {/* Progress bar at bottom */}
-                                <div className="h-1 bg-gray-50">
-                                    <div className={`h-full ${stat.barColor} transition-all duration-700 rounded-full`} style={{width: `${stat.pct}%`}} />
-                                </div>
-                            </div>
+                        ].map((stat) => (
+                            <SummaryStatCard
+                                key={stat.label}
+                                {...stat}
+                                badge={`${stat.pct.toFixed(0)}% · ${stat.sub}`}
+                            />
                         ))}
                     </div>
 
