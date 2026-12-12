@@ -132,8 +132,6 @@ const createOrder = async (req, res) => {
             pickup_date, pickup_time, pickup_person_name, pickup_person_phone
         } = req.body || {};
 
-        const order_id = 'ORD-' + Date.now() + Math.floor(Math.random() * 1000);
-
         let shippingData = null;
         if (shipping_address) {
             shippingData = JSON.stringify(shipping_address);
@@ -188,12 +186,12 @@ const createOrder = async (req, res) => {
 
         await connection.beginTransaction();
 
-        await connection.query(`
+        const [orderInsertResult] = await connection.query(`
             INSERT INTO orders (unique_id, order_id, user_id, customer_name, customer_phone, customer_email, order_type, payment_method, payment_status, payment_id, shipping_address, total_amount, status, delivery_charge, distance_km, coupon_code, coupon_discount, subtotal_before_discount, pickup_date, pickup_time, pickup_person_name, pickup_person_phone, created_by, updated_by)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `, [
             unique_id,
-            order_id,
+            unique_id,
             user_id || null,
             customer_name,
             customer_phone || '',
@@ -217,6 +215,12 @@ const createOrder = async (req, res) => {
             created_by,
             updated_by
         ]);
+
+        const order_id = `ORD${String(orderInsertResult.insertId).padStart(5, '0')}`;
+        await connection.query(
+            "UPDATE orders SET order_id = ? WHERE id = ?",
+            [order_id, orderInsertResult.insertId]
+        );
 
         const [orderItemCols] = await connection.query("SHOW COLUMNS FROM order_items LIKE 'image'");
         const orderItemColsSet = new Set(orderItemCols.map((col) => col.Field));

@@ -147,7 +147,7 @@ const catDots = ["bg-green-500", "bg-blue-500", "bg-yellow-500", "bg-orange-500"
 /* ═══════════════════════════════════════ COMPONENT ═══════════════════════════════════════ */
 const Dashboard = () => {
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { profileName } = useAuth();
     const { dashboardData, setDashboardCached } = useAdmin();
     const [loading, setLoading] = useState(!dashboardData);
 
@@ -260,22 +260,31 @@ const Dashboard = () => {
         <div className="space-y-4 pb-10 font-sans text-gray-900">
             <Toaster position="top-right" />
 
-            {/* ══ PAGE HEADER ══ */}
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <div className="relative">
-                    <h1 className="text-2xl font-black text-gray-900 flex items-center gap-2">
-                        Hello, Admin! <span>👋</span>
-                    </h1>
-                    <p className="text-sm text-gray-500 mt-0.5">
-                        Welcome back, <span className="text-[#3a8b28] font-bold">Admin!</span> Here's what's happening with your store today.
-                    </p>
+            {/* ══ WELCOME BANNER ══ */}
+            <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-r from-[#063d27] via-[#0b6635] to-[#238b3d] p-6 text-white shadow-lg sm:p-8">
+                <div aria-hidden="true" className="absolute -right-12 -top-24 h-64 w-64 rounded-full bg-lime-300/10" />
+                <div aria-hidden="true" className="absolute -bottom-28 right-36 h-56 w-56 rounded-full bg-white/5" />
+                <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="max-w-2xl">
+                        <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-green-50">
+                            <Calendar className="h-3.5 w-3.5" />
+                            {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                        </p>
+                        <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+                            Welcome back, {profileName || "Admin"} <span aria-hidden="true">👋</span>
+                        </h1>
+                        <p className="mt-2 text-sm text-green-50/85 sm:text-base">
+                            Here’s a quick look at your store. Let’s make today a great one.
+                        </p>
+                    </div>
+                    <Link
+                        to="/admin/orders/all"
+                        className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-3 text-sm font-bold text-emerald-800 shadow-md transition hover:bg-green-50 sm:self-auto"
+                    >
+                        View orders <ArrowRight className="h-4 w-4" />
+                    </Link>
                 </div>
-                {/* <div className="flex items-center gap-2 border border-gray-200 bg-white rounded-xl px-4 py-2.5 text-sm text-gray-600 font-semibold shadow-sm shrink-0 cursor-pointer hover:shadow-md transition-shadow">
-                    <Calendar className="w-4 h-4 text-gray-400" />
-                    May 24 - May 30, 2025
-                    <ChevronDown className="w-4 h-4 text-gray-400" />
-                </div> */}
-            </div>
+            </section>
 
             {/* ══ STAT CARDS ══ */}
             <style>{`
@@ -735,14 +744,14 @@ const Dashboard = () => {
                 }
             `}</style>
 
-            {/* <div style={{ background: "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)", borderRadius: 24, padding: "20px 20px 22px", border: "1px solid #e2e8f0", boxShadow: "0 2px 20px rgba(0,0,0,0.04)" }}>
+            <div style={{ background: "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)", borderRadius: 24, padding: "20px 20px 22px", border: "1px solid #e2e8f0", boxShadow: "0 2px 20px rgba(0,0,0,0.04)" }}>
                 
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
                     <div>
                         <p className="qa-section-title">⚡ Quick Access</p>
                         <p className="qa-section-sub">Jump to any section instantly</p>
                     </div>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b", background: "#e2e8f0", borderRadius: 999, padding: "3px 10px" }}>10 shortcuts</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b", background: "#e2e8f0", borderRadius: 999, padding: "3px 10px" }}>8 shortcuts</span>
                 </div>
 
               
@@ -814,7 +823,7 @@ const Dashboard = () => {
                     
 
                 </div>
-            </div> */}
+            </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
 

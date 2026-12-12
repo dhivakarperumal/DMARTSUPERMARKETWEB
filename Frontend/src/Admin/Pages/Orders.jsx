@@ -19,6 +19,9 @@ import {
 import api from "../../api";
 import { toast, Toaster } from "react-hot-toast";
 
+const getOrderDisplayId = (order) =>
+    order?.order_id || `ORD${String(order?.id ?? "").padStart(5, "0")}`;
+
 const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
     const [searchTerm, setSearchTerm] = useState("");
     const { ordersCache, setOrdersCache } = useAdmin();
@@ -33,6 +36,7 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
     const [showModal, setShowModal] = useState(false);
     const [modalData, setModalData] = useState({
         orderId: null,
+        orderReference: "",
         status: "",
         tracking: "",
         courier: "",
@@ -119,6 +123,7 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
         if (normalizedNext === "Shipping" || normalizedNext === "Cancelled") {
             setModalData({
                 orderId: order.id,
+                orderReference: getOrderDisplayId(order),
                 status: normalizedNext,
                 tracking: "",
                 courier: "",
@@ -373,7 +378,7 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                                         <tr key={order.id} className={`transition-colors group ${order.delivery_method === 'pickup' || order.order_type === 'Pickup' ? 'bg-amber-50/30 hover:bg-amber-50/40' : 'hover:bg-blue-50/30'}`}>
                                             <td className="px-5 py-4 align-top">
                                                 <div className="flex flex-col gap-0.5">
-                                                    <p className="text-gray-900 font-bold">#ORD-0{order.id}</p>
+                                                    <p className="text-gray-900 font-bold">#{getOrderDisplayId(order)}</p>
                                                     <p className="text-xs text-gray-500">
                                                         {order.created_at ? new Date(order.created_at).toLocaleDateString() : 'Unknown'}
                                                     </p>
@@ -539,7 +544,7 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                                 <FiX size={20} />
                             </button>
                             <h3 className="text-xl font-black tracking-tight">{modalData.status} Pipeline Meta</h3>
-                            <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest mt-1 italic">Order Ref: #ORD-0{modalData.orderId}</p>
+                            <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest mt-1 italic">Order Ref: #{modalData.orderReference}</p>
                         </div>
 
                         <form onSubmit={handleModalSubmit} className="p-8 space-y-6">

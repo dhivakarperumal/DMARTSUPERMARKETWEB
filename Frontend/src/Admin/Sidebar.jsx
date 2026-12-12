@@ -275,7 +275,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
 
                   {/* Sub Menu */}
                   {!collapsed && (
-                    <div id={`submenu-${item.label.replace(/\s+/g, "-")}`} aria-hidden={!isMenuOpen} className={`overflow-hidden transition-all duration-300 ${isMenuOpen ? "max-h-60 opacity-100 mt-1" : "max-h-0 opacity-0"}`}>
+                    <div id={`submenu-${item.label.replace(/\s+/g, "-")}`} aria-hidden={!isMenuOpen} className={`overflow-hidden transition-all duration-300 ${isMenuOpen ? "max-h-[48rem] opacity-100 mt-1" : "max-h-0 opacity-0"}`}>
                       <div className="sidebar-submenu ml-5 pl-4 space-y-1 py-1.5">
                         {item.children.map((sub) => {
                           const isActive = location.pathname === sub.path || (sub.path !== "/admin" && location.pathname.startsWith(sub.path + "/"));
@@ -285,7 +285,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                               to={sub.path}
                               onClick={() => isOpen && onClose()}
                               className={`
-                                sidebar-submenu-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-bold transition-all duration-200
+                                sidebar-submenu-link flex items-center gap-2.5 px-3 py-3 rounded-lg text-[13px] font-bold transition-all duration-200
                                 ${isActive
                                   ? "sidebar-submenu-active text-white"
                                   : "text-gray-400 hover:text-white hover:bg-white/5"
@@ -348,15 +348,17 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         {/* ===== BOOST SALES CARD ===== */}
         
         {!collapsed && (
-          <div className="mx-4 mb-6 p-2 rounded-xl border border-transparent flex items-center gap-3 bg-transparent cursor-pointer hover:bg-white/5 transition-all">
-            <div className="w-11 h-11 rounded-full bg-gray-200 flex items-center justify-center shrink-0 overflow-hidden border-2 border-[#1b7f29]">
-                <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(profileName || "Admin")}&background=f0faf0&color=3a8b28`} alt={profileName || "Admin"} className="w-full h-full object-cover" />
+          <div className="mx-4 mb-4 flex items-center gap-3 rounded-2xl border border-white/10 border-t-2 border-t-white/25 bg-white/[0.06] p-3 transition-colors hover:bg-white/[0.1]">
+            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-[#59c33f] bg-[#f0faf0] shadow-sm">
+                <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(profileName || "Admin")}&background=f0faf0&color=3a8b28`} alt={profileName || "Admin"} className="h-full w-full object-cover" />
             </div>
             <div className="flex-1 overflow-hidden">
               <h4 className="text-sm font-bold text-white truncate">{profileName || "Admin"}</h4>
-              <p className="text-[10px] text-gray-400 truncate mt-0.5">{email || "admin@gmail.com"}</p>
+              <p className="mt-1 truncate text-xs text-gray-300">{email || "admin@gmail.com"}</p>
             </div>
-            <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/5">
+              <ChevronDown className="h-4 w-4 text-gray-300" />
+            </span>
           </div>
         )}
 

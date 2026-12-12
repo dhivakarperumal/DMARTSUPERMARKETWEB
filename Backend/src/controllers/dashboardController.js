@@ -149,10 +149,10 @@ const getDashboard = async (req, res) => {
     // ────── GET RECENT ORDERS (NON-CANCELLED) ──────
     try {
       const [ordersRows] = await connection.query(
-        "SELECT order_id, customer_name, total_amount, status, created_at FROM orders WHERE status <> 'Cancelled' ORDER BY created_at DESC LIMIT 5"
+        "SELECT id, order_id, customer_name, total_amount, status, created_at FROM orders WHERE status <> 'Cancelled' ORDER BY created_at DESC LIMIT 5"
       );
       recentOrdersData = ordersRows.map(order => ({
-        id: order.order_id || `ORD-${order.id}`,
+        id: order.order_id || `ORD${String(order.id).padStart(5, '0')}`,
         customer: order.customer_name || "Customer",
         amount: formatCurrency(order.total_amount || 0),
         status: order.status || "Delivered",

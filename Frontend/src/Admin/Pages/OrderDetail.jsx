@@ -23,6 +23,7 @@ import { toast, Toaster } from "react-hot-toast";
 const OrderDetail = () => {
     const { id } = useParams();
     const [order, setOrder] = useState(null);
+    const orderReference = order?.order_id || `ORD${String(order?.id ?? "").padStart(5, "0")}`;
     const [loading, setLoading] = useState(true);
     const [updating, setUpdating] = useState(false);
 
@@ -102,7 +103,7 @@ const OrderDetail = () => {
             <img src="${logoUrl}" style="height:70px;" />
             <div style="text-align:right;">
                 <div style="font-size:32px;color:#3b82f6;font-weight:900;text-transform:uppercase;letter-spacing:1px;">Invoice</div>
-                <div style="font-size:14px;color:#94a3b8;font-weight:bold;margin-top:4px;">#ORD-0${order.id}</div>
+                <div style="font-size:14px;color:#94a3b8;font-weight:bold;margin-top:4px;">#${orderReference}</div>
             </div>
           </div>
     
@@ -191,7 +192,7 @@ const OrderDetail = () => {
 
         try {
             doc.open();
-            doc.write(`<!doctype html><html><head><title>Invoice - ORD-0${order.id}</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${html}</body></html>`);
+            doc.write(`<!doctype html><html><head><title>Invoice - ${orderReference}</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${html}</body></html>`);
             doc.close();
         } catch (err) {
             console.error("Error writing to print iframe:", err);
@@ -354,7 +355,7 @@ const OrderDetail = () => {
                     </Link>
                     <div>
                         <div className="flex items-center gap-3">
-                            <h1 className="text-2xl font-black text-slate-800 tracking-tight">Order #ORD-0{order.id}</h1>
+                            <h1 className="text-2xl font-black text-slate-800 tracking-tight">Order #{orderReference}</h1>
                             <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${getStatusStyle(order.status)}`}>
                                 {order.status}
                             </span>
@@ -391,7 +392,7 @@ const OrderDetail = () => {
                         <p className="text-sm font-bold text-gray-500 mt-2 italic">Official Manifest Record</p>
                     </div>
                     <div className="text-right">
-                        <h2 className="text-xl font-black text-slate-800">#ORD-0{order.id}</h2>
+                        <h2 className="text-xl font-black text-slate-800">#{orderReference}</h2>
                         <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">Date: {new Date(order.created_at).toLocaleDateString()}</p>
                     </div>
                 </div>

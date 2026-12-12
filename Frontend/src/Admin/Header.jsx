@@ -58,6 +58,9 @@ const pageTitles = {
   "/admin/videos": "Video Management",
 };
 
+const getOrderDisplayId = (order) =>
+  order?.order_id || `ORD${String(order?.id ?? "").padStart(5, "0")}`;
+
 const Header = ({ onMenuClick }) => {
   const [showDropdown, setShowDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -200,7 +203,7 @@ const Header = ({ onMenuClick }) => {
     setSearchLoading(true);
     const lower = q.toLowerCase().trim();
     const matched = allOrders.filter(o => {
-      const orderId = `ORD-0${o.id}`;
+      const orderId = getOrderDisplayId(o);
       const name = (o.customer_name || "").toLowerCase();
       const phone = (o.customer_phone || "").toLowerCase();
       return (
@@ -381,7 +384,7 @@ const Header = ({ onMenuClick }) => {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2">
                                 <p className="text-xs font-black text-slate-800 truncate">{order.customer_name || "Unknown"}</p>
-                                <span className="text-[9px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded shrink-0">ORD-0{order.id}</span>
+                                <span className="text-[9px] font-black text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded shrink-0">{getOrderDisplayId(order)}</span>
                               </div>
                               <div className="flex items-center gap-2 mt-0.5">
                                 <span className="text-[10px] text-slate-400 font-bold truncate">{order.customer_phone || "No phone"}</span>
@@ -550,7 +553,7 @@ const Header = ({ onMenuClick }) => {
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center justify-between mb-0.5">
-                                    <p className="text-sm font-black text-slate-800 tracking-tight">ORD-0{order.id}</p>
+                                    <p className="text-sm font-black text-slate-800 tracking-tight">{getOrderDisplayId(order)}</p>
                                     <p className="text-[12px] text-blue-600 font-black">₹{Number(order.total_amount).toLocaleString('en-IN')}</p>
                                   </div>
                                   <div className="flex items-center justify-between">
@@ -586,7 +589,7 @@ const Header = ({ onMenuClick }) => {
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center justify-between mb-0.5">
-                                    <p className="text-sm font-black text-slate-800 tracking-tight">#ORD-0{order.id}</p>
+                                    <p className="text-sm font-black text-slate-800 tracking-tight">#{getOrderDisplayId(order)}</p>
                                     <p className="text-[12px] text-slate-600 font-black">₹{Number(order.total_amount).toLocaleString('en-IN')}</p>
                                   </div>
                                   <div className="flex items-center justify-between">

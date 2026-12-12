@@ -275,9 +275,9 @@ const ChatBot = ({ isOpen, onClose }) => {
     }
     setLoading(true);
     try {
-      const match = text.match(/(ORD-\d+)/i) || text.match(/order #?\s*(\d+)/i);
+      const match = text.match(/\b(ORD-?\d+)\b/i) || text.match(/order #?\s*(\d+)/i);
       if (!match) {
-        addMessage({ from: "bot", type: "text", text: "⚠️ I couldn't detect a valid Order ID. Please provide it like 'ORD-1234'." });
+        addMessage({ from: "bot", type: "text", text: "⚠️ I couldn't detect a valid Order ID. Please provide it like 'ORD00001'." });
         setLoading(false);
         return;
       }
