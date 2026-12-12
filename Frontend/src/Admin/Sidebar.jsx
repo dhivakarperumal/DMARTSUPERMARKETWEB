@@ -221,7 +221,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="ml-auto p-1.5 rounded-lg text-gray-400 hover:bg-white/10 lg:hidden"
+            className="absolute right-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-white/15 bg-white/10 p-2 text-white shadow-md transition-colors hover:bg-white/20 lg:hidden"
           >
             <X className="w-4 h-4" />
           </button>
