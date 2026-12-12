@@ -267,26 +267,27 @@ const BannerManagement = () => {
 
             {/* Modal */}
             {isModalOpen && createPortal(
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300 px-4">
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300 px-4">
                     <div
                         className="bg-white w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 max-h-[95vh] overflow-y-auto hide-scrollbar"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="p-8 border-b border-gray-50 flex items-center justify-between bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
+                        <div className="p-8 border-b border-white/10 flex items-center justify-between bg-[#042f1a] text-white sticky top-0 z-10">
                             <div className="flex items-center gap-4">
                                 <div className="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-indigo-500/20">
                                     <FiImage size={24} />
                                 </div>
                                 <div>
-                                    <h3 className="font-black text-slate-800 text-xl uppercase tracking-tighter leading-none">
+                                    <h3 className="font-black text-white text-xl uppercase tracking-tighter leading-none">
                                         {isEditing ? "Refine Creation" : "New Promotion"}
                                     </h3>
-                                    <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1.5 leading-none">Banner Studio</p>
+                                    <p className="text-[10px] text-white/70 font-bold uppercase tracking-widest mt-1.5 leading-none">Banner Studio</p>
                                 </div>
                             </div>
                             <button
                                 onClick={() => setIsModalOpen(false)}
-                                className="p-3 bg-white border border-gray-100 rounded-2xl transition-all text-gray-400 hover:text-red-500 hover:shadow-lg shadow-sm"
+                                aria-label="Close banner form"
+                                className="p-3 rounded-2xl transition-all text-white/70 hover:text-white hover:bg-white/10"
                             >
                                 <FiX size={20} />
                             </button>
@@ -439,7 +440,7 @@ const BannerManagement = () => {
                                 </div>
                             </div>
 
-                            <div className="flex flex-col md:flex-row gap-4 pt-4">
+                            <div className="-mx-8 -mb-8 rounded-b-[2.5rem] bg-[#042f1a] px-8 py-6 flex flex-col md:flex-row gap-4">
                                 {!isEditing && (
                                     <button
                                         type="button"
@@ -453,7 +454,7 @@ const BannerManagement = () => {
                                 <button
                                     type="submit"
                                     disabled={uploading || mobileUploading || !currentBanner.image}
-                                    className={`admin-primary-button flex-[1.5] py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all shadow-2xl active:scale-[0.98] ${uploading || mobileUploading || !currentBanner.image ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-slate-900 hover:bg-black text-white shadow-slate-300'}`}
+                                    className={`admin-primary-button flex-[1.5] py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all shadow-2xl active:scale-[0.98] ${uploading || mobileUploading || !currentBanner.image ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-[#1b7f29] hover:bg-[#166321] text-white shadow-green-900/20'}`}
                                 >
                                     {uploading || mobileUploading ? "Processing..." : isEditing ? "Save Changes" : "Save & Close"}
                                 </button>

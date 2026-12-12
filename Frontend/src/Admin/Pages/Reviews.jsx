@@ -410,21 +410,21 @@ const Reviews = () => {
       {/* ── REPLY MODAL (for table row) ── */}
       {replyModalItem && createPortal(
         <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300"
+          className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300"
           onClick={(e) => e.target === e.currentTarget && setReplyModalItem(null)}
         >
           <div className="w-full max-w-lg bg-white rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-            <div className="relative bg-gradient-to-r from-slate-900 to-indigo-900 px-7 py-5 flex items-center justify-between">
+            <div className="relative bg-[#042f1a] px-7 py-5 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
                   <Reply className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <p className="text-[9px] font-black text-white/40 uppercase tracking-widest">Official Reply</p>
+                  <p className="text-[9px] font-black text-white/70 uppercase tracking-widest">Official Reply</p>
                   <p className="text-sm font-black text-white">Replying to {replyModalItem.user_name}</p>
                 </div>
               </div>
-              <button onClick={() => setReplyModalItem(null)} className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all">
+              <button onClick={() => setReplyModalItem(null)} aria-label="Close reply dialog" className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -447,8 +447,8 @@ const Reviews = () => {
                 autoFocus
               />
             </div>
-            <div className="px-7 py-5 border-t border-slate-100 flex items-center justify-end gap-3">
-              <button onClick={() => setReplyModalItem(null)} className="px-5 py-2.5 text-slate-400 text-xs font-black uppercase tracking-widest hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all">
+            <div className="px-7 py-5 border-t border-white/10 bg-[#042f1a] flex items-center justify-end gap-3">
+              <button onClick={() => setReplyModalItem(null)} className="px-5 py-2.5 text-white/80 text-xs font-black uppercase tracking-widest hover:text-white hover:bg-white/10 rounded-xl transition-all">
                 Cancel
               </button>
               <button
@@ -467,17 +467,17 @@ const Reviews = () => {
       {/* ── ADD REVIEW MODAL ── */}
       {showAddModal && createPortal(
         <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-slate-900/70 backdrop-blur-md animate-in fade-in duration-300"
+          className="fixed inset-0 z-[10000] flex items-center justify-center p-4 sm:p-6 bg-slate-900/70 backdrop-blur-md animate-in fade-in duration-300"
           onClick={(e) => e.target === e.currentTarget && setShowAddModal(false)}
         >
           <div className="relative w-full max-w-2xl bg-white rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col max-h-[92vh]">
-            <div className="relative bg-gradient-to-r from-slate-900 to-indigo-900 px-8 py-6 flex items-center justify-between overflow-hidden">
+            <div className="relative bg-[#042f1a] px-8 py-6 flex items-center justify-between overflow-hidden">
               <div className="absolute right-0 top-0 w-32 h-32 bg-white/5 rounded-full translate-x-1/2 -translate-y-1/2" />
               <div>
-                <p className="text-[9px] font-black text-white/40 uppercase tracking-[0.25em] mb-1">Admin Panel</p>
+                <p className="text-[9px] font-black text-white/70 uppercase tracking-[0.25em] mb-1">Admin Panel</p>
                 <h2 className="text-xl font-black text-white">Create Manual Review</h2>
               </div>
-              <button onClick={() => setShowAddModal(false)} className="w-10 h-10 rounded-2xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white border border-white/10 transition-all">
+              <button onClick={() => setShowAddModal(false)} aria-label="Close create review" className="w-10 h-10 rounded-2xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white border border-white/10 transition-all">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -553,12 +553,12 @@ const Reviews = () => {
               </div>
             </form>
 
-            <div className="p-6 border-t border-slate-100 bg-slate-50/50 flex items-center justify-end gap-3">
-              <button type="button" onClick={() => setShowAddModal(false)} className="px-6 py-3 text-slate-400 text-xs font-black uppercase tracking-widest hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all">
+            <div className="p-6 border-t border-white/10 bg-[#042f1a] flex items-center justify-end gap-3">
+              <button type="button" onClick={() => setShowAddModal(false)} className="px-6 py-3 text-white/80 text-xs font-black uppercase tracking-widest hover:text-white hover:bg-white/10 rounded-xl transition-all">
                 Cancel
               </button>
               <button onClick={handleSubmitNewReview} disabled={submitting}
-                className="admin-primary-button flex items-center gap-2 px-7 py-3 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-indigo-700 shadow-xl shadow-slate-900/20 transition-all active:scale-95 disabled:opacity-50">
+                className="admin-primary-button flex items-center gap-2 px-7 py-3 bg-white text-[#042f1a] rounded-xl text-xs font-black uppercase tracking-widest hover:bg-gray-100 shadow-xl shadow-black/10 transition-all active:scale-95 disabled:opacity-50">
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 {submitting ? "Creating..." : "Create Review"}
               </button>

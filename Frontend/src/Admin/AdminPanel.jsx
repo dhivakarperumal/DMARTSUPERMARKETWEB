@@ -52,7 +52,7 @@ const AdminLayout = () => {
                 </main>
 
                 {/* Footer */}
-                <footer className=" bg-[#042f1a] text-center py-4 mt-10 text-sm text-white">
+                <footer className="text-center py-4 mt-10 text-sm text-gray-500">
                     © {new Date().getFullYear()} Q-Techx Solutions. All rights reserved.
                 </footer>
 

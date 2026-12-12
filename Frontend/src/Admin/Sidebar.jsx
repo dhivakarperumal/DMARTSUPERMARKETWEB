@@ -24,6 +24,7 @@ import {
   FileText,
   Wallet,
   Home,
+  Megaphone,
 } from "lucide-react";
 
 import { useAuth } from "../PrivateRouter/AuthContext";
@@ -103,13 +104,17 @@ const navItems = [
 
   // { path: "/admin/dealer/all", label: "All Dealers", icon: List },
 
-  { path: "/admin/banners", label: "Offers & Discounts", icon: Gift },
-  { path: "/admin/coupons", label: "Coupons", icon: Tag },
-  // { path: "/admin/delivery-charges", label: "Delivery Charges", icon: Truck },
-  { path: "/admin/reports", label: "Reports", icon: BarChart3 },
-  // { path: "/admin/banners", label: "Banners", icon: Image },
-  { path: "/admin/reviews", label: "Reviews", icon: Star },
-  { path: "/admin/videos", label: "Videos Management", icon: Video },
+  {
+    label: "Marketing",
+    icon: Megaphone,
+    children: [
+      { path: "/admin/banners", label: "Offers & Discounts", icon: Gift },
+      { path: "/admin/coupons", label: "Coupons", icon: Tag },
+      { path: "/admin/reports", label: "Reports", icon: BarChart3 },
+      { path: "/admin/reviews", label: "Reviews", icon: Star },
+      { path: "/admin/videos", label: "Videos Management", icon: Video },
+    ],
+  },
   { path: "/", label: "Back to Home", icon: Home },
 ];
 
