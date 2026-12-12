@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../../api";
 import toast from "react-hot-toast";
 import {
   FiCalendar, FiUsers, FiCheckCircle, FiXCircle, FiClock,
   FiDownload, FiPrinter, FiRefreshCw, FiChevronLeft,
-  FiChevronRight, FiSave, FiBarChart2, FiAlertTriangle
+  FiChevronRight, FiSave, FiBarChart2, FiAlertTriangle,
+  FiSearch, FiGrid, FiList
 } from "react-icons/fi";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
@@ -38,12 +40,16 @@ const Avatar = ({ name, photo }) => (
    MAIN COMPONENT
 ════════════════════════════════ */
 const Attendance = () => {
+  const navigate = useNavigate();
   const [tab, setTab] = useState("mark"); // mark | history | summary
   const [date, setDate]   = useState(today());
   const [month, setMonth] = useState(monthStr());
   const [dateRange, setDateRange] = useState("all");
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyStatus, setHistoryStatus] = useState("all");
+  const [historyViewMode, setHistoryViewMode] = useState("table");
   const [loading, setLoading]   = useState(false);
   const [saving, setSaving]     = useState(false);
   const [employees, setEmployees] = useState([]);    // for marking
@@ -54,15 +60,11 @@ const Attendance = () => {
 
   const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
   const filteredHistory = history.filter(record =>
-    isDateWithinRange(record.date, dateBounds)
+    isDateWithinRange(record.date, dateBounds) &&
+    (historyStatus === "all" || record.status === historyStatus) &&
+    (!historySearch.trim() ||
+      record.employee_name?.toLowerCase().includes(historySearch.trim().toLowerCase()))
   );
-  const clearHistoryFilters = () => {
-    setMonth("");
-    setDateRange("all");
-    setCustomStart("");
-    setCustomEnd("");
-  };
-
   /* ── load today's stats ── */
   const loadTodayStats = useCallback(async () => {
     try {
@@ -308,26 +310,99 @@ const Attendance = () => {
       {/* ════ HISTORY TAB ════ */}
       {tab === "history" && (
         <div className="space-y-4">
-          <div className="flex items-center gap-3 flex-wrap justify-between">
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-bold text-gray-500">Month:</label>
-              <input type="month" value={month} onChange={e => setMonth(e.target.value)}
-                className="border border-gray-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-green-500" />
+          <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm md:p-5">
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-center">
+              <div className="relative w-full xl:w-[30rem] xl:flex-none">
+                <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="search"
+                  placeholder="Search employee..."
+                  value={historySearch}
+                  onChange={e => setHistorySearch(e.target.value)}
+                  aria-label="Search attendance records by employee"
+                  className="h-14 w-full rounded-xl border border-gray-100 bg-gray-50 pl-11 pr-4 text-sm outline-none transition focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/20"
+                />
+              </div>
+
+              <div className="flex w-full flex-wrap items-center gap-3 xl:ml-auto xl:w-auto">
+                <label className="flex h-14 items-center gap-2 rounded-xl border border-gray-100 bg-gray-50 px-4 text-xs font-bold text-gray-500">
+                  Month
+                  <input
+                    type="month"
+                    value={month}
+                    onChange={e => setMonth(e.target.value)}
+                    aria-label="Filter attendance by month"
+                    className="h-10 min-w-32 bg-transparent text-sm font-semibold text-slate-600 outline-none"
+                  />
+                </label>
+                <select
+                  value={historyStatus}
+                  onChange={e => setHistoryStatus(e.target.value)}
+                  aria-label="Filter attendance by status"
+                  className="h-14 min-w-40 rounded-xl border border-gray-100 bg-gray-50 px-4 text-sm font-semibold text-slate-600 outline-none transition focus:border-green-400 focus:ring-4 focus:ring-green-50"
+                >
+                  <option value="all">All Status</option>
+                  {STATUS_OPTS.map(status => (
+                    <option key={status} value={status}>{status}</option>
+                  ))}
+                </select>
+                <DateFilter
+                  value={dateRange}
+                  onChange={setDateRange}
+                  startDate={customStart}
+                  endDate={customEnd}
+                  onStartDateChange={setCustomStart}
+                  onEndDateChange={setCustomEnd}
+                  size="large"
+                />
+
+                <div className="ml-auto flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => exportCSV(filteredHistory)}
+                    className="flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50 px-5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+                  >
+                    <FiDownload size={15} /> Export CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/admin/addstaff")}
+                    className="flex h-14 items-center justify-center whitespace-nowrap rounded-xl bg-[#1b7f29] px-5 text-sm font-bold text-white shadow-md transition hover:bg-[#166321]"
+                  >
+                    + Add Staff
+                  </button>
+                  <div className="flex h-14 items-center gap-1 rounded-xl border border-gray-100 bg-gray-50 p-1">
+                    <button
+                      type="button"
+                      onClick={() => setHistoryViewMode("table")}
+                      aria-label="Table view"
+                      aria-pressed={historyViewMode === "table"}
+                      className={`flex h-12 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition ${
+                        historyViewMode === "table" ? "bg-white text-green-700 shadow-sm" : "text-gray-500 hover:text-slate-700"
+                      }`}
+                    >
+                      <FiList size={16} />
+                      <span>Table</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHistoryViewMode("card")}
+                      aria-label="Card view"
+                      aria-pressed={historyViewMode === "card"}
+                      className={`flex h-12 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition ${
+                        historyViewMode === "card" ? "bg-white text-green-700 shadow-sm" : "text-gray-500 hover:text-slate-700"
+                      }`}
+                    >
+                      <FiGrid size={16} />
+                      <span>Cards</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <DateFilter
-              value={dateRange}
-              onChange={setDateRange}
-              startDate={customStart}
-              endDate={customEnd}
-              onStartDateChange={setCustomStart}
-              onEndDateChange={setCustomEnd}
-              onClear={clearHistoryFilters}
-            />
-            <button onClick={() => exportCSV(filteredHistory)} className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-black rounded-xl hover:bg-emerald-700 transition-all">
-              <FiDownload size={12} /> Export CSV
-            </button>
           </div>
 
+          {historyViewMode === "table" && (
           <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
             {loading ? (
               <div className="py-20 flex justify-center"><div className="w-8 h-8 border-4 border-green-600/20 border-t-green-600 rounded-full animate-spin" /></div>
@@ -371,6 +446,60 @@ const Attendance = () => {
               </div>
             )}
           </div>
+          )}
+
+          {historyViewMode === "card" && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {loading ? (
+                <div className="col-span-full flex justify-center rounded-2xl bg-white py-20 shadow-sm">
+                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-green-600/20 border-t-green-600" />
+                </div>
+              ) : filteredHistory.length === 0 ? (
+                <div className="col-span-full rounded-2xl border border-gray-100 bg-white py-16 text-center font-bold text-gray-400 shadow-sm">
+                  No attendance records found
+                </div>
+              ) : filteredHistory.map((record, index) => (
+                <article key={`${record.employee_id || record.employee_name}-${record.date}-${index}`} className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                  <div className="flex items-center justify-between bg-[#1b7f29] px-5 py-4 text-white">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Avatar name={record.employee_name} photo={record.employee_photo} />
+                      <div className="min-w-0">
+                        <h3 className="truncate font-bold">{record.employee_name}</h3>
+                        <p className="text-xs text-white/75">{record.department || "—"}</p>
+                      </div>
+                    </div>
+                    <span className={`ml-3 whitespace-nowrap rounded-full px-3 py-1 text-xs font-black ${STATUS_COLOR[record.status] || "bg-white/20 text-white"}`}>
+                      {record.status}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 p-5 text-sm">
+                    <div>
+                      <p className="text-xs font-semibold text-gray-400">Date</p>
+                      <p className="mt-1 font-bold text-slate-700">{record.date}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-gray-400">Working hours</p>
+                      <p className="mt-1 font-bold text-slate-700">{record.working_hours}h</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-gray-400">Check in / out</p>
+                      <p className="mt-1 font-bold text-slate-700">{fmt(record.check_in)} – {fmt(record.check_out)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-gray-400">Overtime</p>
+                      <p className="mt-1 font-bold text-amber-600">{record.overtime_hours}h</p>
+                    </div>
+                    <div className="col-span-2">
+                      <p className="text-xs font-semibold text-gray-400">Late entry</p>
+                      <p className={`mt-1 font-bold ${record.late_entry ? "text-red-500" : "text-slate-500"}`}>
+                        {record.late_entry ? "Late" : "No"}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

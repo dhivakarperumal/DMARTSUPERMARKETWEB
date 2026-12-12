@@ -290,13 +290,6 @@ const SalaryManagement = () => {
     isDateWithinRange(s.payment_date, dateBounds)
   );
 
-  const clearListFilters = () => {
-    setFilters({ month: "", status: "", search: "" });
-    setDateRange("all");
-    setCustomStart("");
-    setCustomEnd("");
-  };
-
   /* ─── render ─── */
   return (
     <div className="space-y-6 pb-24 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -361,29 +354,44 @@ const SalaryManagement = () => {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3 items-center">
-        <div className="relative">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={13} />
-          <input placeholder="Search employee..." value={filters.search}
-            onChange={e => setFilters(f => ({ ...f, search: e.target.value }))}
-            className="pl-8 pr-3 py-2 text-xs border border-gray-200 rounded-lg w-44 focus:outline-none focus:ring-2 focus:ring-green-500" />
+      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm md:p-5">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+          <div className="relative w-full xl:w-96 xl:flex-none">
+            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+            <input
+              placeholder="Search employee..."
+              value={filters.search}
+              onChange={e => setFilters(f => ({ ...f, search: e.target.value }))}
+              className="h-14 w-full rounded-xl border border-gray-100 bg-gray-50 pl-11 pr-4 text-sm outline-none transition focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/20"
+            />
+          </div>
+          <div className="flex w-full flex-wrap items-center gap-3 xl:ml-auto xl:w-auto">
+            <input
+              type="month"
+              value={filters.month}
+              onChange={e => setFilters(f => ({ ...f, month: e.target.value }))}
+              aria-label="Filter salaries by month"
+              className="h-14 rounded-xl border border-gray-100 bg-gray-50 px-4 text-sm font-semibold text-slate-600 outline-none transition focus:border-green-400 focus:ring-4 focus:ring-green-50"
+            />
+            <select
+              value={filters.status}
+              onChange={e => setFilters(f => ({ ...f, status: e.target.value }))}
+              aria-label="Filter salaries by status"
+              className="h-14 min-w-40 rounded-xl border border-gray-100 bg-gray-50 px-4 text-sm font-semibold text-slate-600 outline-none transition focus:border-green-400 focus:ring-4 focus:ring-green-50"
+            >
+              <option value="">All Status</option>
+              <option>Pending</option><option>Processing</option><option>Paid</option>
+            </select>
+            <DateFilter
+              value={dateRange}
+              onChange={setDateRange}
+              startDate={customStart}
+              endDate={customEnd}
+              onStartDateChange={setCustomStart}
+              onEndDateChange={setCustomEnd}
+            />
+          </div>
         </div>
-        <input type="month" value={filters.month} onChange={e => setFilters(f => ({ ...f, month: e.target.value }))}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-green-500" />
-        <select value={filters.status} onChange={e => setFilters(f => ({ ...f, status: e.target.value }))}
-          className="px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
-          <option value="">All Status</option>
-          <option>Pending</option><option>Processing</option><option>Paid</option>
-        </select>
-        <DateFilter
-          value={dateRange}
-          onChange={setDateRange}
-          startDate={customStart}
-          endDate={customEnd}
-          onStartDateChange={setCustomStart}
-          onEndDateChange={setCustomEnd}
-          onClear={clearListFilters}
-        />
       </div>
 
       {/* Table */}

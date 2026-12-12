@@ -4,7 +4,7 @@ import { toast } from "react-hot-toast";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds } from "../dateFilterUtils";
 import {
-  FiBarChart2, FiPieChart, FiTrendingUp, FiPackage, FiUsers,
+  FiPieChart, FiTrendingUp, FiPackage, FiUsers,
   FiShoppingCart, FiDownload, FiPrinter, FiSearch, FiFilter,
   FiCalendar, FiRefreshCw, FiArrowUp, FiArrowDown, FiBox,
   FiAlertTriangle, FiCheckCircle, FiXCircle, FiDollarSign,
@@ -101,22 +101,16 @@ const StatCard = ({ icon, label, value, sub, color = "blue", trend }) => {
   );
 };
 
-const DateRangeBar = ({ range, setRange, customFrom, setCustomFrom, customTo, setCustomTo, onClear, onRefresh, loading }) => (
-  <div className="flex flex-wrap items-center gap-2">
-    <DateFilter
-      value={range}
-      onChange={setRange}
-      startDate={customFrom}
-      endDate={customTo}
-      onStartDateChange={setCustomFrom}
-      onEndDateChange={setCustomTo}
-      onClear={onClear}
-    />
-    <button onClick={onRefresh} disabled={loading}
-      className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-600 hover:bg-gray-50 transition-all">
-      <FiRefreshCw className={loading ? "animate-spin" : ""} size={12} /> Refresh
-    </button>
-  </div>
+const DateRangeBar = ({ range, setRange, customFrom, setCustomFrom, customTo, setCustomTo, onClear }) => (
+  <DateFilter
+    value={range}
+    onChange={setRange}
+    startDate={customFrom}
+    endDate={customTo}
+    onStartDateChange={setCustomFrom}
+    onEndDateChange={setCustomTo}
+    onClear={onClear}
+  />
 );
 
 const Table = ({ id, headers, rows, renderRow, emptyMsg = "No records found" }) => (
@@ -195,22 +189,6 @@ const SalesReport = () => {
 
   return (
     <div className="space-y-6">
-      {/* Controls */}
-      <div className="flex flex-col lg:flex-row gap-4 justify-between items-start">
-        <DateRangeBar range={range} setRange={setRange} customFrom={customFrom} setCustomFrom={setCustomFrom} customTo={customTo} setCustomTo={setCustomTo} onClear={() => {
-          setRange("all"); setCustomFrom(""); setCustomTo("");
-          setFilters({ invoice_number: "", customer_name: "", payment_method: "", payment_status: "", order_status: "" });
-        }} onRefresh={fetchData} loading={loading} />
-        <div className="flex gap-2">
-          <button onClick={handleExport} className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 transition-all shadow-sm">
-            <FiDownload size={13} /> Export CSV
-          </button>
-          <button onClick={() => printSection("sales-table")} className="flex items-center gap-1.5 px-4 py-2 bg-slate-700 text-white text-xs font-bold rounded-xl hover:bg-slate-800 transition-all shadow-sm">
-            <FiPrinter size={13} /> Print
-          </button>
-        </div>
-      </div>
-
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard icon={<FiShoppingCart />} label="Total Orders" value={fmtNum(s.total_orders)} color="blue" />
@@ -219,37 +197,57 @@ const SalesReport = () => {
         <StatCard icon={<FiXCircle />} label="Cancelled Orders" value={fmtNum(s.cancelled_count)} color="red" />
       </div>
 
-      {/* Filters */}
-      <div className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-          <input placeholder="Invoice / Order #" value={filters.invoice_number}
-            onChange={(e) => setFilters((f) => ({ ...f, invoice_number: e.target.value }))}
-            className="px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <input placeholder="Customer Name" value={filters.customer_name}
-            onChange={(e) => setFilters((f) => ({ ...f, customer_name: e.target.value }))}
-            className="px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <select value={filters.payment_method}
-            onChange={(e) => setFilters((f) => ({ ...f, payment_method: e.target.value }))}
-            className="px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">All Payment Methods</option>
-            {["Cash", "UPI", "Card", "Online", "Offline"].map((m) => <option key={m}>{m}</option>)}
-          </select>
-          <select value={filters.payment_status}
-            onChange={(e) => setFilters((f) => ({ ...f, payment_status: e.target.value }))}
-            className="px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">All Payment Status</option>
-            {["pending", "paid", "failed"].map((s) => <option key={s}>{s}</option>)}
-          </select>
-          <select value={filters.order_status}
-            onChange={(e) => setFilters((f) => ({ ...f, order_status: e.target.value }))}
-            className="px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">All Order Status</option>
-            {["Order Placed", "Processing", "Delivered", "Cancelled", "Paid"].map((s) => <option key={s}>{s}</option>)}
-          </select>
+      {/* Filters and actions */}
+      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 xl:max-w-md">
+            <input
+              placeholder="Invoice / Order #"
+              value={filters.invoice_number}
+              onChange={(e) => setFilters((f) => ({ ...f, invoice_number: e.target.value }))}
+              className="h-14 min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20"
+            />
+            <input
+              placeholder="Customer name"
+              value={filters.customer_name}
+              onChange={(e) => setFilters((f) => ({ ...f, customer_name: e.target.value }))}
+              className="h-14 min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20"
+            />
+          </div>
+          <div className="flex w-full flex-wrap items-center justify-end gap-3 xl:w-auto xl:ml-auto">
+            <select value={filters.payment_method}
+              onChange={(e) => setFilters((f) => ({ ...f, payment_method: e.target.value }))}
+              className="h-14 min-w-[160px] rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20">
+              <option value="">All Payment Methods</option>
+              {["Cash", "UPI", "Card", "Online", "Offline"].map((m) => <option key={m}>{m}</option>)}
+            </select>
+            <select value={filters.payment_status}
+              onChange={(e) => setFilters((f) => ({ ...f, payment_status: e.target.value }))}
+              className="h-14 min-w-[160px] rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20">
+              <option value="">All Payment Status</option>
+              {["pending", "paid", "failed"].map((s) => <option key={s}>{s}</option>)}
+            </select>
+            <select value={filters.order_status}
+              onChange={(e) => setFilters((f) => ({ ...f, order_status: e.target.value }))}
+              className="h-14 min-w-[160px] rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20">
+              <option value="">All Order Status</option>
+              {["Order Placed", "Processing", "Delivered", "Cancelled", "Paid"].map((s) => <option key={s}>{s}</option>)}
+            </select>
+            <DateRangeBar range={range} setRange={setRange} customFrom={customFrom} setCustomFrom={setCustomFrom} customTo={customTo} setCustomTo={setCustomTo} onClear={() => {
+              setRange("all"); setCustomFrom(""); setCustomTo("");
+              setFilters({ invoice_number: "", customer_name: "", payment_method: "", payment_status: "", order_status: "" });
+            }} />
+            <button type="button" onClick={fetchData} className="flex h-14 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700">
+              <FiFilter size={14} /> Apply Filters
+            </button>
+            <button type="button" onClick={handleExport} className="flex h-14 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700">
+              <FiDownload size={14} /> Export CSV
+            </button>
+            <button type="button" onClick={() => printSection("sales-table")} className="flex h-14 items-center gap-2 rounded-xl bg-slate-700 px-4 text-sm font-bold text-white transition hover:bg-slate-800">
+              <FiPrinter size={14} /> Print
+            </button>
+          </div>
         </div>
-        <button onClick={fetchData} className="mt-3 flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition-all">
-          <FiSearch size={12} /> Apply Filters
-        </button>
       </div>
 
       {/* Monthly chart */}
@@ -327,30 +325,6 @@ const ProductsReport = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2 justify-between items-center">
-        <div className="flex gap-2 flex-wrap">
-          <div className="relative">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={13} />
-            <input placeholder="Search products..." value={search} onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 pr-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-48" />
-          </div>
-          <input placeholder="Category" value={category} onChange={(e) => setCategory(e.target.value)}
-            className="px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <select value={status} onChange={(e) => setStatus(e.target.value)}
-            className="px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">All Status</option>
-            <option>Active</option><option>Inactive</option>
-          </select>
-          <button onClick={fetchData} className="flex items-center gap-1.5 px-3 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition-all">
-            <FiSearch size={12} /> Search
-          </button>
-        </div>
-        <button onClick={() => exportCSV("products_report", ["name", "product_code", "category", "stock", "selling_price", "total_sold", "total_revenue", "status"], data.data)}
-          className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 transition-all">
-          <FiDownload size={13} /> Export CSV
-        </button>
-      </div>
-
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <StatCard icon={<FiPackage />} label="Total Products" value={fmtNum(s.total_products)} color="blue" />
         <StatCard icon={<FiCheckCircle />} label="Active" value={fmtNum(s.active_products)} color="green" />
@@ -358,6 +332,32 @@ const ProductsReport = () => {
         <StatCard icon={<FiAlertTriangle />} label="Low Stock" value={fmtNum(s.low_stock)} color="orange" />
         <StatCard icon={<FiBox />} label="Out of Stock" value={fmtNum(s.out_of_stock)} color="red" />
         <StatCard icon={<FiDollarSign />} label="Inventory Value" value={fmt(s.inventory_value)} color="purple" />
+      </div>
+
+      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="relative w-full xl:max-w-md xl:flex-1">
+            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
+            <input placeholder="Search products..." value={search} onChange={(e) => setSearch(e.target.value)}
+              className="h-14 w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20" />
+          </div>
+          <div className="flex w-full flex-wrap items-center justify-end gap-3 xl:w-auto xl:ml-auto">
+            <input placeholder="Category" value={category} onChange={(e) => setCategory(e.target.value)}
+              className="h-14 min-w-[160px] rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20" />
+            <select value={status} onChange={(e) => setStatus(e.target.value)}
+              className="h-14 min-w-[160px] rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20">
+              <option value="">All Status</option>
+              <option>Active</option><option>Inactive</option>
+            </select>
+            <button type="button" onClick={fetchData} className="flex h-14 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700">
+              <FiSearch size={14} /> Search
+            </button>
+            <button type="button" onClick={() => exportCSV("products_report", ["name", "product_code", "category", "stock", "selling_price", "total_sold", "total_revenue", "status"], data.data)}
+              className="flex h-14 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700">
+              <FiDownload size={14} /> Export CSV
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Best / Least Selling */}
@@ -569,27 +569,29 @@ const CustomerReport = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row gap-4 justify-between items-start">
-        <DateRangeBar range={range} setRange={setRange} customFrom={customFrom} setCustomFrom={setCustomFrom} customTo={customTo} setCustomTo={setCustomTo} onClear={() => {
-          setRange("all"); setCustomFrom(""); setCustomTo(""); setSearch("");
-        }} onRefresh={fetchData} loading={loading} />
-        <div className="flex gap-2">
-          <div className="relative">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={13} />
-            <input placeholder="Search customer..." value={search} onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 pr-3 py-2 text-xs border border-gray-200 rounded-lg w-44 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <button onClick={() => exportCSV("customer_report", ["customer_name", "customer_email", "customer_phone", "total_orders", "total_spending", "last_purchase"], data.data)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 transition-all">
-            <FiDownload size={13} /> Export
-          </button>
-        </div>
-      </div>
-
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <StatCard icon={<FiUsers />} label="Total Customers" value={fmtNum(s.total_customers)} color="blue" />
         <StatCard icon={<FiUserPlus />} label="New Customers (30d)" value={fmtNum(s.new_customers)} color="green" />
         <StatCard icon={<FiRepeat />} label="Repeat Customers" value={fmtNum(s.repeat_customers)} color="purple" />
+      </div>
+
+      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="relative w-full xl:max-w-md xl:flex-1">
+            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
+            <input placeholder="Search customers..." value={search} onChange={(e) => setSearch(e.target.value)}
+              className="h-14 w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20" />
+          </div>
+          <div className="flex w-full flex-wrap items-center justify-end gap-3 xl:w-auto xl:ml-auto">
+            <DateRangeBar range={range} setRange={setRange} customFrom={customFrom} setCustomFrom={setCustomFrom} customTo={customTo} setCustomTo={setCustomTo} onClear={() => {
+              setRange("all"); setCustomFrom(""); setCustomTo(""); setSearch("");
+            }} />
+            <button type="button" onClick={() => exportCSV("customer_report", ["customer_name", "customer_email", "customer_phone", "total_orders", "total_spending", "last_purchase"], data.data)}
+              className="flex h-14 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700">
+              <FiDownload size={14} /> Export
+            </button>
+          </div>
+        </div>
       </div>
 
       <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
@@ -647,32 +649,6 @@ const InventoryReport = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-3 justify-between items-center">
-        <div className="flex flex-wrap gap-2">
-          <div className="relative">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={13} />
-            <input placeholder="Search product..." value={search} onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 pr-3 py-2 text-xs border border-gray-200 rounded-lg w-44 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <input placeholder="Category" value={category} onChange={(e) => setCategory(e.target.value)}
-            className="px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <select value={stockStatus} onChange={(e) => setStockStatus(e.target.value)}
-            className="px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">All Stock Status</option>
-            <option value="in">In Stock</option>
-            <option value="low">Low Stock</option>
-            <option value="out">Out of Stock</option>
-          </select>
-          <button onClick={fetchData} className="flex items-center gap-1.5 px-3 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition-all">
-            <FiFilter size={12} /> Filter
-          </button>
-        </div>
-        <button onClick={() => exportCSV("inventory_report", ["name", "product_code", "category", "stock_quantity", "selling_price", "stock_value", "expiry_date", "status"], data.data)}
-          className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 transition-all">
-          <FiDownload size={13} /> Export CSV
-        </button>
-      </div>
-
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <StatCard icon={<FiDatabase />} label="Total Stock" value={fmtNum(s.total_stock)} color="blue" />
         <StatCard icon={<FiCheckCircle />} label="Available" value={fmtNum(s.available_stock)} color="green" />
@@ -680,6 +656,34 @@ const InventoryReport = () => {
         <StatCard icon={<FiXCircle />} label="Out of Stock" value={fmtNum(s.out_of_stock)} color="red" />
         <StatCard icon={<FiPackage />} label="Total Products" value={fmtNum(s.total_products)} color="indigo" />
         <StatCard icon={<FiDollarSign />} label="Inventory Value" value={fmt(s.inventory_value)} color="purple" />
+      </div>
+
+      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="relative w-full xl:max-w-md xl:flex-1">
+            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
+            <input placeholder="Search products..." value={search} onChange={(e) => setSearch(e.target.value)}
+              className="h-14 w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20" />
+          </div>
+          <div className="flex w-full flex-wrap items-center justify-end gap-3 xl:w-auto xl:ml-auto">
+            <input placeholder="Category" value={category} onChange={(e) => setCategory(e.target.value)}
+              className="h-14 min-w-[160px] rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20" />
+            <select value={stockStatus} onChange={(e) => setStockStatus(e.target.value)}
+              className="h-14 min-w-[160px] rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20">
+              <option value="">All Stock Status</option>
+              <option value="in">In Stock</option>
+              <option value="low">Low Stock</option>
+              <option value="out">Out of Stock</option>
+            </select>
+            <button type="button" onClick={fetchData} className="flex h-14 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700">
+              <FiFilter size={14} /> Filter
+            </button>
+            <button type="button" onClick={() => exportCSV("inventory_report", ["name", "product_code", "category", "stock_quantity", "selling_price", "stock_value", "expiry_date", "status"], data.data)}
+              className="flex h-14 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700">
+              <FiDownload size={14} /> Export CSV
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Stock Movement */}
@@ -762,22 +766,6 @@ const PurchaseReport = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row gap-4 justify-between items-start">
-        <DateRangeBar range={range} setRange={setRange} customFrom={customFrom} setCustomFrom={setCustomFrom} customTo={customTo} setCustomTo={setCustomTo} onClear={() => {
-          setRange("all"); setCustomFrom(""); setCustomTo("");
-          setSupplier(""); setPaymentStatus("");
-        }} onRefresh={fetchData} loading={loading} />
-        <div className="flex gap-2">
-          <button onClick={() => exportCSV("purchase_report", ["invoice_id", "invoice_date", "supplier_name", "supplier_company", "total_amount", "payment_status", "status"], data.data)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 transition-all">
-            <FiDownload size={13} /> Export CSV
-          </button>
-          <button onClick={() => printSection("purchase-table")} className="flex items-center gap-1.5 px-4 py-2 bg-slate-700 text-white text-xs font-bold rounded-xl hover:bg-slate-800 transition-all">
-            <FiPrinter size={13} /> Print
-          </button>
-        </div>
-      </div>
-
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         <StatCard icon={<FiFileText />} label="Total Purchases" value={fmtNum(s.total_purchases)} color="blue" />
         <StatCard icon={<FiDollarSign />} label="Total Amount" value={fmt(s.total_amount)} color="green" />
@@ -786,20 +774,35 @@ const PurchaseReport = () => {
         <StatCard icon={<FiAlertTriangle />} label="Pending" value={fmtNum(s.pending_count)} color="orange" />
       </div>
 
-      {/* Filters */}
-      <div className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-        <div className="flex flex-wrap gap-3">
-          <input placeholder="Supplier name..." value={supplier} onChange={(e) => setSupplier(e.target.value)}
-            className="px-3 py-2 text-xs border border-gray-200 rounded-lg w-44 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <select value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)}
-            className="px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">All Payment Status</option>
-            <option value="pending">Pending</option>
-            <option value="paid">Paid</option>
-          </select>
-          <button onClick={fetchData} className="flex items-center gap-1.5 px-3 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition-all">
-            <FiSearch size={12} /> Apply
-          </button>
+      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="relative w-full xl:max-w-md xl:flex-1">
+            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
+            <input placeholder="Search supplier..." value={supplier} onChange={(e) => setSupplier(e.target.value)}
+              className="h-14 w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20" />
+          </div>
+          <div className="flex w-full flex-wrap items-center justify-end gap-3 xl:w-auto xl:ml-auto">
+            <select value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)}
+              className="h-14 min-w-[170px] rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20">
+              <option value="">All Payment Status</option>
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+            </select>
+            <DateRangeBar range={range} setRange={setRange} customFrom={customFrom} setCustomFrom={setCustomFrom} customTo={customTo} setCustomTo={setCustomTo} onClear={() => {
+              setRange("all"); setCustomFrom(""); setCustomTo("");
+              setSupplier(""); setPaymentStatus("");
+            }} />
+            <button type="button" onClick={fetchData} className="flex h-14 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700">
+              <FiFilter size={14} /> Apply
+            </button>
+            <button type="button" onClick={() => exportCSV("purchase_report", ["invoice_id", "invoice_date", "supplier_name", "supplier_company", "total_amount", "payment_status", "status"], data.data)}
+              className="flex h-14 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700">
+              <FiDownload size={14} /> Export CSV
+            </button>
+            <button type="button" onClick={() => printSection("purchase-table")} className="flex h-14 items-center gap-2 rounded-xl bg-slate-700 px-4 text-sm font-bold text-white transition hover:bg-slate-800">
+              <FiPrinter size={14} /> Print
+            </button>
+          </div>
         </div>
       </div>
 
@@ -872,17 +875,6 @@ const Reports = () => {
 
   return (
     <div className="space-y-6 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-black text-slate-800">Reports & Analytics</h1>
-          <p className="text-sm text-gray-400 font-medium mt-0.5">Comprehensive business intelligence across all modules</p>
-        </div>
-        <div className="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-blue-200">
-          <FiBarChart2 size={18} />
-        </div>
-      </div>
-
       {/* Tab navigation */}
       <div className="flex gap-1 overflow-x-auto pb-1 no-scrollbar">
         {TABS.map((tab) => (

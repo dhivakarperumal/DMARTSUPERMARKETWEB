@@ -12,7 +12,9 @@ import {
     FiX,
     FiUploadCloud,
     FiLink,
-    FiFileText
+    FiFileText,
+    FiGrid,
+    FiList
 } from "react-icons/fi";
 import SummaryStatCard from "../SummaryStatCard";
 import { toast } from "react-hot-toast";
@@ -24,6 +26,7 @@ const BannerManagement = () => {
     const [banners, setBanners] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState("");
+    const [viewMode, setViewMode] = useState("table");
     const [dateRange, setDateRange] = useState("all");
     const [customStart, setCustomStart] = useState("");
     const [customEnd, setCustomEnd] = useState("");
@@ -67,13 +70,6 @@ const BannerManagement = () => {
         (banner.title || "").toLowerCase().includes(searchTerm.toLowerCase()) &&
         isDateWithinRange(banner.created_at, dateBounds)
     );
-
-    const clearListFilters = () => {
-        setSearchTerm("");
-        setDateRange("all");
-        setCustomStart("");
-        setCustomEnd("");
-    };
 
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this banner?")) return;
@@ -166,19 +162,6 @@ const BannerManagement = () => {
 
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 min-h-[600px]">
-            {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-
-                </div>
-                <button
-                    onClick={() => handleOpenModal()}
-                    className="admin-primary-button flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-indigo-200 active:scale-95"
-                >
-                    <FiPlus /> New Promotion
-                </button>
-            </div>
-
             {loading ? (
                 <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-gray-100 shadow-sm text-slate-800">
                     <div className="w-12 h-12 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
@@ -221,29 +204,66 @@ const BannerManagement = () => {
                             darkText
                         />
                     </div>
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden text-slate-800">
-                        <div className="p-6 border-b border-gray-50 flex flex-col gap-4">
-                            <div className="relative max-w-md">
+                    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm md:p-6">
+                        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                            <div className="relative w-full md:max-w-md">
                                 <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                                 <input
                                     type="text"
                                     placeholder="Filter banners by title..."
-                                    className="w-full pl-12 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:bg-white focus:border-indigo-500 transition-all text-sm font-bold"
+                                    className="h-14 w-full rounded-xl border border-gray-100 bg-gray-50 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:bg-white focus:border-indigo-500"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
                             </div>
-                            <DateFilter
-                                value={dateRange}
-                                onChange={setDateRange}
-                                startDate={customStart}
-                                endDate={customEnd}
-                                onStartDateChange={setCustomStart}
-                                onEndDateChange={setCustomEnd}
-                                onClear={clearListFilters}
-                            />
+                            <div className="flex flex-wrap items-center gap-3 md:ml-auto">
+                                <DateFilter
+                                    value={dateRange}
+                                    onChange={setDateRange}
+                                    startDate={customStart}
+                                    endDate={customEnd}
+                                    onStartDateChange={setCustomStart}
+                                    onEndDateChange={setCustomEnd}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => handleOpenModal()}
+                                    className="admin-primary-button flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700"
+                                >
+                                    <FiPlus size={16} /> New Promotion
+                                </button>
+                                <div className="flex h-14 items-center gap-1 rounded-xl border border-gray-100 bg-gray-50 p-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => setViewMode("table")}
+                                        aria-label="Table view"
+                                        aria-pressed={viewMode === "table"}
+                                        className={`flex h-12 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition ${
+                                            viewMode === "table" ? "bg-white text-indigo-600 shadow-sm" : "text-gray-500 hover:text-slate-700"
+                                        }`}
+                                    >
+                                        <FiList size={16} />
+                                        <span>Table</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setViewMode("card")}
+                                        aria-label="Card view"
+                                        aria-pressed={viewMode === "card"}
+                                        className={`flex h-12 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition ${
+                                            viewMode === "card" ? "bg-white text-indigo-600 shadow-sm" : "text-gray-500 hover:text-slate-700"
+                                        }`}
+                                    >
+                                        <FiGrid size={16} />
+                                        <span>Cards</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
+                    </div>
 
+                    {viewMode === "table" && (
+                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden text-slate-800">
                         <div className="overflow-x-auto hide-scrollbar">
                         <table className="w-full text-left border-collapse block md:table">
                             <thead className="hidden md:table-header-group">
@@ -330,6 +350,77 @@ const BannerManagement = () => {
                         )}
                         </div>
                     </div>
+                    )}
+                    {viewMode === "card" && (
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                            {filteredBanners.length === 0 ? (
+                                <div className="col-span-full rounded-2xl border border-gray-100 bg-white py-20 text-center shadow-sm">
+                                    <FiImage className="mx-auto mb-4 text-gray-200" size={48} />
+                                    <p className="font-bold text-gray-400">No creative banners discovered.</p>
+                                </div>
+                            ) : filteredBanners.map((banner) => (
+                                <article key={banner.id} className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:shadow-md">
+                                    <div className="relative h-44 bg-gray-100">
+                                        {banner.image && (
+                                            <img
+                                                src={getFileUrl(banner.image) || banner.image}
+                                                alt={banner.title || "Promotion banner"}
+                                                className="h-full w-full object-cover"
+                                            />
+                                        )}
+                                        <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider ${
+                                            banner.type === "hero" ? "bg-amber-50 text-amber-700" : "bg-rose-50 text-rose-700"
+                                        }`}>
+                                            {banner.type} Section
+                                        </span>
+                                    </div>
+                                    <div className="space-y-4 p-5">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="min-w-0">
+                                                <h3 className="truncate font-black text-slate-800">{banner.title}</h3>
+                                                <p className="mt-1 truncate text-sm font-semibold text-gray-400">{banner.subtitle}</p>
+                                            </div>
+                                            <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-black ${
+                                                banner.active ? "bg-emerald-50 text-emerald-600" : "bg-gray-100 text-gray-500"
+                                            }`}>
+                                                {banner.active ? "Published" : "Draft"}
+                                            </span>
+                                        </div>
+                                        {banner.mobile_image && (
+                                            <div className="flex items-center gap-3 border-t border-gray-100 pt-4">
+                                                <img
+                                                    src={getFileUrl(banner.mobile_image) || banner.mobile_image}
+                                                    alt={`${banner.title || "Promotion"} mobile`}
+                                                    className="h-14 w-10 rounded-lg border border-gray-100 object-cover"
+                                                />
+                                                <span className="text-xs font-semibold text-gray-500">Mobile banner</span>
+                                            </div>
+                                        )}
+                                        <div className="flex justify-end gap-2 border-t border-gray-100 pt-4">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleOpenModal(banner)}
+                                                className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:bg-green-500 hover:text-white"
+                                                title="Edit"
+                                                aria-label={`Edit ${banner.title}`}
+                                            >
+                                                <FiEdit2 size={16} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDelete(banner.id)}
+                                                className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:bg-red-500 hover:text-white"
+                                                title="Delete"
+                                                aria-label={`Delete ${banner.title}`}
+                                            >
+                                                <FiTrash2 size={16} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    )}
                 </div>
             )}
 

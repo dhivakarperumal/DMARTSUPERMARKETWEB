@@ -300,9 +300,9 @@ const StockDetails = () => {
             </div>
 
             {/* Controls */}
-            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-4 md:p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-                <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
-                    <div className="relative w-full sm:w-64 sm:flex-none group">
+            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-4 md:p-5 flex w-full items-center gap-4 overflow-x-auto hide-scrollbar">
+                <div className="flex w-max flex-none items-center gap-3">
+                    <div className="relative w-64 flex-none group">
                         <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-blue-500 transition-colors" />
                         <input
                             type="text"
@@ -319,10 +319,12 @@ const StockDetails = () => {
                         endDate={customEnd}
                         onStartDateChange={setCustomStart}
                         onEndDateChange={setCustomEnd}
+                        size="small"
+                        className="flex-none flex-nowrap"
                     />
                 </div>
 
-                <div className="flex w-full flex-col sm:flex-row sm:items-center gap-3 xl:w-auto">
+                <div className="flex w-max flex-none items-center gap-3">
                     <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200 shadow-inner">
                         <button
                             onClick={() => setViewMode("table")}
@@ -339,14 +341,14 @@ const StockDetails = () => {
                     </div>
                     <button
                         onClick={() => setShowLowStockOnly(!showLowStockOnly)}
-                        className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border ${showLowStockOnly ? 'bg-rose-50 border-rose-100 text-rose-600' : 'bg-gray-50 border-gray-100 text-gray-400 hover:text-slate-800 hover:bg-white'}`}
+                        className={`flex items-center gap-2 px-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border ${showLowStockOnly ? 'bg-rose-50 border-rose-100 text-rose-600' : 'bg-gray-50 border-gray-100 text-gray-400 hover:text-slate-800 hover:bg-white'}`}
                     >
                         <FiFilter /> {showLowStockOnly ? "Showing Low Stock" : "All Inventory"}
                     </button>
                     <select 
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value)}
-                        className="px-6 py-3 bg-gray-50 border border-gray-100 rounded-2xl text-[10px] font-black uppercase tracking-widest text-gray-400 outline-none hover:bg-white transition-all cursor-pointer whitespace-nowrap"
+                        className="px-4 py-3 bg-gray-50 border border-gray-100 rounded-2xl text-[10px] font-black uppercase tracking-widest text-gray-400 outline-none hover:bg-white transition-all cursor-pointer whitespace-nowrap"
                     >
                         <option value="newest">Newest First</option>
                         <option value="stockAsc">Sort: Stock Low to High</option>
@@ -354,7 +356,7 @@ const StockDetails = () => {
                     </select>
                     <button
                         onClick={() => navigate('/admin/products/stock/add')}
-                        className="admin-primary-button flex items-center justify-center gap-2 bg-[#1b7f29] hover:bg-[#166321] text-white px-6 py-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95 whitespace-nowrap"
+                        className="admin-primary-button flex items-center justify-center gap-2 bg-[#1b7f29] hover:bg-[#166321] text-white px-4 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95 whitespace-nowrap"
                     >
                         <FiPlus /> Add Stock
                     </button>
@@ -412,7 +414,7 @@ const StockDetails = () => {
                     )}
                 </div>
             ) : (
-            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden text-slate-800">
+            <div className="bg-white rounded-md border border-gray-100 shadow-sm overflow-hidden text-slate-800">
                 <div className="overflow-x-auto text-slate-800">
                     {loading ? (
                         <div className="flex flex-col items-center justify-center py-20">

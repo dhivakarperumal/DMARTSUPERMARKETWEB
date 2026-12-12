@@ -464,7 +464,7 @@ const Category = () => {
 
                     {/* TABLE VIEW */}
                     {viewMode === "table" && (
-                        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden animate-in fade-in duration-500">
+                        <div className="bg-white rounded-md border border-gray-100 shadow-sm overflow-hidden animate-in fade-in duration-500">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left border-collapse block md:table">
                                     <thead className="hidden md:table-header-group">

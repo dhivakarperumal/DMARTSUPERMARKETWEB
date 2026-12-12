@@ -20,16 +20,16 @@ const logo = "/logo.png";
 import api, { getFileUrl } from "../../api";
 import { toast, Toaster } from "react-hot-toast";
 
-const parseShippingAddress = (value) => {
-    if (typeof value === "string") {
-        try {
-            value = JSON.parse(value);
-        } catch {
-            return { address: value };
-        }
-    }
+const normalizeShippingAddress = (address) => {
+    if (address && typeof address === "object") return address;
+    if (typeof address !== "string" || !address.trim()) return {};
 
-    return value && typeof value === "object" ? value : {};
+    try {
+        const parsed = JSON.parse(address);
+        return parsed && typeof parsed === "object" ? parsed : { street_address: address };
+    } catch {
+        return { street_address: address };
+    }
 };
 
 const OrderDetail = () => {
@@ -65,13 +65,35 @@ const OrderDetail = () => {
         setLoading(true);
         try {
             const res = await api.get(`/orders/${id}`);
-            setOrder(res.data);
-            setSelectedStatus(res.data.status);
-            setTrackingNumber(res.data.tracking_number || "");
-            setCourierName(res.data.courier_name || "");
-            setShippedAt(res.data.shipped_at ? new Date(res.data.shipped_at).toISOString().slice(0, 16) : "");
-            setCancellationReason(res.data.cancellation_reason || "");
-            setCancelledAt(res.data.cancelled_at ? new Date(res.data.cancelled_at).toISOString().slice(0, 16) : "");
+            const orderData = res.data;
+            const address = normalizeShippingAddress(orderData.shipping_address);
+            const items = Array.isArray(orderData.items)
+                ? orderData.items.map((item) => ({
+                    ...item,
+                    product_name: item?.product_name || item?.name || item?.product?.name || "Product",
+                }))
+                : [];
+            const orderDetails = {
+                ...orderData,
+                customer_name: orderData.customer_name || address.customer_name || address.name || "",
+                customer_phone: orderData.customer_phone || address.customer_phone || address.phone || "",
+                customer_email: orderData.customer_email || address.customer_email || address.email || "",
+                street_address: orderData.street_address || address.street_address || address.street || address.address_line_1 || address.address_line1 || address.address || "",
+                city: orderData.city || address.city || "",
+                district: orderData.district || address.district || "",
+                state: orderData.state || address.state || "",
+                zip_code: orderData.zip_code || address.zip_code || address.zip || address.postal_code || address.pincode || address.pin_code || "",
+                country: orderData.country || address.country || "",
+                items,
+            };
+
+            setOrder(orderDetails);
+            setSelectedStatus(orderDetails.status);
+            setTrackingNumber(orderDetails.tracking_number || "");
+            setCourierName(orderDetails.courier_name || "");
+            setShippedAt(orderDetails.shipped_at ? new Date(orderDetails.shipped_at).toISOString().slice(0, 16) : "");
+            setCancellationReason(orderDetails.cancellation_reason || "");
+            setCancelledAt(orderDetails.cancelled_at ? new Date(orderDetails.cancelled_at).toISOString().slice(0, 16) : "");
         } catch (error) {
             console.error("Fetch Order Detail Error:", error);
             toast.error("Failed to load order details");
@@ -85,17 +107,9 @@ const OrderDetail = () => {
 
         const logoUrl = logo.startsWith('http') ? logo : window.location.origin + (logo.startsWith('/') ? logo : '/' + logo);
         const items = Array.isArray(order.items) ? order.items : [];
-        const shippingAddress = parseShippingAddress(order.shipping_address);
-        const customerName = shippingAddress.customer_name || order.customer_name || "Guest Customer";
-        const customerEmail = shippingAddress.customer_email || order.customer_email || "N/A";
-        const customerPhone = shippingAddress.customer_phone || order.customer_phone || "N/A";
-        const legacyAddress = order.address && typeof order.address === "object" ? order.address : {};
-        const addressLines = [
-            shippingAddress.street_address || shippingAddress.street || shippingAddress.address || legacyAddress.street_address || legacyAddress.street || legacyAddress.address || order.street_address || (typeof order.address === "string" ? order.address : ""),
-            [shippingAddress.city || legacyAddress.city || order.city, shippingAddress.district || legacyAddress.district || order.district].filter(Boolean).join(", "),
-            [shippingAddress.state || legacyAddress.state || order.state, shippingAddress.zip_code || shippingAddress.zip || legacyAddress.zip_code || legacyAddress.zip || order.zip_code].filter(Boolean).join(" "),
-            shippingAddress.country || legacyAddress.country || order.country
-        ].filter(Boolean);
+        const subtotal = Number(order.subtotal_before_discount ?? order.total_amount ?? 0);
+        const couponDiscount = Number(order.coupon_discount || 0);
+        const deliveryCharge = Number(order.delivery_charge || 0);
 
         const itemsHTML = items
             .map((i, index) => {
@@ -183,11 +197,12 @@ const OrderDetail = () => {
             <div style="width:250px; text-align:right; font-size:14px;">
                 <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
                     <span style="color:#64748b;">Subtotal:</span>
-                    <span style="font-weight:bold;">₹${Number(order.subtotal || order.total_amount).toLocaleString()}</span>
+                    <span style="font-weight:bold;">₹${subtotal.toLocaleString()}</span>
                 </div>
+                ${couponDiscount > 0 ? `<div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:#64748b;">Coupon ${order.coupon_code ? `(${order.coupon_code})` : "Discount"}:</span><span style="font-weight:bold;">-₹${couponDiscount.toLocaleString()}</span></div>` : ""}
                 <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
                     <span style="color:#64748b;">Shipping:</span>
-                    <span style="font-weight:bold;">₹0.00</span>
+                    <span style="font-weight:bold;">${deliveryCharge > 0 ? `₹${deliveryCharge.toLocaleString()}` : "Free"}</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; padding-top:10px; border-top:1px solid #f1f5f9; margin-top:10px;">
                     <span style="font-size:16px; font-weight:900; color:#1e293b;">Total Amount:</span>
@@ -402,16 +417,6 @@ const OrderDetail = () => {
                     </div>
                 </div>
 
-                {/* Logistics Badges */}
-                <div className="flex flex-wrap gap-2">
-                    {order.status === 'Shipping' && order.tracking_number && (
-                        <div className="px-4 py-2 bg-amber-50 border border-amber-100 rounded-xl flex flex-col items-end">
-                            <span className="text-[10px] font-black text-amber-600 uppercase tracking-widest">{order.courier_name || 'Shipping'}</span>
-                            <span className="text-xs font-bold text-amber-500 italic">{order.tracking_number}</span>
-                        </div>
-                    )}
-                </div>
-
                 <div className="flex items-center gap-3">
                     <button onClick={handlePrint} className="p-3 bg-white border border-gray-100 rounded-xl text-gray-400 hover:text-blue-600 transition-all shadow-sm">
                         <FiPrinter />
@@ -487,24 +492,26 @@ const OrderDetail = () => {
                                 );
                             })}
                         </div>
-                        <div className="bg-white p-10 text-gray-900">
-                            <div className="w-full max-w-xs ml-auto space-y-4 text-gray-900">
-
-                                <div className="flex justify-between text-md font-bold  opacity-40">
+                        <div className="bg-white p-8 sm:p-10 text-slate-800">
+                            <div className="w-full max-w-sm ml-auto space-y-3">
+                                <div className="flex justify-between gap-4 text-sm font-semibold text-slate-500">
                                     <span>Subtotal</span>
-                                    <span>₹{parseFloat(order.subtotal || order.total_amount).toLocaleString()}</span>
+                                    <span>₹{Number(order.subtotal_before_discount ?? order.total_amount ?? 0).toLocaleString()}</span>
                                 </div>
-
-                                <div className="pt-2 border-t border-white/10 flex justify-between items-end">
-                                    <span className=" font-bold  opacity-40">
-                                        Total Settlement
-                                    </span>
-
-                                    <span className="text-xl font-bold italic">
-                                        ₹{parseFloat(order.total_amount).toLocaleString()}
-                                    </span>
+                                {Number(order.coupon_discount || 0) > 0 && (
+                                    <div className="flex justify-between gap-4 text-sm font-semibold text-emerald-600">
+                                        <span>Coupon {order.coupon_code ? `(${order.coupon_code})` : "Discount"}</span>
+                                        <span>-₹{Number(order.coupon_discount).toLocaleString()}</span>
+                                    </div>
+                                )}
+                                <div className="flex justify-between gap-4 text-sm font-semibold text-slate-500">
+                                    <span>Delivery Charges</span>
+                                    <span>{Number(order.delivery_charge || 0) > 0 ? `₹${Number(order.delivery_charge).toLocaleString()}` : "Free"}</span>
                                 </div>
-
+                                <div className="pt-4 border-t border-slate-100 flex justify-between items-end gap-4">
+                                    <span className="font-bold text-slate-700">Total Settlement</span>
+                                    <span className="text-xl font-black text-blue-600">₹{Number(order.total_amount || 0).toLocaleString()}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -577,10 +584,10 @@ const OrderDetail = () => {
                         </div>
                         <div className="flex flex-col items-center text-center space-y-4">
                             <div className="w-24 h-24 rounded-3xl bg-slate-900 border-4 border-white shadow-2xl flex items-center justify-center text-white text-3xl font-black">
-                                {customerName.charAt(0)}
+                                {(order.customer_name || "C").charAt(0)}
                             </div>
                             <div>
-                                <h4 className="text-2xl font-black text-slate-800 tracking-tight">{customerName}</h4>
+                                <h4 className="text-2xl font-black text-slate-800 tracking-tight">{order.customer_name || "Guest Customer"}</h4>
                                 <div className="flex flex-col items-center gap-1 mt-2 justify-center">
                                     <div className="flex items-center gap-2">
                                         <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
@@ -597,7 +604,7 @@ const OrderDetail = () => {
                                 <div className="w-12 h-12 bg-gray-50 text-gray-400 rounded-2xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm"><FiPhone size={18} /></div>
                                 <div>
                                     <p className="text-[9px] font-black text-gray-300 uppercase tracking-[0.2em] mb-1">Contact Link</p>
-                                    <p className="text-sm font-black text-slate-600">{customerPhone || "N/A"}</p>
+                                    <p className="text-sm font-black text-slate-600">{order.customer_phone || "Not provided"}</p>
                                 </div>
                             </div>
                             {customerEmail && (
@@ -614,11 +621,16 @@ const OrderDetail = () => {
                                 <div>
                                     <p className="text-[9px] font-black text-gray-300 uppercase tracking-[0.2em] mb-1">Shipping Vault</p>
                                     <div className="text-sm font-black text-slate-600 leading-relaxed italic">
-                                        {streetAddress && <p>{streetAddress}</p>}
-                                        {(city || district) && <p>{[city, district].filter(Boolean).join(', ')}</p>}
-                                        {(state || zipCode) && <p>{[state, zipCode].filter(Boolean).join(' - ')}</p>}
-                                        {country && <p>{country}</p>}
-                                        {!streetAddress && !city && !district && !state && !zipCode && !country && <p>Address not available</p>}
+                                        {order.street_address && <p>{order.street_address}</p>}
+                                        {(order.city || order.district) && (
+                                            <p>{[order.city, order.district].filter(Boolean).join(', ')}</p>
+                                        )}
+                                        {(order.state || order.zip_code) && (
+                                            <p>{[order.state, order.zip_code].filter(Boolean).join(' - ')}</p>
+                                        )}
+                                        {order.country && <p>{order.country}</p>}
+                                        {!order.street_address && order.address && <p>{order.address}</p>}
+                                        {!order.street_address && !order.address && !order.city && !order.district && !order.state && !order.zip_code && !order.country && <p>Address not provided</p>}
                                     </div>
                                 </div>
                             </div>
@@ -635,6 +647,81 @@ const OrderDetail = () => {
                             )}
                         </div>
                     </div>
+
+                    <div className="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm space-y-5">
+                        <div className="flex items-center gap-3">
+                            <div className="w-11 h-11 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center">
+                                <FiCreditCard size={18} />
+                            </div>
+                            <h3 className="font-black text-slate-800 uppercase tracking-widest text-[10px]">Payment Details</h3>
+                        </div>
+                        <div className="space-y-4 border-t border-gray-50 pt-5">
+                            <div className="flex items-center justify-between gap-4">
+                                <span className="text-xs font-bold text-gray-400">Payment Method</span>
+                                <span className="text-sm font-black text-slate-700 capitalize">{order.payment_method || "Not provided"}</span>
+                            </div>
+                            <div className="flex items-center justify-between gap-4">
+                                <span className="text-xs font-bold text-gray-400">Payment Status</span>
+                                <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider ${
+                                    String(order.payment_status || "").toLowerCase() === "paid"
+                                        ? "bg-emerald-50 text-emerald-600"
+                                        : "bg-amber-50 text-amber-600"
+                                }`}>
+                                    {order.payment_status || "Pending"}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-4">
+                                <span className="text-xs font-bold text-gray-400">Order Type</span>
+                                <span className="text-sm font-black text-slate-700 capitalize">{order.order_type || "Not specified"}</span>
+                            </div>
+                            {order.payment_id && (
+                                <div className="flex items-center justify-between gap-4">
+                                    <span className="text-xs font-bold text-gray-400">Payment Reference</span>
+                                    <span className="max-w-[60%] truncate text-xs font-bold text-slate-600">{order.payment_id}</span>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {(order.tracking_number || order.courier_name || order.shipped_at || order.cancellation_reason || order.cancelled_at) && (
+                        <div className="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm space-y-5">
+                            <h3 className="font-black text-slate-800 uppercase tracking-widest text-[10px]">
+                                {order.cancellation_reason || order.cancelled_at ? "Cancellation Details" : "Delivery Details"}
+                            </h3>
+                            <div className="space-y-4 border-t border-gray-50 pt-5">
+                                {order.courier_name && (
+                                    <div className="flex items-center justify-between gap-4">
+                                        <span className="text-xs font-bold text-gray-400">Courier</span>
+                                        <span className="text-sm font-black text-slate-700">{order.courier_name}</span>
+                                    </div>
+                                )}
+                                {order.tracking_number && (
+                                    <div className="flex items-center justify-between gap-4">
+                                        <span className="text-xs font-bold text-gray-400">Tracking Number</span>
+                                        <span className="text-sm font-black text-blue-600">{order.tracking_number}</span>
+                                    </div>
+                                )}
+                                {order.shipped_at && (
+                                    <div className="flex items-center justify-between gap-4">
+                                        <span className="text-xs font-bold text-gray-400">Shipped At</span>
+                                        <span className="text-xs font-bold text-slate-600">{new Date(order.shipped_at).toLocaleString()}</span>
+                                    </div>
+                                )}
+                                {order.cancellation_reason && (
+                                    <div>
+                                        <p className="text-xs font-bold text-gray-400 mb-1">Cancellation Reason</p>
+                                        <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{order.cancellation_reason}</p>
+                                    </div>
+                                )}
+                                {order.cancelled_at && (
+                                    <div className="flex items-center justify-between gap-4">
+                                        <span className="text-xs font-bold text-gray-400">Cancelled At</span>
+                                        <span className="text-xs font-bold text-slate-600">{new Date(order.cancelled_at).toLocaleString()}</span>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
 
                     {/* Status Update Control */}
                     {/* <div className="bg-slate-900 p-8 rounded-[2.5rem] text-white shadow-2xl space-y-6 no-print">
