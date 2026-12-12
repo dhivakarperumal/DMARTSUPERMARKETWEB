@@ -110,6 +110,12 @@ const OrderDetail = () => {
         const subtotal = Number(order.subtotal_before_discount ?? order.total_amount ?? 0);
         const couponDiscount = Number(order.coupon_discount || 0);
         const deliveryCharge = Number(order.delivery_charge || 0);
+        const addressLines = [
+            streetAddress,
+            [city, district].filter(Boolean).join(", "),
+            [state, zipCode].filter(Boolean).join(" "),
+            country
+        ].filter(Boolean);
 
         const itemsHTML = items
             .map((i, index) => {
