@@ -677,15 +677,15 @@ const Dashboard = () => {
                 }
                 .qa-card {
                     position: relative;
-                    border-radius: 18px;
-                    padding: 18px 16px 14px;
+                    border-radius: 14px;
+                    padding: 12px 10px 10px;
                     cursor: pointer;
                     overflow: hidden;
                     text-decoration: none;
                     display: flex;
                     flex-direction: column;
                     align-items: flex-start;
-                    gap: 10px;
+                    gap: 7px;
                     transition: transform 0.28s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.28s ease;
                     border: 1px solid rgba(255,255,255,0.15);
                 }
@@ -703,9 +703,9 @@ const Dashboard = () => {
                 }
                 .qa-card:hover::after { opacity: 1; }
                 .qa-icon-box {
-                    width: 46px;
-                    height: 46px;
-                    border-radius: 13px;
+                    width: 36px;
+                    height: 36px;
+                    border-radius: 10px;
                     background: rgba(255,255,255,0.2);
                     border: 1.5px solid rgba(255,255,255,0.3);
                     display: flex;
@@ -723,9 +723,9 @@ const Dashboard = () => {
                 }
                 .qa-arrow {
                     margin-top: auto;
-                    width: 26px;
-                    height: 26px;
-                    border-radius: 8px;
+                    width: 22px;
+                    height: 22px;
+                    border-radius: 7px;
                     background: rgba(255,255,255,0.18);
                     border: 1px solid rgba(255,255,255,0.25);
                     display: flex;
@@ -744,7 +744,7 @@ const Dashboard = () => {
                 }
             `}</style>
 
-            <div style={{ background: "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)", borderRadius: 24, padding: "20px 20px 22px", border: "1px solid #e2e8f0", boxShadow: "0 2px 20px rgba(0,0,0,0.04)" }}>
+            <div style={{ background: "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)", borderRadius: 24, padding: "16px", border: "1px solid #e2e8f0", boxShadow: "0 2px 20px rgba(0,0,0,0.04)" }}>
                 
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
                     <div>
@@ -755,7 +755,8 @@ const Dashboard = () => {
                 </div>
 
               
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 12 }}>
+                <div className="overflow-x-auto pb-2">
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(8, minmax(100px, 1fr))", gap: 8, minWidth: 856 }}>
 
                     
                     <Link to="/admin/products/add" className="qa-card" style={{ background: "linear-gradient(135deg, #11998e, #38ef7d)", boxShadow: "0 8px 24px rgba(17,153,142,0.3)" }}>
@@ -822,6 +823,7 @@ const Dashboard = () => {
 
                     
 
+                </div>
                 </div>
             </div>
 
