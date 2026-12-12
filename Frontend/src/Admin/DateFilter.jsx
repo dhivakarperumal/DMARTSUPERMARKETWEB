@@ -26,42 +26,47 @@ const DateFilter = ({
     endDate = "",
     onStartDateChange,
     onEndDateChange,
-    className = ""
-}) => (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
-        <select
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-            aria-label="Filter by date range"
-            className="h-11 min-w-40 rounded-xl border border-gray-100 bg-gray-50 px-3 text-sm font-semibold text-slate-600 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50"
-        >
-            {DATE_RANGE_OPTIONS.map(([option, label]) => (
-                <option key={option} value={option}>{label}</option>
-            ))}
-        </select>
+    className = "",
+    size = "large"
+}) => {
+    const heightClass = size === "large" ? "h-14" : "h-11";
+    const selectWidthClass = size === "large" ? "min-w-56" : "min-w-40";
 
-        {value === "custom" && (
-            <>
-                <input
-                    type="date"
-                    value={startDate}
-                    onChange={(event) => onStartDateChange(event.target.value)}
-                    aria-label="Start date"
-                    title="Start date"
-                    className="h-11 w-40 rounded-xl border border-gray-100 bg-gray-50 px-3 text-sm text-slate-600 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50"
-                />
-                <input
-                    type="date"
-                    value={endDate}
-                    onChange={(event) => onEndDateChange(event.target.value)}
-                    aria-label="End date"
-                    title="End date"
-                    className="h-11 w-40 rounded-xl border border-gray-100 bg-gray-50 px-3 text-sm text-slate-600 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50"
-                />
-            </>
-        )}
+    return (
+        <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+            <select
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+                aria-label="Filter by date range"
+                className={`${heightClass} ${selectWidthClass} rounded-xl border border-gray-100 bg-gray-50 px-3 text-sm font-semibold text-slate-600 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50`}
+            >
+                {DATE_RANGE_OPTIONS.map(([option, label]) => (
+                    <option key={option} value={option}>{label}</option>
+                ))}
+            </select>
 
-    </div>
-);
+            {value === "custom" && (
+                <>
+                    <input
+                        type="date"
+                        value={startDate}
+                        onChange={(event) => onStartDateChange(event.target.value)}
+                        aria-label="Start date"
+                        title="Start date"
+                        className={`${heightClass} w-40 rounded-xl border border-gray-100 bg-gray-50 px-3 text-sm text-slate-600 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50`}
+                    />
+                    <input
+                        type="date"
+                        value={endDate}
+                        onChange={(event) => onEndDateChange(event.target.value)}
+                        aria-label="End date"
+                        title="End date"
+                        className={`${heightClass} w-40 rounded-xl border border-gray-100 bg-gray-50 px-3 text-sm text-slate-600 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50`}
+                    />
+                </>
+            )}
+        </div>
+    );
+};
 
 export default DateFilter;

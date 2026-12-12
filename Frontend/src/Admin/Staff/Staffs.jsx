@@ -11,11 +11,11 @@ import {
   FaEdit,
   FaTrash,
   FaEye,
-  FaArrowLeft,
   FaSearch,
   FaSpinner,
   FaDownload,
 } from "react-icons/fa";
+import { FiGrid, FiList } from "react-icons/fi";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
@@ -33,6 +33,7 @@ const Staffs = () => {
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
 
+  const [viewMode, setViewMode] = useState("table");
   const [currentPage, setCurrentPage] = useState(1);
 
   const itemsPerPage = 25;
@@ -89,15 +90,6 @@ const Staffs = () => {
 
     return matchesSearch && matchesStatus && matchesDate;
   });
-
-  const clearListFilters = () => {
-    setSearch("");
-    setStatusFilter("all");
-    setDateRange("all");
-    setCustomStart("");
-    setCustomEnd("");
-    setCurrentPage(1);
-  };
 
   const changeDateRange = (value) => {
     setDateRange(value);
@@ -167,42 +159,6 @@ const Staffs = () => {
   return (
     <div className="min-h-screen mt-5 space-y-6">
 
-      {/* HEADER */}
-
-      <div className="flex flex-col lg:flex-row justify-between items-center gap-5">
-
-        <div className="flex items-center gap-4">
-
-          <button
-            type="button"
-            onClick={() => navigate("/admin/settings")}
-            className="w-11 h-11 rounded-full bg-[#1b7f29] hover:bg-[#166321] text-white flex items-center justify-center shadow-md transition"
-            aria-label="Back to settings"
-          >
-            <FaArrowLeft />
-          </button>
-
-          <div>
-            <h2 className="text-3xl font-extrabold text-[#123524]">
-              Staff 
-            </h2>
-
-            <p className="text-sm text-gray-500 mt-1">
-              Manage all supermarket employees
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => navigate("/admin/addstaff")}
-          className="admin-primary-button px-6 py-3 rounded-xl bg-[#1b7f29] hover:bg-[#166321] text-white font-bold shadow-lg transition"
-          aria-label="Add staff"
-        >
-          + Add Staff
-        </button>
-      </div>
-
       {/* STATS */}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -236,9 +192,8 @@ const Staffs = () => {
 
       <div className="bg-white rounded-2xl border border-[#dce9df] shadow-sm p-5">
 
-        <div className="flex flex-col lg:flex-row gap-4 justify-between items-center">
-
-          <div className="relative w-full lg:w-96">
+        <div className="flex flex-col lg:flex-row gap-4 lg:items-center">
+          <div className="relative w-full lg:w-96 lg:flex-none">
 
             <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
 
@@ -247,31 +202,73 @@ const Staffs = () => {
               placeholder="Search employee..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 rounded-xl border border-[#dce9df] bg-[#f8faf8] focus:ring-2 focus:ring-[#1b7f29] focus:border-[#1b7f29] outline-none"
+              className="w-full rounded-xl border border-[#dce9df] bg-[#f8faf8] py-3 pl-11 pr-4 focus:ring-2 focus:ring-[#1b7f29] focus:border-[#1b7f29] outline-none"
             />
 
           </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-5 py-3 rounded-xl border border-[#dce9df] bg-[#f8faf8] text-[#123524] font-medium focus:ring-2 focus:ring-[#1b7f29] outline-none"
-          >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
+          <div className="flex w-full flex-col sm:flex-row sm:items-center gap-3 lg:ml-auto lg:w-auto">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-5 py-3 rounded-xl border border-[#dce9df] bg-[#f8faf8] text-[#123524] font-medium focus:ring-2 focus:ring-[#1b7f29] outline-none"
+            >
+              <option value="all">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
 
-          <DateFilter
-            value={dateRange}
-            onChange={changeDateRange}
-            startDate={customStart}
-            endDate={customEnd}
-            onStartDateChange={changeCustomStart}
-            onEndDateChange={changeCustomEnd}
-            onClear={clearListFilters}
-          />
+            <DateFilter
+              value={dateRange}
+              onChange={changeDateRange}
+              startDate={customStart}
+              endDate={customEnd}
+              onStartDateChange={changeCustomStart}
+              onEndDateChange={changeCustomEnd}
+              size="default"
+            />
 
+            <div className="ml-auto flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => navigate("/admin/addstaff")}
+                className="admin-primary-button whitespace-nowrap px-6 py-3 rounded-xl bg-[#1b7f29] hover:bg-[#166321] text-white font-bold shadow-lg transition"
+                aria-label="Add staff"
+              >
+                + Add Staff
+              </button>
+              <div className="flex h-11 items-center gap-1 rounded-xl border border-[#dce9df] bg-[#f8faf8] p-1">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("table")}
+                  aria-label="Table view"
+                  aria-pressed={viewMode === "table"}
+                  className={`flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition ${
+                    viewMode === "table"
+                      ? "bg-white text-[#1b7f29] shadow-sm"
+                      : "text-gray-500 hover:text-[#123524]"
+                  }`}
+                >
+                  <FiList size={16} />
+                  <span>Table</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("card")}
+                  aria-label="Card view"
+                  aria-pressed={viewMode === "card"}
+                  className={`flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition ${
+                    viewMode === "card"
+                      ? "bg-white text-[#1b7f29] shadow-sm"
+                      : "text-gray-500 hover:text-[#123524]"
+                  }`}
+                >
+                  <FiGrid size={16} />
+                  <span>Cards</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
       </div>
@@ -280,9 +277,10 @@ const Staffs = () => {
 
       {/* ===== DESKTOP TABLE ===== */}
 
-      <div className="hidden md:block bg-white rounded-2xl border border-[#dce9df] shadow-sm overflow-hidden">
+      {viewMode === "table" && (
+      <div className="bg-white rounded-2xl border border-[#dce9df] shadow-sm overflow-x-auto">
 
-        <table className="w-full">
+        <table className="w-full min-w-[800px]">
 
           <thead className="bg-[#1b7f29] border-b border-[#dce9df]">
 
@@ -490,12 +488,10 @@ const Staffs = () => {
         </table>
 
       </div>
+      )}
 
-      {/* ===== MOBILE CARD VIEW ===== */}
-
-      {/* ===== MOBILE CARD VIEW ===== */}
-
-      <div className="md:hidden space-y-4">
+      {viewMode === "card" && (
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
 
         {paginatedStaff.length === 0 ? (
 
@@ -512,7 +508,6 @@ const Staffs = () => {
             </p>
 
           </div>
-
         ) : (
 
           paginatedStaff.map((s) => (
@@ -658,6 +653,7 @@ const Staffs = () => {
         )}
 
       </div>
+      )}
 
       {/* ===== PAGINATION ===== */}
 
