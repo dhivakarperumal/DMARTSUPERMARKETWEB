@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api";
+import SummaryStatCard from "../SummaryStatCard";
 import {
     FiDownload,
     FiFilter,
@@ -142,32 +143,32 @@ const Billing = () => {
             </div>
 
             {/* Billing Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Total Revenue</p>
-                        <h2 className="text-4xl font-black text-slate-800">₹{stats.revenue.toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 0 })}</h2>
-                    </div>
-                    <div className="mt-6 flex items-center gap-2 text-emerald-500 font-bold text-sm">
-                        <FiTrendingUp /> Shop Orders Only
-                    </div>
-                </div>
-                <div className="bg-blue-600 p-8 rounded-[2rem] shadow-xl shadow-blue-100 flex flex-col justify-between text-white">
-                    <div>
-                        <p className="text-sm font-bold opacity-70 uppercase tracking-widest mb-4">Pending Payouts</p>
-                        <h2 className="text-4xl font-black">₹{stats.pending.toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 0 })}</h2>
-                    </div>
-                    <p className="mt-6 text-xs font-bold opacity-80 uppercase tracking-widest">Available to collect</p>
-                </div>
-                <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Unpaid Invoices</p>
-                        <h2 className="text-4xl font-black text-slate-800">{stats.unpaidCount}</h2>
-                    </div>
-                    <div className="mt-6 flex items-center gap-2 text-red-500 font-bold text-sm">
-                        Total ₹{stats.overdue.toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 0 })} overdue
-                    </div>
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                <SummaryStatCard
+                    label="Total Revenue"
+                    value={`₹${stats.revenue.toLocaleString("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 0 })}`}
+                    icon={<FiTrendingUp size={22} />}
+                    gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                    shadow="0 10px 32px rgba(17,153,142,0.28)"
+                    badge="Shop orders only"
+                />
+                <SummaryStatCard
+                    label="Pending Payouts"
+                    value={`₹${stats.pending.toLocaleString("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 0 })}`}
+                    icon={<FiCreditCard size={22} />}
+                    gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+                    shadow="0 10px 32px rgba(71,118,230,0.28)"
+                    badge="Available to collect"
+                />
+                <SummaryStatCard
+                    label="Unpaid Invoices"
+                    value={stats.unpaidCount}
+                    icon={<FiFileText size={22} />}
+                    gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+                    shadow="0 10px 32px rgba(240,150,30,0.25)"
+                    badge={`₹${stats.overdue.toLocaleString("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 0 })} overdue`}
+                    darkText
+                />
             </div>
 
             {/* Invoices Section */}

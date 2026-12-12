@@ -16,9 +16,7 @@ import {
   FaSpinner,
   FaDownload,
 } from "react-icons/fa";
-
-const statCard =
-  "bg-white rounded-2xl border border-[#dce9df] shadow-sm hover:shadow-lg transition-all duration-300 p-6 flex justify-between items-center";
+import SummaryStatCard from "../SummaryStatCard";
 
 const Staffs = () => {
   const [staff, setStaff] = useState([]);
@@ -176,55 +174,30 @@ const Staffs = () => {
       {/* STATS */}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-        <div className={statCard}>
-          <div>
-            <p className="text-sm text-gray-500">
-              Total Staff
-            </p>
-
-            <h2 className="text-4xl font-bold text-[#123524] mt-2">
-              {totalStaff}
-            </h2>
-          </div>
-
-          <div className="w-14 h-14 rounded-xl bg-[#e8f6ea] flex items-center justify-center">
-            <FaUsers className="text-2xl text-[#1b7f29]" />
-          </div>
-        </div>
-
-        <div className={statCard}>
-          <div>
-            <p className="text-sm text-gray-500">
-              Active Staff
-            </p>
-
-            <h2 className="text-4xl font-bold text-[#123524] mt-2">
-              {activeStaff}
-            </h2>
-          </div>
-
-          <div className="w-14 h-14 rounded-xl bg-[#e8f6ea] flex items-center justify-center">
-            <FaUserCheck className="text-2xl text-[#1b7f29]" />
-          </div>
-        </div>
-
-        <div className={statCard}>
-          <div>
-            <p className="text-sm text-gray-500">
-              Inactive Staff
-            </p>
-
-            <h2 className="text-4xl font-bold text-[#123524] mt-2">
-              {inactiveStaff}
-            </h2>
-          </div>
-
-          <div className="w-14 h-14 rounded-xl bg-[#fdecec] flex items-center justify-center">
-            <FaUserTimes className="text-2xl text-red-500" />
-          </div>
-        </div>
-
+        <SummaryStatCard
+          label="Total Staff"
+          value={totalStaff}
+          icon={<FaUsers size={22} />}
+          gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+          shadow="0 10px 32px rgba(71,118,230,0.28)"
+          badge="All employees"
+        />
+        <SummaryStatCard
+          label="Active Staff"
+          value={activeStaff}
+          icon={<FaUserCheck size={22} />}
+          gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+          shadow="0 10px 32px rgba(17,153,142,0.28)"
+          badge="Currently active"
+        />
+        <SummaryStatCard
+          label="Inactive Staff"
+          value={inactiveStaff}
+          icon={<FaUserTimes size={22} />}
+          gradient="linear-gradient(135deg, #f953c6 0%, #b91d73 100%)"
+          shadow="0 10px 32px rgba(249,83,198,0.23)"
+          badge="Not currently active"
+        />
       </div>
 
       {/* SEARCH */}

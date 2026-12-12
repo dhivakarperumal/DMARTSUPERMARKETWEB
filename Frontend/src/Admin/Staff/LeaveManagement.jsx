@@ -8,6 +8,7 @@ import {
   FiDownload, FiRefreshCw, FiCalendar, FiUsers,
   FiClock, FiAlertTriangle, FiSearch
 } from "react-icons/fi";
+import SummaryStatCard from "../SummaryStatCard";
 
 /* ─── helpers ─── */
 const fmtDate = d => d ? new Date(d).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}) : "—";
@@ -229,16 +230,11 @@ const LeaveManagement = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[["Total", leaves.length, "text-slate-700", "bg-gray-50"],
-          ["Pending", pendingCount, "text-amber-600", "bg-amber-50"],
-          ["Approved", approvedCount, "text-emerald-600", "bg-emerald-50"],
-          ["Rejected", rejectedCount, "text-red-500", "bg-red-50"]].map(([l, v, tc, bg]) => (
-          <div key={l} className={`${bg} rounded-2xl border border-white p-5`}>
-            <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{l}</p>
-            <h3 className={`text-3xl font-black mt-1 ${tc}`}>{v}</h3>
-          </div>
-        ))}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <SummaryStatCard label="Total" value={leaves.length} icon={<FiCalendar size={22} />} gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)" shadow="0 10px 32px rgba(71,118,230,0.28)" badge="All leave requests" />
+        <SummaryStatCard label="Pending" value={pendingCount} icon={<FiClock size={22} />} gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)" shadow="0 10px 32px rgba(240,150,30,0.25)" badge="Awaiting review" darkText />
+        <SummaryStatCard label="Approved" value={approvedCount} icon={<FiCheck size={22} />} gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)" shadow="0 10px 32px rgba(17,153,142,0.28)" badge="Approved requests" />
+        <SummaryStatCard label="Rejected" value={rejectedCount} icon={<FiX size={22} />} gradient="linear-gradient(135deg, #e53935 0%, #b31217 100%)" shadow="0 10px 32px rgba(179,18,23,0.24)" badge="Rejected requests" />
       </div>
 
       {/* Tabs */}

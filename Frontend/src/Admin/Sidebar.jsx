@@ -145,9 +145,27 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
     return false;
   };
 
+  const getActiveChild = (item) => {
+    if (!item.children) return null;
+
+    const p = location.pathname;
+    return item.children
+      .filter((child) => p === child.path || p.startsWith(child.path + "/"))
+      .sort((a, b) => b.path.length - a.path.length)[0] || null;
+  };
+
   const toggleMenu = (label) => {
     setOpenMenu(prev => prev === label ? null : label);
   };
+
+  useEffect(() => {
+    for (const item of navItems) {
+      if (item.children && getActiveChild(item)) {
+        setOpenMenu(item.label);
+        return;
+      }
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -278,7 +296,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     <div id={`submenu-${item.label.replace(/\s+/g, "-")}`} aria-hidden={!isMenuOpen} className={`overflow-hidden transition-all duration-300 ${isMenuOpen ? "max-h-[48rem] opacity-100 mt-1" : "max-h-0 opacity-0"}`}>
                       <div className="sidebar-submenu ml-5 pl-4 space-y-1.5 py-1.5">
                         {item.children.map((sub) => {
-                          const isActive = location.pathname === sub.path || (sub.path !== "/admin" && location.pathname.startsWith(sub.path + "/"));
+                          const isActive = getActiveChild(item)?.path === sub.path;
                           return (
                             <NavLink
                               key={sub.path}

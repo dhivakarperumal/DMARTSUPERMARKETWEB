@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import api from "../../api";
 import toast from "react-hot-toast";
 import {
@@ -7,6 +6,7 @@ import {
   FiDownload, FiPrinter, FiRefreshCw, FiChevronLeft,
   FiChevronRight, FiSave, FiBarChart2, FiAlertTriangle
 } from "react-icons/fi";
+import SummaryStatCard from "../SummaryStatCard";
 
 /* ─── helpers ─── */
 const fmt = (t) => t ? t.slice(0, 5) : "—";
@@ -32,29 +32,10 @@ const Avatar = ({ name, photo }) => (
       </div>
 );
 
-const StatCard = ({ icon, label, value, color }) => {
-  const colors = {
-    green:  "bg-emerald-50 text-emerald-600",
-    red:    "bg-red-50 text-red-500",
-    blue:   "bg-blue-50 text-blue-600",
-    amber:  "bg-amber-50 text-amber-600",
-    purple: "bg-purple-50 text-purple-600",
-    gray:   "bg-gray-50 text-gray-500",
-  };
-  return (
-    <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${colors[color]}`}>{icon}</div>
-      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{label}</p>
-      <h3 className="text-2xl font-black text-slate-800 mt-1">{value ?? "—"}</h3>
-    </div>
-  );
-};
-
 /* ════════════════════════════════
    MAIN COMPONENT
 ════════════════════════════════ */
 const Attendance = () => {
-  const navigate = useNavigate();
   const [tab, setTab] = useState("mark"); // mark | history | summary
   const [date, setDate]   = useState(today());
   const [month, setMonth] = useState(monthStr());
@@ -183,25 +164,21 @@ const Attendance = () => {
   return (
     <div className="space-y-6 pb-24 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="flex items-center flex-wrap gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-800">Attendance Management</h1>
           <p className="text-sm text-gray-400 mt-0.5">Track daily attendance, view history and monthly summaries</p>
         </div>
-        <button onClick={() => navigate("/admin/staff")}
-          className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-50 transition-all">
-          ← Back to Employees
-        </button>
       </div>
 
       {/* Today Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        <StatCard icon={<FiUsers />}        label="Total"         value={todayStats.total_employees} color="gray" />
-        <StatCard icon={<FiCheckCircle />}  label="Present"       value={todayStats.present}         color="green" />
-        <StatCard icon={<FiXCircle />}      label="Absent"        value={todayStats.absent}          color="red" />
-        <StatCard icon={<FiCalendar />}     label="On Leave"      value={todayStats.on_leave}        color="blue" />
-        <StatCard icon={<FiClock />}        label="Half Day"      value={todayStats.half_day}        color="amber" />
-        <StatCard icon={<FiAlertTriangle />}label="Late Entries"  value={todayStats.late_entries}    color="purple" />
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 2xl:grid-cols-6">
+        <SummaryStatCard label="Total" value={todayStats.total_employees ?? "—"} icon={<FiUsers size={22} />} gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)" shadow="0 10px 32px rgba(71,118,230,0.28)" badge="Total employees" />
+        <SummaryStatCard label="Present" value={todayStats.present ?? "—"} icon={<FiCheckCircle size={22} />} gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)" shadow="0 10px 32px rgba(17,153,142,0.28)" badge="Attendance recorded" />
+        <SummaryStatCard label="Absent" value={todayStats.absent ?? "—"} icon={<FiXCircle size={22} />} gradient="linear-gradient(135deg, #f953c6 0%, #b91d73 100%)" shadow="0 10px 32px rgba(249,83,198,0.23)" badge="Marked absent today" />
+        <SummaryStatCard label="On Leave" value={todayStats.on_leave ?? "—"} icon={<FiCalendar size={22} />} gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)" shadow="0 10px 32px rgba(240,150,30,0.25)" badge="On leave today" darkText />
+        <SummaryStatCard label="Half Day" value={todayStats.half_day ?? "—"} icon={<FiClock size={22} />} gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)" shadow="0 10px 32px rgba(71,118,230,0.28)" badge="Partial day today" />
+        <SummaryStatCard label="Late Entries" value={todayStats.late_entries ?? "—"} icon={<FiAlertTriangle size={22} />} gradient="linear-gradient(135deg, #e53935 0%, #b31217 100%)" shadow="0 10px 32px rgba(179,18,23,0.24)" badge="Late arrivals today" />
       </div>
 
       {/* Tabs */}

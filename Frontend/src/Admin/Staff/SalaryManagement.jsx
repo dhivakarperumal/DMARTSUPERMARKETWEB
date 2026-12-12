@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import api from "../../api";
 import toast from "react-hot-toast";
+import SummaryStatCard from "../SummaryStatCard";
 import {
   FiDollarSign, FiCheck, FiRefreshCw, FiEdit2, FiTrash2,
   FiDownload, FiEye, FiUsers, FiClock, FiSearch, FiX, FiPlus
@@ -309,18 +310,40 @@ const SalaryManagement = () => {
       </div>
 
       {/* Dashboard Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          ["Total Payroll", fmt(dashData.total_payroll), "text-slate-700", "bg-slate-50"],
-          ["Paid", fmt(dashData.paid_amount), "text-emerald-600", "bg-emerald-50"],
-          ["Pending", fmt(dashData.pending_amount), "text-amber-600", "bg-amber-50"],
-          [`Employees`, `${dashData.paid_count || 0} / ${dashData.total_employees || 0}`, "text-blue-600", "bg-blue-50"],
-        ].map(([l, v, tc, bg]) => (
-          <div key={l} className={`${bg} rounded-2xl p-5 border border-white`}>
-            <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{l}</p>
-            <h3 className={`text-xl font-black mt-1 ${tc}`}>{v}</h3>
-          </div>
-        ))}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <SummaryStatCard
+          label="Total Payroll"
+          value={fmt(dashData.total_payroll)}
+          icon={<FiDollarSign size={22} />}
+          gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+          shadow="0 10px 32px rgba(71,118,230,0.28)"
+          badge={`${dashData.total_employees || 0} employees`}
+        />
+        <SummaryStatCard
+          label="Paid"
+          value={fmt(dashData.paid_amount)}
+          icon={<FiCheck size={22} />}
+          gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+          shadow="0 10px 32px rgba(17,153,142,0.28)"
+          badge={`${dashData.paid_count || 0} payments paid`}
+        />
+        <SummaryStatCard
+          label="Pending"
+          value={fmt(dashData.pending_amount)}
+          icon={<FiClock size={22} />}
+          gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+          shadow="0 10px 32px rgba(240,150,30,0.25)"
+          badge={`${dashData.pending_count || Math.max((dashData.total_employees || 0) - (dashData.paid_count || 0), 0)} payments pending`}
+          darkText
+        />
+        <SummaryStatCard
+          label="Employees"
+          value={`${dashData.paid_count || 0} / ${dashData.total_employees || 0}`}
+          icon={<FiUsers size={22} />}
+          gradient="linear-gradient(135deg, #f953c6 0%, #b91d73 100%)"
+          shadow="0 10px 32px rgba(249,83,198,0.23)"
+          badge="Paid / total employees"
+        />
       </div>
 
       {/* Filters */}

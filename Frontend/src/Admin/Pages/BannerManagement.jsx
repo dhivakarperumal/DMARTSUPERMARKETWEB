@@ -7,11 +7,14 @@ import {
     FiEdit2,
     FiTrash2,
     FiImage,
+    FiCheckCircle,
+    FiClock,
     FiX,
     FiUploadCloud,
     FiLink,
     FiFileText
 } from "react-icons/fi";
+import SummaryStatCard from "../SummaryStatCard";
 import { toast } from "react-hot-toast";
 import { compressAndUpload } from "../../utils/uploadService";
 
@@ -50,6 +53,10 @@ const BannerManagement = () => {
     useEffect(() => {
         fetchBanners();
     }, []);
+
+    const publishedCount = banners.filter(banner => banner.active).length;
+    const draftCount = banners.length - publishedCount;
+    const heroCount = banners.filter(banner => banner.type === "hero").length;
 
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this banner?")) return;
@@ -161,21 +168,57 @@ const BannerManagement = () => {
                     <p className="text-gray-500 font-bold">Synchronizing studio assets...</p>
                 </div>
             ) : (
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden text-slate-800">
-                    <div className="p-6 border-b border-gray-50">
-                        <div className="relative max-w-md">
-                            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-                            <input
-                                type="text"
-                                placeholder="Filter banners by title..."
-                                className="w-full pl-12 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:bg-white focus:border-indigo-500 transition-all text-sm font-bold"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                            />
-                        </div>
+                <div className="space-y-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <SummaryStatCard
+                            label="Total Banners"
+                            value={banners.length}
+                            icon={<FiImage size={22} />}
+                            gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                            shadow="0 10px 32px rgba(17,153,142,0.28)"
+                            badge="All promotions"
+                        />
+                        <SummaryStatCard
+                            label="Published"
+                            value={publishedCount}
+                            icon={<FiCheckCircle size={22} />}
+                            gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+                            shadow="0 10px 32px rgba(71,118,230,0.28)"
+                            badge="Live on website"
+                        />
+                        <SummaryStatCard
+                            label="Drafts"
+                            value={draftCount}
+                            icon={<FiClock size={22} />}
+                            gradient="linear-gradient(135deg, #f953c6 0%, #b91d73 100%)"
+                            shadow="0 10px 32px rgba(249,83,198,0.23)"
+                            badge="Not published"
+                        />
+                        <SummaryStatCard
+                            label="Hero Banners"
+                            value={heroCount}
+                            icon={<FiFileText size={22} />}
+                            gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+                            shadow="0 10px 32px rgba(240,150,30,0.25)"
+                            badge="Hero promotions"
+                            darkText
+                        />
                     </div>
+                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden text-slate-800">
+                        <div className="p-6 border-b border-gray-50">
+                            <div className="relative max-w-md">
+                                <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <input
+                                    type="text"
+                                    placeholder="Filter banners by title..."
+                                    className="w-full pl-12 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:bg-white focus:border-indigo-500 transition-all text-sm font-bold"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+                        </div>
 
-                    <div className="overflow-x-auto hide-scrollbar">
+                        <div className="overflow-x-auto hide-scrollbar">
                         <table className="w-full text-left border-collapse block md:table">
                             <thead className="hidden md:table-header-group">
                                 <tr className="bg-[#1b7f29]">
@@ -261,6 +304,7 @@ const BannerManagement = () => {
                                 <p className="text-gray-400 font-bold tracking-tight">No creative banners discovered.</p>
                             </div>
                         )}
+                        </div>
                     </div>
                 </div>
             )}

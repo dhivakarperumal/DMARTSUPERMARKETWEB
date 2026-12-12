@@ -23,6 +23,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { toast, Toaster } from "react-hot-toast";
 import { normalizeApiData } from "../../utils/normalizeApiData";
+import SummaryStatCard from "../SummaryStatCard";
 
 
 const Users = ({ initialTab = "All" }) => {
@@ -280,42 +281,39 @@ const Users = ({ initialTab = "All" }) => {
 
             {/* Stats Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-                    <div className="w-11 h-11 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center shrink-0">
-                        <FiUsers size={20} />
-                    </div>
-                    <div>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Users</p>
-                        <p className="text-2xl font-black text-slate-800">{users.length}</p>
-                    </div>
-                </div>
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-                    <div className="w-11 h-11 bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center shrink-0">
-                        <FiShield size={20} />
-                    </div>
-                    <div>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Admins</p>
-                        <p className="text-2xl font-black text-slate-800">{users.filter(u => u.role === 'admin').length}</p>
-                    </div>
-                </div>
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-                    <div className="w-11 h-11 bg-amber-50 text-amber-500 rounded-xl flex items-center justify-center shrink-0">
-                        <FiStar size={20} />
-                    </div>
-                    <div>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Dealers</p>
-                        <p className="text-2xl font-black text-slate-800">{users.filter(u => u.role === 'dealer').length}</p>
-                    </div>
-                </div>
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-                    <div className="w-11 h-11 bg-emerald-50 text-emerald-500 rounded-xl flex items-center justify-center shrink-0">
-                        <FiClock size={20} />
-                    </div>
-                    <div>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">New Today</p>
-                        <p className="text-2xl font-black text-slate-800">{newUsersCount}</p>
-                    </div>
-                </div>
+                <SummaryStatCard
+                    label="Total Users"
+                    value={users.length}
+                    icon={<FiUsers size={22} />}
+                    gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+                    shadow="0 10px 32px rgba(71,118,230,0.28)"
+                    badge="All registered accounts"
+                />
+                <SummaryStatCard
+                    label="Admins"
+                    value={users.filter(u => u.role === "admin").length}
+                    icon={<FiShield size={22} />}
+                    gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                    shadow="0 10px 32px rgba(17,153,142,0.28)"
+                    badge="Administrator accounts"
+                />
+                <SummaryStatCard
+                    label="Dealers"
+                    value={users.filter(u => u.role === "dealer").length}
+                    icon={<FiStar size={22} />}
+                    gradient="linear-gradient(135deg, #f953c6 0%, #b91d73 100%)"
+                    shadow="0 10px 32px rgba(249,83,198,0.23)"
+                    badge="Dealer accounts"
+                />
+                <SummaryStatCard
+                    label="New Today"
+                    value={newUsersCount}
+                    icon={<FiClock size={22} />}
+                    gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+                    shadow="0 10px 32px rgba(240,150,30,0.25)"
+                    badge="Created today"
+                    darkText
+                />
             </div>
 
             {/* Header */}
