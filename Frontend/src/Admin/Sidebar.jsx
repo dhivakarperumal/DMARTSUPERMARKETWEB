@@ -249,10 +249,10 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     aria-controls={`submenu-${item.label.replace(/\s+/g, "-")}`}
                     aria-haspopup="true"
                     className={`
-                      w-full flex items-center gap-3 rounded-xl transition-all duration-200
+                      sidebar-menu-button w-full flex items-center gap-3 rounded-xl transition-all duration-200
                       ${collapsed ? "px-0 py-3 justify-center" : "px-4 py-3"}
                       ${isAnyChildActive
-                        ? "bg-[#3a8b28] text-white"
+                        ? "sidebar-menu-active text-white"
                         : "text-gray-300 hover:text-white hover:bg-white/5"
                       }
                     `}
@@ -276,7 +276,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   {/* Sub Menu */}
                   {!collapsed && (
                     <div id={`submenu-${item.label.replace(/\s+/g, "-")}`} aria-hidden={!isMenuOpen} className={`overflow-hidden transition-all duration-300 ${isMenuOpen ? "max-h-60 opacity-100 mt-1" : "max-h-0 opacity-0"}`}>
-                      <div className="ml-5 pl-4  space-y-1 py-1.5">
+                      <div className="sidebar-submenu ml-5 pl-4 space-y-1 py-1.5">
                         {item.children.map((sub) => {
                           const isActive = location.pathname === sub.path || (sub.path !== "/admin" && location.pathname.startsWith(sub.path + "/"));
                           return (
@@ -285,14 +285,14 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                               to={sub.path}
                               onClick={() => isOpen && onClose()}
                               className={`
-                                flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-bold transition-all duration-200
+                                sidebar-submenu-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-bold transition-all duration-200
                                 ${isActive
-                                  ? "text-white bg-white/10"
+                                  ? "sidebar-submenu-active text-white"
                                   : "text-gray-400 hover:text-white hover:bg-white/5"
                                 }
                               `}
                             >
-                              <div className={`w-1.5 h-1.5 rounded-full ${isActive ? "bg-white" : "bg-gray-500"}`} />
+                              <div className={`sidebar-submenu-dot w-1.5 h-1.5 rounded-full ${isActive ? "bg-[#b9ed83]" : "bg-gray-500"}`} />
                               <span>{sub.label}</span>
                             </NavLink>
                           );
@@ -318,10 +318,10 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     if (isOpen) onClose();
                   }}
                   className={`
-                    flex items-center justify-between rounded-xl transition-all duration-200
+                    sidebar-menu-button flex items-center justify-between rounded-xl transition-all duration-200
                     ${collapsed ? "px-0 py-3 justify-center" : "px-4 py-3"}
                     ${isActive
-                      ? "bg-[#1b7f29] text-white shadow-lg"
+                      ? "sidebar-menu-active text-white"
                       : "text-gray-300 hover:text-white hover:bg-white/5"
                     }
                   `}
