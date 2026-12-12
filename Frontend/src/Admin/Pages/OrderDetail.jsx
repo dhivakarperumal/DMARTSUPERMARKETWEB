@@ -20,6 +20,18 @@ const logo = "/logo.png";
 import api, { getFileUrl } from "../../api";
 import { toast, Toaster } from "react-hot-toast";
 
+const parseShippingAddress = (value) => {
+    if (typeof value === "string") {
+        try {
+            value = JSON.parse(value);
+        } catch {
+            return { address: value };
+        }
+    }
+
+    return value && typeof value === "object" ? value : {};
+};
+
 const OrderDetail = () => {
     const { id } = useParams();
     const [order, setOrder] = useState(null);
@@ -73,28 +85,21 @@ const OrderDetail = () => {
 
         const logoUrl = logo.startsWith('http') ? logo : window.location.origin + (logo.startsWith('/') ? logo : '/' + logo);
         const items = Array.isArray(order.items) ? order.items : [];
-        let shippingAddress = order.shipping_address;
-        if (typeof shippingAddress === "string") {
-            try {
-                shippingAddress = JSON.parse(shippingAddress);
-            } catch {
-                shippingAddress = {};
-            }
-        }
-        shippingAddress = shippingAddress && typeof shippingAddress === "object" ? shippingAddress : {};
+        const shippingAddress = parseShippingAddress(order.shipping_address);
         const customerName = shippingAddress.customer_name || order.customer_name || "Guest Customer";
         const customerEmail = shippingAddress.customer_email || order.customer_email || "N/A";
         const customerPhone = shippingAddress.customer_phone || order.customer_phone || "N/A";
+        const legacyAddress = order.address && typeof order.address === "object" ? order.address : {};
         const addressLines = [
-            shippingAddress.street_address || shippingAddress.street || shippingAddress.address || order.street_address || order.address,
-            [shippingAddress.city || order.city, shippingAddress.district || order.district].filter(Boolean).join(", "),
-            [shippingAddress.state || order.state, shippingAddress.zip_code || shippingAddress.zip || order.zip_code].filter(Boolean).join(" "),
-            shippingAddress.country || order.country
+            shippingAddress.street_address || shippingAddress.street || shippingAddress.address || legacyAddress.street_address || legacyAddress.street || legacyAddress.address || order.street_address || (typeof order.address === "string" ? order.address : ""),
+            [shippingAddress.city || legacyAddress.city || order.city, shippingAddress.district || legacyAddress.district || order.district].filter(Boolean).join(", "),
+            [shippingAddress.state || legacyAddress.state || order.state, shippingAddress.zip_code || shippingAddress.zip || legacyAddress.zip_code || legacyAddress.zip || order.zip_code].filter(Boolean).join(" "),
+            shippingAddress.country || legacyAddress.country || order.country
         ].filter(Boolean);
 
         const itemsHTML = items
             .map((i, index) => {
-                const productName = i.product_name || i.name || "Product";
+                const productName = i.product_name || i.name || i.title || "Product";
                 const sizeVal = i.variant_size || "";
                 const colorVal = i.variant_color || "";
                 const finalImgUrl = getProductImage(i);
@@ -298,7 +303,7 @@ const OrderDetail = () => {
         }
 
         // Final Fallback: UI Avatars
-        return `https://ui-avatars.com/api/?name=${encodeURIComponent(item.product_name || item.name || 'Product')}&background=random`;
+        return `https://ui-avatars.com/api/?name=${encodeURIComponent(item.product_name || item.name || item.title || 'Product')}&background=random`;
     };
 
 
@@ -364,6 +369,18 @@ const OrderDetail = () => {
 
     if (!order) return <div className="p-20 text-center font-bold text-gray-400">Order not found</div>;
 
+    const shippingAddress = parseShippingAddress(order.shipping_address);
+    const legacyAddress = order.address && typeof order.address === "object" ? order.address : {};
+    const customerName = shippingAddress.customer_name || order.customer_name || "Guest Customer";
+    const customerPhone = shippingAddress.customer_phone || order.customer_phone;
+    const customerEmail = shippingAddress.customer_email || order.customer_email;
+    const streetAddress = shippingAddress.street_address || shippingAddress.street || shippingAddress.address || legacyAddress.street_address || legacyAddress.street || legacyAddress.address || order.street_address || (typeof order.address === "string" ? order.address : "");
+    const city = shippingAddress.city || legacyAddress.city || order.city;
+    const district = shippingAddress.district || legacyAddress.district || order.district;
+    const state = shippingAddress.state || legacyAddress.state || order.state;
+    const zipCode = shippingAddress.zip_code || shippingAddress.zip || legacyAddress.zip_code || legacyAddress.zip || order.zip_code;
+    const country = shippingAddress.country || legacyAddress.country || order.country;
+
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <Toaster position="top-right" />
@@ -428,22 +445,24 @@ const OrderDetail = () => {
                             <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest bg-gray-50 px-3 py-1 rounded-lg">{order.items?.length || 0} Products</span>
                         </div>
                         <div className="divide-y divide-gray-50">
-                            {order.items?.map((item) => (
+                            {order.items?.map((item) => {
+                                const productName = item.product_name || item.name || item.title || "Product";
+                                return (
                                 <div key={item.id} className="p-8 flex flex-col sm:flex-row items-start sm:items-center gap-6 group hover:bg-blue-50/20 transition-all">
                                     <div className="w-16 h-16 rounded-2xl bg-gray-50 overflow-hidden border border-gray-100 shrink-0 shadow-sm animate-in zoom-in-90 duration-300">
                                         <img
                                             src={getProductImage(item)}
-                                            alt={item.product_name}
+                                            alt={productName}
                                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                                             onError={(e) => {
                                                 if (!e.target.src.includes('ui-avatars')) {
-                                                    e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(item.product_name)}&background=random`;
+                                                    e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(productName)}&background=random`;
                                                 }
                                             }}
                                         />
                                     </div>
                                     <div className="flex-1">
-                                        <h4 className="font-black text-slate-800 text-md tracking-tight">{item.product_name}</h4>
+                                        <h4 className="font-black text-slate-800 text-md tracking-tight">{productName}</h4>
 
                                         <p className="text-xs font-bold text-gray-400 mt-2 italic uppercase tracking-wider">Unit Price: ₹{parseFloat(item.price).toLocaleString()}</p>
                                     </div>
@@ -465,7 +484,8 @@ const OrderDetail = () => {
                                         <p className="font-black text-blue-600 text-xl tracking-tight">₹{(item.price * item.quantity).toLocaleString()}</p>
                                     </div>
                                 </div>
-                            ))}
+                                );
+                            })}
                         </div>
                         <div className="bg-white p-10 text-gray-900">
                             <div className="w-full max-w-xs ml-auto space-y-4 text-gray-900">
@@ -557,10 +577,10 @@ const OrderDetail = () => {
                         </div>
                         <div className="flex flex-col items-center text-center space-y-4">
                             <div className="w-24 h-24 rounded-3xl bg-slate-900 border-4 border-white shadow-2xl flex items-center justify-center text-white text-3xl font-black">
-                                {order.customer_name?.charAt(0)}
+                                {customerName.charAt(0)}
                             </div>
                             <div>
-                                <h4 className="text-2xl font-black text-slate-800 tracking-tight">{order.customer_name}</h4>
+                                <h4 className="text-2xl font-black text-slate-800 tracking-tight">{customerName}</h4>
                                 <div className="flex flex-col items-center gap-1 mt-2 justify-center">
                                     <div className="flex items-center gap-2">
                                         <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
@@ -577,15 +597,15 @@ const OrderDetail = () => {
                                 <div className="w-12 h-12 bg-gray-50 text-gray-400 rounded-2xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm"><FiPhone size={18} /></div>
                                 <div>
                                     <p className="text-[9px] font-black text-gray-300 uppercase tracking-[0.2em] mb-1">Contact Link</p>
-                                    <p className="text-sm font-black text-slate-600">{order.customer_phone}</p>
+                                    <p className="text-sm font-black text-slate-600">{customerPhone || "N/A"}</p>
                                 </div>
                             </div>
-                            {order.customer_email && (
+                            {customerEmail && (
                                 <div className="flex items-center gap-4 group">
                                     <div className="w-12 h-12 bg-gray-50 text-gray-400 rounded-2xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm"><FiMail size={18} /></div>
                                     <div>
                                         <p className="text-[9px] font-black text-gray-300 uppercase tracking-[0.2em] mb-1">Email Feed</p>
-                                        <p className="text-sm font-black text-slate-600 truncate">{order.customer_email}</p>
+                                        <p className="text-sm font-black text-slate-600 truncate">{customerEmail}</p>
                                     </div>
                                 </div>
                             )}
@@ -594,15 +614,11 @@ const OrderDetail = () => {
                                 <div>
                                     <p className="text-[9px] font-black text-gray-300 uppercase tracking-[0.2em] mb-1">Shipping Vault</p>
                                     <div className="text-sm font-black text-slate-600 leading-relaxed italic">
-                                        {order.street_address && <p>{order.street_address}</p>}
-                                        {(order.city || order.district) && (
-                                            <p>{[order.city, order.district].filter(Boolean).join(', ')}</p>
-                                        )}
-                                        {(order.state || order.zip_code) && (
-                                            <p>{[order.state, order.zip_code].filter(Boolean).join(' - ')}</p>
-                                        )}
-                                        {order.country && <p>{order.country}</p>}
-                                        {!order.street_address && order.address && <p>{order.address}</p>}
+                                        {streetAddress && <p>{streetAddress}</p>}
+                                        {(city || district) && <p>{[city, district].filter(Boolean).join(', ')}</p>}
+                                        {(state || zipCode) && <p>{[state, zipCode].filter(Boolean).join(' - ')}</p>}
+                                        {country && <p>{country}</p>}
+                                        {!streetAddress && !city && !district && !state && !zipCode && !country && <p>Address not available</p>}
                                     </div>
                                 </div>
                             </div>
