@@ -529,14 +529,11 @@ const AllProducts = () => {
 
                     {viewMode === "table" ? (
                         /* Modern Table View */
-                        <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden">
+                        <div className="bg-white rounded-md border border-gray-100 shadow-sm overflow-hidden">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left border-separate border-spacing-0 whitespace-nowrap">
                                     <thead>
                                         <tr className="border-b border-gray-100">
-                                            <th className="px-4 py-4 w-12 text-center bg-[#1b7f29] rounded-tl-md">
-                                                <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-[#3a8b28] focus:ring-[#3a8b28]" />
-                                            </th>
                                             <th className="px-4 py-4 text-xs font-bold text-white bg-[#1b7f29]">
                                                 <div className="flex items-center gap-1">Product <span className="text-white text-[10px]">↕</span></div>
                                             </th>
@@ -555,7 +552,7 @@ const AllProducts = () => {
                                             <th className="px-4 py-4 text-xs font-bold text-white bg-[#1b7f29]">
                                                 <div className="flex items-center gap-1">Status <span className="text-white text-[10px]">↕</span></div>
                                             </th>
-                                            <th className="px-4 py-4 text-xs font-bold text-white text-center bg-[#1b7f29] rounded-tr-md">Actions</th>
+                                            <th className="px-4 py-4 text-xs font-bold text-white text-center bg-[#1b7f29]">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-100">
@@ -583,9 +580,6 @@ const AllProducts = () => {
 
                                             return (
                                             <tr key={product.id} className="hover:bg-gray-50/50 transition-colors bg-white">
-                                                <td className="px-4 py-3 text-center">
-                                                    <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-[#3a8b28] focus:ring-[#3a8b28]" />
-                                                </td>
                                                 <td className="px-4 py-3">
                                                     <div className="flex items-center gap-3">
                                                         <div className="w-12 h-12 rounded-lg border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center p-1">

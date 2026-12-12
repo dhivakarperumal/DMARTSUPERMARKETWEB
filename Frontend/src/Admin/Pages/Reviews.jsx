@@ -215,12 +215,6 @@ const Reviews = () => {
             </div>
             <p className="text-sm text-white/50 font-medium">Moderate, respond, and analyze all customer feedback.</p>
           </div>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="admin-primary-button flex items-center gap-2.5 px-6 py-3.5 bg-white text-slate-900 rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-amber-400 hover:text-white transition-all active:scale-95 shadow-2xl shadow-black/30 shrink-0"
-          >
-            <Plus className="w-4 h-4" /> Add Review
-          </button>
         </div>
 
       </div>
@@ -263,93 +257,109 @@ const Reviews = () => {
       </div>
 
       {/* ── TOOLBAR ── */}
-      <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
-        {/* Left Side: Status Select & Search */}
-        <div className="flex w-full lg:w-auto items-center gap-3 flex-1">
-          {/* Status filter dropdown */}
-          <div className="relative shrink-0">
-            <select
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              className="appearance-none bg-white border border-slate-100 rounded-2xl pl-5 pr-12 py-3.5 text-sm font-black text-slate-700 focus:outline-none focus:ring-4 focus:ring-slate-900/5 focus:border-slate-300 transition-all shadow-sm cursor-pointer uppercase tracking-widest min-w-[160px]"
-            >
-              {filterTabs.map((tab) => (
-                <option key={tab} value={tab}>
-                  {tab} {tabCounts[tab] != null ? `(${tabCounts[tab]})` : ""}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-          </div>
-
-          {/* Search */}
-          <div className="relative flex-1 group">
+      <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          {/* Search stays separate from the filters and actions. */}
+          <div className="group relative w-full xl:max-w-md xl:flex-1">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-slate-700 transition-colors" />
             <input
               type="text"
               placeholder="Search by customer, product or keyword..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-full min-h-[52px] bg-white border border-slate-100 rounded-2xl pl-11 pr-10 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-4 focus:ring-slate-900/5 focus:border-slate-300 transition-all placeholder:text-slate-300 shadow-sm"
+              className="h-14 w-full bg-slate-50 border border-slate-100 rounded-xl pl-11 pr-10 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-4 focus:ring-slate-900/5 focus:border-slate-300 focus:bg-white transition-all placeholder:text-slate-400"
             />
             {searchQuery && (
-              <button onClick={() => setSearchQuery("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500">
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear review search"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500"
+              >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
-        </div>
 
-        {/* Right Side: Star filter & View Mode */}
-        <div className="flex items-center gap-3 w-full lg:w-auto overflow-x-auto hide-scrollbar shrink-0">
-          {/* Star filter */}
-          <div className="flex bg-white border border-slate-100 rounded-2xl shadow-sm p-1.5 gap-1 shrink-0">
-            {[5, 4, 3, 2, 1].map((r) => (
-              <button
-                key={r}
-                onClick={() => setSelectedRating(selectedRating === r ? null : r)}
-                className={`flex-1 min-w-[40px] py-2.5 rounded-xl flex items-center justify-center gap-1 transition-all
-                  ${selectedRating === r ? "bg-amber-400 text-white shadow-lg shadow-amber-400/30" : "text-slate-400 hover:bg-amber-50 hover:text-amber-500"}`}
+          <div className="flex w-full flex-wrap items-center justify-end gap-3 xl:w-auto xl:ml-auto">
+            <div className="relative shrink-0">
+              <select
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                className="h-14 appearance-none bg-slate-50 border border-slate-100 rounded-xl pl-4 pr-11 text-sm font-black text-slate-700 focus:outline-none focus:ring-4 focus:ring-slate-900/5 focus:border-slate-300 transition-all cursor-pointer uppercase tracking-widest min-w-[160px]"
+                aria-label="Filter reviews by status"
               >
-                <span className="text-xs font-black">{r}</span>
-                <Star className={`w-3 h-3 ${selectedRating === r ? "fill-white" : ""}`} />
-              </button>
-            ))}
-          </div>
+                {filterTabs.map((tab) => (
+                  <option key={tab} value={tab}>
+                    {tab} {tabCounts[tab] != null ? `(${tabCounts[tab]})` : ""}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            </div>
 
-          {/* View Mode Toggle */}
-          <div className="flex bg-white border border-slate-100 rounded-2xl shadow-sm p-1.5 gap-1 shrink-0">
+            <div className="relative shrink-0">
+              <select
+                value={selectedRating ?? ""}
+                onChange={(e) => setSelectedRating(e.target.value ? Number(e.target.value) : null)}
+                aria-label="Filter reviews by rating"
+                className="h-14 min-w-[160px] appearance-none rounded-xl border border-slate-100 bg-slate-50 pl-4 pr-11 text-sm font-bold text-slate-700 outline-none transition-all focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-900/5"
+              >
+                <option value="">All Ratings</option>
+                {[5, 4, 3, 2, 1].map((rating) => (
+                  <option key={rating} value={rating}>{rating} Stars</option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            </div>
+
+            <DateFilter
+              value={dateRange}
+              onChange={setDateRange}
+              startDate={customStart}
+              endDate={customEnd}
+              onStartDateChange={setCustomStart}
+              onEndDateChange={setCustomEnd}
+              onClear={clearListFilters}
+            />
+
             <button
-              onClick={() => setViewMode("table")}
-              title="Table View"
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all
-                ${viewMode === "table" ? "bg-slate-900 text-white shadow-lg" : "text-slate-400 hover:text-slate-700 hover:bg-slate-50"}`}
+              type="button"
+              onClick={() => setShowAddModal(true)}
+              className="admin-primary-button flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-slate-900 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-600"
             >
-              <LayoutList className="w-4 h-4" />
-              <span className="hidden sm:inline">Table</span>
+              <Plus className="w-4 h-4" /> Add Review
             </button>
-            <button
-              onClick={() => setViewMode("card")}
-              title="Card View"
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all
-                ${viewMode === "card" ? "bg-slate-900 text-white shadow-lg" : "text-slate-400 hover:text-slate-700 hover:bg-slate-50"}`}
-            >
-              <LayoutGrid className="w-4 h-4" />
-              <span className="hidden sm:inline">Cards</span>
-            </button>
+
+            <div className="flex h-14 items-center bg-slate-50 border border-slate-100 rounded-xl p-1 gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => setViewMode("table")}
+                aria-pressed={viewMode === "table"}
+                title="Table View"
+                aria-label="Table view"
+                className={`flex h-12 items-center gap-2 rounded-lg px-3 text-xs font-black uppercase tracking-wider transition-all
+                  ${viewMode === "table" ? "bg-slate-900 text-white shadow-sm" : "text-slate-400 hover:text-slate-700 hover:bg-white"}`}
+              >
+                <LayoutList className="w-4 h-4" />
+                <span>Table</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("card")}
+                aria-pressed={viewMode === "card"}
+                title="Card View"
+                aria-label="Card view"
+                className={`flex h-12 items-center gap-2 rounded-lg px-3 text-xs font-black uppercase tracking-wider transition-all
+                  ${viewMode === "card" ? "bg-slate-900 text-white shadow-sm" : "text-slate-400 hover:text-slate-700 hover:bg-white"}`}
+              >
+                <LayoutGrid className="w-4 h-4" />
+                <span>Cards</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
-
-      <DateFilter
-        value={dateRange}
-        onChange={setDateRange}
-        startDate={customStart}
-        endDate={customEnd}
-        onStartDateChange={setCustomStart}
-        onEndDateChange={setCustomEnd}
-        onClear={clearListFilters}
-      />
 
       {/* ── CONTENT AREA ── */}
       {loading ? (
@@ -379,19 +389,16 @@ const Reviews = () => {
         /* ══ TABLE VIEW ══ */
         <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
           {/* Table header row */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/60">
-            <p className="text-xs font-black text-slate-500 uppercase tracking-widest">
-              {filteredReviews.length} Review{filteredReviews.length !== 1 ? "s" : ""}
-              {hasListFilters && (
-                <button
-                  onClick={clearListFilters}
-                  className="ml-3 text-indigo-500 hover:text-indigo-700 normal-case font-bold flex items-center gap-1 inline-flex"
-                >
-                  <X className="w-3 h-3" /> Clear filters
-                </button>
-              )}
-            </p>
-          </div>
+          {hasListFilters && (
+            <div className="flex justify-end px-6 py-3 border-b border-slate-100 bg-slate-50/60">
+              <button
+                onClick={clearListFilters}
+                className="text-xs text-indigo-500 hover:text-indigo-700 font-bold flex items-center gap-1"
+              >
+                <X className="w-3 h-3" /> Clear filters
+              </button>
+            </div>
+          )}
 
           {/* Table */}
           <div className="overflow-x-auto">
@@ -426,19 +433,16 @@ const Reviews = () => {
 
         /* ══ CARD VIEW ══ */
         <>
-          <div className="flex items-center gap-2">
-            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">
-              Showing <span className="text-slate-800">{filteredReviews.length}</span> reviews
-            </p>
-            {hasListFilters && (
+          {hasListFilters && (
+            <div className="flex justify-end">
               <button
                 onClick={clearListFilters}
-                className="text-[10px] font-black text-indigo-500 hover:text-indigo-700 uppercase tracking-widest flex items-center gap-1 ml-2"
+                className="text-xs font-bold text-indigo-500 hover:text-indigo-700 flex items-center gap-1"
               >
                 <X className="w-3 h-3" /> Clear filters
               </button>
-            )}
-          </div>
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {filteredReviews.map((item) => (
               <ReviewCard

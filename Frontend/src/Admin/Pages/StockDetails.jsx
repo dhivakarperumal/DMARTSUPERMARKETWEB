@@ -412,7 +412,7 @@ const StockDetails = () => {
                     )}
                 </div>
             ) : (
-            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden text-slate-800">
+            <div className="bg-white rounded-md border border-gray-100 shadow-sm overflow-hidden text-slate-800">
                 <div className="overflow-x-auto text-slate-800">
                     {loading ? (
                         <div className="flex flex-col items-center justify-center py-20">

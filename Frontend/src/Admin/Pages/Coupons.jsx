@@ -200,12 +200,6 @@ const Coupons = () => {
           </div>
         </div>
 
-        <button
-          onClick={() => handleOpenModal()}
-          className="admin-primary-button inline-flex items-center justify-center gap-2 bg-[#3a8b28] hover:bg-[#317a22] text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm transition active:scale-95 self-start sm:self-auto"
-        >
-          <FiPlus className="w-4 h-4" /> Add New Coupon
-        </button>
       </div>
 
       {/* Stats Grid */}
@@ -245,7 +239,7 @@ const Coupons = () => {
         />
       </div>
 
-      {/* Toolbar: Search and Refresh */}
+      {/* Toolbar: Search, filters, and actions */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white border border-gray-200 p-4 rounded-2xl shadow-sm mb-6">
         <div className="relative flex-1 max-w-xl w-full">
           <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -254,40 +248,49 @@ const Coupons = () => {
             placeholder="Search coupons by code or name..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-11 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl outline-none font-medium text-gray-900 text-sm focus:bg-white focus:border-[#3a8b28] focus:ring-2 focus:ring-[#3a8b28]/20 transition-all placeholder:text-gray-400"
+            className="h-14 w-full pl-11 pr-4 bg-gray-50 border border-gray-200 rounded-xl outline-none font-medium text-gray-900 text-sm focus:bg-white focus:border-[#3a8b28] focus:ring-2 focus:ring-[#3a8b28]/20 transition-all placeholder:text-gray-400"
           />
         </div>
 
-        <DateFilter
-          value={dateRange}
-          onChange={setDateRange}
-          startDate={customStart}
-          endDate={customEnd}
-          onStartDateChange={setCustomStart}
-          onEndDateChange={setCustomEnd}
-          onClear={clearListFilters}
-        />
-
-        <div className="flex items-center gap-3 self-end xl:self-auto">
-          <div className="flex bg-gray-100 border border-gray-200 p-1 rounded-xl">
+        <div className="flex w-full flex-wrap items-center justify-end gap-3 xl:ml-auto xl:w-auto">
+          <DateFilter
+            value={dateRange}
+            onChange={setDateRange}
+            startDate={customStart}
+            endDate={customEnd}
+            onStartDateChange={setCustomStart}
+            onEndDateChange={setCustomEnd}
+            onClear={clearListFilters}
+          />
+          <button
+            type="button"
+            onClick={() => handleOpenModal()}
+            className="admin-primary-button inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#3a8b28] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#317a22] active:scale-95"
+          >
+            <FiPlus className="w-4 h-4" /> Add New Coupon
+          </button>
+          <div className="flex h-14 bg-gray-100 border border-gray-200 p-1 rounded-xl">
             <button
+              type="button"
               onClick={() => setViewMode("table")}
+              aria-pressed={viewMode === "table"}
               className={`p-2.5 rounded-lg transition ${viewMode === "table" ? "bg-white text-[#3a8b28] shadow-sm font-bold" : "text-gray-500 hover:text-gray-700"}`}
               title="Table View"
+              aria-label="Table view"
             >
               <FiList className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={() => setViewMode("card")}
+              aria-pressed={viewMode === "card"}
               className={`p-2.5 rounded-lg transition ${viewMode === "card" ? "bg-white text-[#3a8b28] shadow-sm font-bold" : "text-gray-500 hover:text-gray-700"}`}
               title="Card View"
+              aria-label="Card view"
             >
               <FiGrid className="w-4 h-4" />
             </button>
           </div>
-          <button onClick={fetchCoupons} className="p-3 bg-white border border-gray-200 text-gray-500 hover:text-[#3a8b28] rounded-xl transition shadow-sm hover:bg-green-50" title="Refresh">
-            <FiRefreshCw className="w-5 h-5" />
-          </button>
         </div>
       </div>
 
@@ -311,7 +314,7 @@ const Coupons = () => {
             <tbody className="divide-y divide-slate-100">
               {filteredCoupons.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="p-8 text-center text-slate-500 font-semibold">
+                  <td colSpan="8" className="p-8 text-center text-slate-500 font-semibold">
                     No coupons found. Create one to get started.
                   </td>
                 </tr>
