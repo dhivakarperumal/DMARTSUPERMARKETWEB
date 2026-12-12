@@ -384,7 +384,7 @@ const OrderDetail = () => {
 
     if (!order) return <div className="p-20 text-center font-bold text-gray-400">Order not found</div>;
 
-    const shippingAddress = parseShippingAddress(order.shipping_address);
+    const shippingAddress = normalizeShippingAddress(order.shipping_address);
     const legacyAddress = order.address && typeof order.address === "object" ? order.address : {};
     const customerName = shippingAddress.customer_name || order.customer_name || "Guest Customer";
     const customerPhone = shippingAddress.customer_phone || order.customer_phone;
