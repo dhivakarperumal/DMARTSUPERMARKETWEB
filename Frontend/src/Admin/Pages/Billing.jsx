@@ -2,9 +2,10 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api";
 import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import {
     FiDownload,
-    FiFilter,
     FiSearch,
     FiMoreVertical,
     FiCreditCard,
@@ -26,6 +27,10 @@ const Billing = () => {
 
     // New states for requested features
     const [searchTerm, setSearchTerm] = useState("");
+    const [dateRange, setDateRange] = useState("all");
+    const [customStart, setCustomStart] = useState("");
+    const [customEnd, setCustomEnd] = useState("");
+    const [statusFilter, setStatusFilter] = useState("");
     const [viewMode, setViewMode] = useState("table");
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
@@ -70,6 +75,7 @@ const Billing = () => {
     };
 
     // Filtering & Searching Logic
+    const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
     const filteredOrders = orders.filter((order) => {
         const type = (order.order_type || "Shop").toString().toLowerCase();
         
@@ -86,6 +92,13 @@ const Billing = () => {
             if (!matchesId && !matchesName) return false;
         }
 
+        const status = (order.status || "Paid").toString().toLowerCase();
+        if (statusFilter && status !== statusFilter.toLowerCase()) {
+            return false;
+        }
+
+        if (!isDateWithinRange(order.created_at, dateBounds)) return false;
+
         return true;
     });
 
@@ -98,13 +111,14 @@ const Billing = () => {
     // Reset pagination to 1 when filters change
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchTerm]);
+    }, [searchTerm, dateRange, customStart, customEnd, statusFilter]);
 
     // Calculate Dynamic Stats for Shop Orders
     const shopOrders = orders.filter((o) => {
         const type = (o.order_type || "Shop").toString().toLowerCase();
         return type === "shop";
     });
+    const statusOptions = [...new Set(shopOrders.map((order) => (order.status || "Paid").toString()))];
 
     const stats = shopOrders.reduce((acc, order) => {
         const amount = parseFloat(order.total_amount) || 0;
@@ -172,38 +186,64 @@ const Billing = () => {
             </div>
 
             {/* Invoices Section */}
-            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden flex flex-col">
-                <div className="p-6 md:p-8 border-b border-gray-50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <h3 className="text-xl font-bold text-slate-800 shrink-0">Recent Orders</h3>
-                    <div className="flex flex-wrap items-center gap-3">
-                        <div className="relative flex-1 min-w-[200px]">
-                            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-                            <input
-                                type="text"
-                                placeholder="Search by ID or Name..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="pl-12 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:bg-white focus:border-blue-500 transition-all text-sm w-full"
-                            />
-                        </div>
-                        <div className="flex bg-gray-50 rounded-xl border border-gray-100 overflow-hidden shrink-0">
-                            <button 
-                                onClick={() => setViewMode("table")}
-                                className={`p-2.5 transition-colors ${viewMode === "table" ? "bg-blue-500 text-white" : "text-gray-400 hover:text-blue-500"}`}
-                                title="Table View"
-                            >
-                                <FiList size={18} />
-                            </button>
-                            <button 
-                                onClick={() => setViewMode("card")}
-                                className={`p-2.5 transition-colors ${viewMode === "card" ? "bg-blue-500 text-white" : "text-gray-400 hover:text-blue-500"}`}
-                                title="Card View"
-                            >
-                                <FiGrid size={18} />
-                            </button>
-                        </div>
+            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-3 md:p-4 flex flex-col gap-3 xl:flex-row xl:items-center">
+                <div className="relative w-full sm:w-80 sm:flex-none">
+                    <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" />
+                    <input
+                        type="text"
+                        placeholder="Search by ID or Name..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all text-sm"
+                    />
+                </div>
+                <div className="flex flex-wrap items-center gap-2 xl:ml-auto">
+                    <select
+                        value={statusFilter}
+                        onChange={(e) => setStatusFilter(e.target.value)}
+                        aria-label="Filter orders by status"
+                        className="h-11 w-36 rounded-xl border border-gray-100 bg-gray-50 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50"
+                    >
+                        <option value="">All statuses</option>
+                        {statusOptions.map((status) => (
+                            <option key={status} value={status}>{status}</option>
+                        ))}
+                    </select>
+                    <DateFilter
+                        value={dateRange}
+                        onChange={setDateRange}
+                        startDate={customStart}
+                        endDate={customEnd}
+                        onStartDateChange={setCustomStart}
+                        onEndDateChange={setCustomEnd}
+                        onClear={() => {
+                            setSearchTerm("");
+                            setDateRange("all");
+                            setCustomStart("");
+                            setCustomEnd("");
+                            setStatusFilter("");
+                        }}
+                    />
+                    <div className="flex items-center bg-gray-100 p-1 rounded-xl shrink-0">
+                        <button
+                            onClick={() => setViewMode("table")}
+                            className={`p-2 rounded-lg transition-all ${viewMode === "table" ? "bg-white text-blue-600 shadow-sm" : "text-gray-400 hover:text-slate-600"}`}
+                            title="Table View"
+                        >
+                            <FiList size={18} />
+                        </button>
+                        <button
+                            onClick={() => setViewMode("card")}
+                            className={`p-2 rounded-lg transition-all ${viewMode === "card" ? "bg-white text-blue-600 shadow-sm" : "text-gray-400 hover:text-slate-600"}`}
+                            title="Card View"
+                        >
+                            <FiGrid size={18} />
+                        </button>
                     </div>
                 </div>
+            </div>
+
+            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden flex flex-col">
 
                 {/* Main Content Area */}
                 <div className="flex-1">

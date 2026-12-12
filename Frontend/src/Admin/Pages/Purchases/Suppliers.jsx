@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import api from "../../../api";
+import DateFilter from "../../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
 import { FiUsers, FiPlus, FiSearch, FiEdit2, FiTrash2, FiX, FiCheck, FiBook, FiDownload } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 
@@ -26,6 +28,9 @@ const Suppliers = () => {
   const [activeTab, setActiveTab] = useState("purchases");
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [search, setSearch] = useState("");
+  const [dateRange, setDateRange] = useState("all");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
 
   const fetchSuppliers = async () => {
     try {
@@ -116,10 +121,13 @@ const Suppliers = () => {
     </div>
   );
 
-  const filteredSuppliers = suppliers.filter((supplier) =>
-    [supplier.supplier_name, supplier.supplier_code, supplier.company_name, supplier.mobile, supplier.email, supplier.gst_number, supplier.pan_number]
-      .some((value) => String(value || "").toLowerCase().includes(search.trim().toLowerCase()))
-  );
+  const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
+  const filteredSuppliers = suppliers.filter((supplier) => {
+    const matchSearch = [supplier.supplier_name, supplier.supplier_code, supplier.company_name, supplier.mobile, supplier.email, supplier.gst_number, supplier.pan_number]
+      .some((value) => String(value || "").toLowerCase().includes(search.trim().toLowerCase()));
+    return matchSearch && isDateWithinRange(supplier.created_at, dateBounds);
+  });
+  const hasSupplierFilters = search.trim() || dateRange !== "all";
 
   return (
     <div className="p-2 md:p-2 min-h-screen pb-20">
@@ -142,8 +150,8 @@ const Suppliers = () => {
           </div>
         </div>
 
-        <div className="border-b border-slate-100 p-4">
-          <label className="relative block max-w-md">
+        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-center">
+          <label className="relative block w-full max-w-md">
             <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
@@ -153,6 +161,20 @@ const Suppliers = () => {
               className="w-full rounded-lg border border-slate-200 py-2 pl-10 pr-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
             />
           </label>
+          <DateFilter
+            value={dateRange}
+            onChange={setDateRange}
+            startDate={customStart}
+            endDate={customEnd}
+            onStartDateChange={setCustomStart}
+            onEndDateChange={setCustomEnd}
+            onClear={() => {
+              setSearch("");
+              setDateRange("all");
+              setCustomStart("");
+              setCustomEnd("");
+            }}
+          />
         </div>
 
         <div className="overflow-x-auto">
@@ -164,15 +186,16 @@ const Suppliers = () => {
                 <th className="px-5 py-3 font-semibold">GST / PAN</th>
                 <th className="px-5 py-3 font-semibold">Credit limit</th>
                 <th className="px-5 py-3 font-semibold">Outstanding</th>
+                <th className="px-5 py-3 font-semibold">Created</th>
                 <th className="px-5 py-3 font-semibold">Status</th>
                 <th className="px-5 py-3 text-right font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
-                <tr><td colSpan="7" className="px-5 py-10 text-center text-slate-500">Loading suppliers...</td></tr>
+                <tr><td colSpan="8" className="px-5 py-10 text-center text-slate-500">Loading suppliers...</td></tr>
               ) : filteredSuppliers.length === 0 ? (
-                <tr><td colSpan="7" className="px-5 py-10 text-center text-slate-500">{search ? "No matching suppliers found." : "No suppliers yet."}</td></tr>
+                <tr><td colSpan="8" className="px-5 py-10 text-center text-slate-500">{hasSupplierFilters ? "No matching suppliers found." : "No suppliers yet."}</td></tr>
               ) : filteredSuppliers.map((supplier) => (
                 <tr key={supplier.id} className="hover:bg-slate-50/70">
                   <td className="px-5 py-3">
@@ -189,6 +212,7 @@ const Suppliers = () => {
                   </td>
                   <td className="px-5 py-3 text-slate-700">{fmt(supplier.credit_limit)}</td>
                   <td className="px-5 py-3 text-slate-700">{fmt(supplier.outstanding_balance)}</td>
+                  <td className="px-5 py-3 text-slate-500">{supplier.created_at ? new Date(supplier.created_at).toLocaleDateString('en-IN') : "—"}</td>
                   <td className="px-5 py-3">
                     <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${supplier.status === "Active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
                       {supplier.status || "—"}

@@ -18,6 +18,8 @@ import {
 } from "react-icons/fi";
 import { toast, Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 const Dealers = () => {
     const navigate = useNavigate();
@@ -56,7 +58,8 @@ const Dealers = () => {
                 image: d.profileImage || d.image || "",
                 status: d.status || "Pending",
                 rating: d.rating || 0,
-                orders: d.orders || 0
+                orders: d.orders || 0,
+                created_at: d.created_at
             }));
             setDealers(normalized);
         } catch (error) {
@@ -68,11 +71,23 @@ const Dealers = () => {
     };
 
     const [searchTerm, setSearchTerm] = useState("");
+    const [dateRange, setDateRange] = useState("all");
+    const [customStart, setCustomStart] = useState("");
+    const [customEnd, setCustomEnd] = useState("");
+    const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
     const filteredDealers = dealers.filter(dealer =>
     (dealer.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         dealer.contact?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        dealer.location?.toLowerCase().includes(searchTerm.toLowerCase()))
+        dealer.location?.toLowerCase().includes(searchTerm.toLowerCase())) &&
+        isDateWithinRange(dealer.created_at, dateBounds)
     );
+
+    const clearListFilters = () => {
+        setSearchTerm("");
+        setDateRange("all");
+        setCustomStart("");
+        setCustomEnd("");
+    };
 
     const handleContact = (dealer) => {
         toast.promise(
@@ -233,6 +248,16 @@ const Dealers = () => {
                     </button>
                 </div>
             </div>
+
+            <DateFilter
+                value={dateRange}
+                onChange={setDateRange}
+                startDate={customStart}
+                endDate={customEnd}
+                onStartDateChange={setCustomStart}
+                onEndDateChange={setCustomEnd}
+                onClear={clearListFilters}
+            />
 
             {/* Dealers List / Grid */}
             <div>

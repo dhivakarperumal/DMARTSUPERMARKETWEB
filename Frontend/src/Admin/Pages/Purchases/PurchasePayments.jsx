@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import api from "../../../api";
+import DateFilter from "../../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
 import { FiCreditCard, FiPlus, FiSearch, FiX, FiCheck } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 
@@ -12,6 +14,9 @@ const PurchasePayments = () => {
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [dateRange, setDateRange] = useState("all");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [form, setForm] = useState({ payment_date: new Date().toISOString().split('T')[0], payment_method: "Cash", amount: "", transaction_number: "", reference_number: "", remarks: "" });
@@ -44,9 +49,11 @@ const PurchasePayments = () => {
     } catch (err) { toast.error(err.response?.data?.message || "Payment failed"); }
   };
 
+  const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
   const filtered = payments.filter(p => {
     const q = search.toLowerCase();
-    return !q || (p.grn_number||"").toLowerCase().includes(q) || (p.supplier_name||"").toLowerCase().includes(q);
+    const matchSearch = !q || (p.grn_number||"").toLowerCase().includes(q) || (p.supplier_name||"").toLowerCase().includes(q);
+    return matchSearch && isDateWithinRange(p.payment_date, dateBounds);
   });
 
   const methodColor = (m) => {
@@ -90,10 +97,26 @@ const PurchasePayments = () => {
         ))}
       </div>
 
-      <div className="relative max-w-md mb-6">
-        <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by GRN or supplier..."
-          className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-medium outline-none shadow-sm focus:ring-2 focus:ring-emerald-400" />
+      <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-6">
+        <div className="relative max-w-md w-full">
+          <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by GRN or supplier..."
+            className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-medium outline-none shadow-sm focus:ring-2 focus:ring-emerald-400" />
+        </div>
+        <DateFilter
+          value={dateRange}
+          onChange={setDateRange}
+          startDate={customStart}
+          endDate={customEnd}
+          onStartDateChange={setCustomStart}
+          onEndDateChange={setCustomEnd}
+          onClear={() => {
+            setSearch("");
+            setDateRange("all");
+            setCustomStart("");
+            setCustomEnd("");
+          }}
+        />
       </div>
 
       <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">

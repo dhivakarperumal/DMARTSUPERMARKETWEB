@@ -16,6 +16,9 @@ import {
     FiGrid
 } from "react-icons/fi";
 import { toast } from "react-hot-toast";
+import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 const VideoManagement = () => {
     const { videosCache, setVideosCache } = useAdmin();
@@ -23,6 +26,9 @@ const VideoManagement = () => {
     const [videos, setVideos] = useState(videosCache || []);
     const [loading, setLoading] = useState(!videosCache);
     const [searchTerm, setSearchTerm] = useState("");
+    const [dateRange, setDateRange] = useState("all");
+    const [customStart, setCustomStart] = useState("");
+    const [customEnd, setCustomEnd] = useState("");
     const [viewMode, setViewMode] = useState('table');
     const [filterType, setFilterType] = useState('all');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -64,11 +70,21 @@ const VideoManagement = () => {
         fetchVideos();
     }, []);
 
+    const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
     const filteredVideos = videos.filter(v => {
         const matchesSearch = (v.title || "").toLowerCase().includes(searchTerm.toLowerCase());
         const matchesType = filterType === 'all' ? true : (filterType === 'youtube' ? v.type === 'youtube' : v.type === 'custom');
-        return matchesSearch && matchesType;
+        const matchesDate = isDateWithinRange(v.createdAt || v.created_at, dateBounds);
+        return matchesSearch && matchesType && matchesDate;
     });
+
+    const clearListFilters = () => {
+        setSearchTerm("");
+        setFilterType("all");
+        setDateRange("all");
+        setCustomStart("");
+        setCustomEnd("");
+    };
 
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this video?")) return;
@@ -228,7 +244,16 @@ const VideoManagement = () => {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 flex-wrap">
+                    <DateFilter
+                        value={dateRange}
+                        onChange={setDateRange}
+                        startDate={customStart}
+                        endDate={customEnd}
+                        onStartDateChange={setCustomStart}
+                        onEndDateChange={setCustomEnd}
+                        onClear={clearListFilters}
+                    />
                     <select
                         value={filterType}
                         onChange={(e) => setFilterType(e.target.value)}
@@ -263,28 +288,40 @@ const VideoManagement = () => {
             </div>
 
             {/* Stats Cards */}
-            <div className="p-6 flex flex-col md:flex-row md:items-center gap-4">
-                <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center">
-                            <FiVideo className="text-blue-600" />
-                        </div>
-                        <div>
-                            <div className="text-xs text-gray-400 uppercase font-black tracking-widest">Total Videos</div>
-                            <div className="text-2xl font-extrabold text-slate-800">{videos.length}</div>
-                        </div>
-                    </div>
-
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center">
-                            <FiPlay className="text-emerald-600" />
-                        </div>
-                        <div>
-                            <div className="text-xs text-gray-400 uppercase font-black tracking-widest">Active Videos</div>
-                            <div className="text-2xl font-extrabold text-slate-800">{videos.filter(v => v.videoPath || v.videoId).length}</div>
-                        </div>
-                    </div>
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <SummaryStatCard
+                    label="Total Videos"
+                    value={videos.length}
+                    icon={<FiVideo size={22} />}
+                    gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+                    shadow="0 10px 32px rgba(17,153,142,0.28)"
+                    badge="All video content"
+                />
+                <SummaryStatCard
+                    label="Active Videos"
+                    value={videos.filter(v => v.videoPath || v.videoId).length}
+                    icon={<FiPlay size={22} />}
+                    gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+                    shadow="0 10px 32px rgba(71,118,230,0.28)"
+                    badge="Available to play"
+                />
+                <SummaryStatCard
+                    label="YouTube Videos"
+                    value={videos.filter(v => v.type === "youtube").length}
+                    icon={<FiVideo size={22} />}
+                    gradient="linear-gradient(135deg, #f953c6 0%, #b91d73 100%)"
+                    shadow="0 10px 32px rgba(249,83,198,0.23)"
+                    badge="YouTube sources"
+                />
+                <SummaryStatCard
+                    label="Uploaded Videos"
+                    value={videos.filter(v => v.type === "custom").length}
+                    icon={<FiUploadCloud size={22} />}
+                    gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+                    shadow="0 10px 32px rgba(240,150,30,0.25)"
+                    badge="Uploaded files"
+                    darkText
+                />
             </div>
 
             {loading ? (

@@ -5,6 +5,9 @@ import { toast } from "react-hot-toast";
 import Select from "react-select";
 import api from "../../api";
 import Loader from "../../Components/CommenComponents/Loader";
+import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 const Coupons = () => {
   const [coupons, setCoupons] = useState([]);
@@ -15,6 +18,9 @@ const Coupons = () => {
   const [currentCoupon, setCurrentCoupon] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState("table");
+  const [dateRange, setDateRange] = useState("all");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
 
   const [formData, setFormData] = useState({
     code: "",
@@ -160,18 +166,28 @@ const Coupons = () => {
     }
   };
 
+  const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
   const filteredCoupons = coupons.filter(c => {
     const q = String(searchTerm || "").toLowerCase();
     const code = String(c?.code || "").toLowerCase();
     const name = String(c?.name || "").toLowerCase();
-    return code.includes(q) || name.includes(q);
+    return (code.includes(q) || name.includes(q)) &&
+      isDateWithinRange(c.expiry_date, dateBounds);
   });
+
+  const clearListFilters = () => {
+    setSearchTerm("");
+    setDateRange("all");
+    setCustomStart("");
+    setCustomEnd("");
+  };
 
   if (loading) return <Loader />;
 
   const totalCount = coupons.length;
   const activeCount = coupons.filter(c => c.status === 'active').length;
   const inactiveCount = coupons.filter(c => c.status === 'inactive').length;
+  const totalUsage = coupons.reduce((total, coupon) => total + (Number(coupon.usage_count) || 0), 0);
 
   return (
     <div className="space-y-6 pb-10 font-sans text-gray-900">
@@ -193,36 +209,40 @@ const Coupons = () => {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="bg-white border border-slate-100 border-l-4 border-l-blue-500 p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 border border-blue-100/50 flex-shrink-0">
-            <FiTag className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[10px] text-blue-600 font-bold uppercase tracking-widest">Total Coupons</p>
-            <h4 className="text-2xl font-black text-slate-800 mt-1 tracking-tight">{totalCount}</h4>
-          </div>
-        </div>
-
-        <div className="bg-white border border-slate-100 border-l-4 border-l-emerald-500 p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100/50 flex-shrink-0">
-            <FiCheckCircle className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[10px] text-emerald-600 font-bold uppercase tracking-widest">Active Coupons</p>
-            <h4 className="text-2xl font-black text-slate-800 mt-1 tracking-tight">{activeCount}</h4>
-          </div>
-        </div>
-
-        <div className="bg-white border border-slate-100 border-l-4 border-l-rose-500 p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600 border border-rose-100/50 flex-shrink-0">
-            <FiXCircle className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[10px] text-rose-600 font-bold uppercase tracking-widest">Inactive Coupons</p>
-            <h4 className="text-2xl font-black text-slate-800 mt-1 tracking-tight">{inactiveCount}</h4>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <SummaryStatCard
+          label="Total Coupons"
+          value={totalCount}
+          icon={<FiTag size={22} />}
+          gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+          shadow="0 10px 32px rgba(17,153,142,0.28)"
+          badge="All discount codes"
+        />
+        <SummaryStatCard
+          label="Active Coupons"
+          value={activeCount}
+          icon={<FiCheckCircle size={22} />}
+          gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+          shadow="0 10px 32px rgba(71,118,230,0.28)"
+          badge="Currently enabled"
+        />
+        <SummaryStatCard
+          label="Inactive Coupons"
+          value={inactiveCount}
+          icon={<FiXCircle size={22} />}
+          gradient="linear-gradient(135deg, #f953c6 0%, #b91d73 100%)"
+          shadow="0 10px 32px rgba(249,83,198,0.23)"
+          badge="Currently disabled"
+        />
+        <SummaryStatCard
+          label="Total Redemptions"
+          value={totalUsage}
+          icon={<FiRefreshCw size={22} />}
+          gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+          shadow="0 10px 32px rgba(240,150,30,0.25)"
+          badge="Coupon uses"
+          darkText
+        />
       </div>
 
       {/* Toolbar: Search and Refresh */}
@@ -237,6 +257,16 @@ const Coupons = () => {
             className="w-full pl-11 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl outline-none font-medium text-gray-900 text-sm focus:bg-white focus:border-[#3a8b28] focus:ring-2 focus:ring-[#3a8b28]/20 transition-all placeholder:text-gray-400"
           />
         </div>
+
+        <DateFilter
+          value={dateRange}
+          onChange={setDateRange}
+          startDate={customStart}
+          endDate={customEnd}
+          onStartDateChange={setCustomStart}
+          onEndDateChange={setCustomEnd}
+          onClear={clearListFilters}
+        />
 
         <div className="flex items-center gap-3 self-end xl:self-auto">
           <div className="flex bg-gray-100 border border-gray-200 p-1 rounded-xl">

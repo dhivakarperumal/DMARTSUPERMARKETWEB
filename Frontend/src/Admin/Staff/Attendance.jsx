@@ -7,6 +7,8 @@ import {
   FiChevronRight, FiSave, FiBarChart2, FiAlertTriangle
 } from "react-icons/fi";
 import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 /* ─── helpers ─── */
 const fmt = (t) => t ? t.slice(0, 5) : "—";
@@ -39,6 +41,9 @@ const Attendance = () => {
   const [tab, setTab] = useState("mark"); // mark | history | summary
   const [date, setDate]   = useState(today());
   const [month, setMonth] = useState(monthStr());
+  const [dateRange, setDateRange] = useState("all");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
   const [loading, setLoading]   = useState(false);
   const [saving, setSaving]     = useState(false);
   const [employees, setEmployees] = useState([]);    // for marking
@@ -46,6 +51,17 @@ const Attendance = () => {
   const [summary, setSummary]    = useState([]);     // monthly summary
   const [todayStats, setTodayStats] = useState({});
   const [edited, setEdited] = useState({});          // employee_id → {status,check_in,check_out}
+
+  const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
+  const filteredHistory = history.filter(record =>
+    isDateWithinRange(record.date, dateBounds)
+  );
+  const clearHistoryFilters = () => {
+    setMonth("");
+    setDateRange("all");
+    setCustomStart("");
+    setCustomEnd("");
+  };
 
   /* ── load today's stats ── */
   const loadTodayStats = useCallback(async () => {
@@ -298,7 +314,16 @@ const Attendance = () => {
               <input type="month" value={month} onChange={e => setMonth(e.target.value)}
                 className="border border-gray-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-green-500" />
             </div>
-            <button onClick={() => exportCSV(history)} className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-black rounded-xl hover:bg-emerald-700 transition-all">
+            <DateFilter
+              value={dateRange}
+              onChange={setDateRange}
+              startDate={customStart}
+              endDate={customEnd}
+              onStartDateChange={setCustomStart}
+              onEndDateChange={setCustomEnd}
+              onClear={clearHistoryFilters}
+            />
+            <button onClick={() => exportCSV(filteredHistory)} className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-black rounded-xl hover:bg-emerald-700 transition-all">
               <FiDownload size={12} /> Export CSV
             </button>
           </div>
@@ -317,9 +342,9 @@ const Attendance = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
-                    {history.length === 0 ? (
+                    {filteredHistory.length === 0 ? (
                       <tr><td colSpan={9} className="py-16 text-center text-gray-400 font-bold">No records for this month</td></tr>
-                    ) : history.map((r, i) => (
+                    ) : filteredHistory.map((r, i) => (
                       <tr key={i} className="hover:bg-gray-50/50 transition-colors">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">

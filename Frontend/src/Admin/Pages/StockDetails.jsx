@@ -18,12 +18,17 @@ import {
 } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 const StockDetails = () => {
     const navigate = useNavigate();
     const { stockCache, setStockCached } = useAdmin();
 
     const [searchTerm, setSearchTerm] = useState("");
+    const [dateRange, setDateRange] = useState("all");
+    const [customStart, setCustomStart] = useState("");
+    const [customEnd, setCustomEnd] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
     
@@ -142,10 +147,17 @@ const StockDetails = () => {
     };
 
     const totalPages = pagination.totalPages;
+    const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
     let currentItems = products;
     if (showLowStockOnly) {
         currentItems = currentItems.filter(p => getStockLevel(p) < 10);
     }
+    currentItems = currentItems.filter(item =>
+        isDateWithinRange(
+            item.inventory_movement_date || item.movement_date || item.movementDate || item.updated_at || item.updatedAt || item.created_at || item.createdAt,
+            dateBounds
+        )
+    );
     if (sortBy === "stockAsc") {
         currentItems = [...currentItems].sort((a, b) => getStockLevel(a) - getStockLevel(b));
     } else if (sortBy === "stockDesc") {
@@ -288,18 +300,29 @@ const StockDetails = () => {
             </div>
 
             {/* Controls */}
-            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-4 md:p-6 flex flex-col md:flex-row gap-4 items-center">
-                <div className="relative flex-1 w-full md:max-w-md group">
-                    <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-blue-500 transition-colors" />
-                    <input
-                        type="text"
-                        placeholder="Search sku or name..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:bg-white focus:border-blue-500 transition-all text-xs font-bold text-slate-800"
+            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-4 md:p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+                <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+                    <div className="relative w-full sm:w-64 sm:flex-none group">
+                        <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-blue-500 transition-colors" />
+                        <input
+                            type="text"
+                            placeholder="Search sku or name..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:bg-white focus:border-blue-500 transition-all text-xs font-bold text-slate-800"
+                        />
+                    </div>
+                    <DateFilter
+                        value={dateRange}
+                        onChange={setDateRange}
+                        startDate={customStart}
+                        endDate={customEnd}
+                        onStartDateChange={setCustomStart}
+                        onEndDateChange={setCustomEnd}
                     />
                 </div>
-                <div className="flex items-center gap-3 w-full md:w-auto overflow-x-auto pb-2 md:pb-0 hide-scrollbar justify-end">
+
+                <div className="flex w-full flex-col sm:flex-row sm:items-center gap-3 xl:w-auto">
                     <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200 shadow-inner">
                         <button
                             onClick={() => setViewMode("table")}
@@ -314,7 +337,6 @@ const StockDetails = () => {
                             <FiGrid size={18} />
                         </button>
                     </div>
-
                     <button
                         onClick={() => setShowLowStockOnly(!showLowStockOnly)}
                         className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border ${showLowStockOnly ? 'bg-rose-50 border-rose-100 text-rose-600' : 'bg-gray-50 border-gray-100 text-gray-400 hover:text-slate-800 hover:bg-white'}`}
@@ -330,13 +352,13 @@ const StockDetails = () => {
                         <option value="stockAsc">Sort: Stock Low to High</option>
                         <option value="stockDesc">Sort: Stock High to Low</option>
                     </select>
+                    <button
+                        onClick={() => navigate('/admin/products/stock/add')}
+                        className="admin-primary-button flex items-center justify-center gap-2 bg-[#1b7f29] hover:bg-[#166321] text-white px-6 py-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95 whitespace-nowrap"
+                    >
+                        <FiPlus /> Add Stock
+                    </button>
                 </div>
-                <button
-                    onClick={() => navigate('/admin/products/stock/add')}
-                    className="admin-primary-button flex items-center justify-center gap-2 bg-[#1b7f29] hover:bg-[#166321]  text-white px-6 py-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95"
-                >
-                    <FiPlus /> Add Stock
-                </button>
             </div>
 
             {/* Inventory Listing */}

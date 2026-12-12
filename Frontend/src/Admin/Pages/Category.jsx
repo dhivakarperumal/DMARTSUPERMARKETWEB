@@ -20,6 +20,8 @@ import {
 import { compressAndUpload } from "../../utils/uploadService";
 import { toast, Toaster } from "react-hot-toast";
 import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 const isCategoryActive = (category) =>
     category.show_in_navbar !== false &&
@@ -58,6 +60,9 @@ const Category = () => {
     // ---- View & Pagination State ----
     const [viewMode, setViewMode] = useState("table"); // "grid" or "table"
     const [searchQuery, setSearchQuery] = useState("");
+    const [dateRange, setDateRange] = useState("all");
+    const [customStart, setCustomStart] = useState("");
+    const [customEnd, setCustomEnd] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 6;
 
@@ -111,12 +116,14 @@ const Category = () => {
     // ---- Derived Data (Search & Pagination) ----
     const filteredCategories = useMemo(() => {
         const q = String(searchQuery || "").toLowerCase();
+        const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
         return categories.filter(cat => {
             const name = String(cat?.name || "").toLowerCase();
             const catId = String(cat?.catId || "").toLowerCase();
-            return name.includes(q) || catId.includes(q);
+            return (name.includes(q) || catId.includes(q)) &&
+                isDateWithinRange(cat.created_at, dateBounds);
         });
-    }, [categories, searchQuery]);
+    }, [categories, searchQuery, dateRange, customStart, customEnd]);
 
     const totalPages = Math.ceil(filteredCategories.length / itemsPerPage) || 1;
     const currentCategories = filteredCategories.slice(
@@ -307,9 +314,9 @@ const Category = () => {
                 ))}
             </div>
             {/* Header Section */}
-            <div className="bg-white flex items-center justify-between rounded-[2rem] border border-gray-100 shadow-sm p-4 md:p-5 flex flex-col md:flex-row gap-4 items-center">
-                <div>
-                    <div className="relative w-full sm:w-64">
+            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-4 md:p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+                <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+                    <div className="relative w-full sm:w-64 sm:flex-none">
                         <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg" />
                         <input
                             type="text"
@@ -319,6 +326,23 @@ const Category = () => {
                             className="w-full bg-white border border-gray-200 text-slate-800 rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-sm"
                         />
                     </div>
+                    <DateFilter
+                        value={dateRange}
+                        onChange={(value) => {
+                            setDateRange(value);
+                            setCurrentPage(1);
+                        }}
+                        startDate={customStart}
+                        endDate={customEnd}
+                        onStartDateChange={(value) => {
+                            setCustomStart(value);
+                            setCurrentPage(1);
+                        }}
+                        onEndDateChange={(value) => {
+                            setCustomEnd(value);
+                            setCurrentPage(1);
+                        }}
+                    />
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center gap-4">

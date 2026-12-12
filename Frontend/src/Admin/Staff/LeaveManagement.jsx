@@ -9,6 +9,8 @@ import {
   FiClock, FiAlertTriangle, FiSearch
 } from "react-icons/fi";
 import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 /* ─── helpers ─── */
 const fmtDate = d => d ? new Date(d).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}) : "—";
@@ -131,6 +133,9 @@ const LeaveManagement = () => {
   const [editing, setEditing]       = useState(null);
   const [rejNote, setRejNote]       = useState({ id: null, note: "" });
   const [filters, setFilters]       = useState({ status: "", month: "", year: "", search: "" });
+  const [dateRange, setDateRange]   = useState("all");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd]   = useState("");
   const [balEmpId, setBalEmpId]     = useState("");
 
   /* ── fetch ── */
@@ -201,9 +206,18 @@ const LeaveManagement = () => {
   };
 
   /* ── filtered ── */
+  const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
   const filtered = leaves.filter(l =>
-    (l.employee_name || "").toLowerCase().includes(filters.search.toLowerCase())
+    (l.employee_name || "").toLowerCase().includes(filters.search.toLowerCase()) &&
+    isDateWithinRange(l.from_date, dateBounds)
   );
+
+  const clearListFilters = () => {
+    setFilters({ status: "", month: "", year: "", search: "" });
+    setDateRange("all");
+    setCustomStart("");
+    setCustomEnd("");
+  };
 
   const pendingCount  = leaves.filter(l => l.status === "Pending").length;
   const approvedCount = leaves.filter(l => l.status === "Approved").length;
@@ -272,6 +286,15 @@ const LeaveManagement = () => {
               className="flex items-center gap-1.5 px-3 py-2 bg-green-600 text-white text-xs font-bold rounded-lg hover:bg-green-700 transition-all">
               <FiSearch size={12} /> Apply
             </button>
+            <DateFilter
+              value={dateRange}
+              onChange={setDateRange}
+              startDate={customStart}
+              endDate={customEnd}
+              onStartDateChange={setCustomStart}
+              onEndDateChange={setCustomEnd}
+              onClear={clearListFilters}
+            />
           </div>
 
           <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import api from "../../../api";
 import { FiBarChart2, FiSearch, FiDownload, FiFilter, FiCalendar } from "react-icons/fi";
 import { toast } from "react-hot-toast";
+import DateFilter from "../../DateFilter";
+import { getDateRangeBounds } from "../../dateFilterUtils";
 
 const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
@@ -10,9 +12,12 @@ const PurchaseReports = () => {
   const [summary, setSummary] = useState(null);
   const [suppliers, setSuppliers] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [dateRange, setDateRange] = useState("all");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
   const [filters, setFilters] = useState({
-    from: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
-    to: new Date().toISOString().split('T')[0],
+    from: "",
+    to: "",
     supplier_id: "",
     payment_status: "",
     purchase_type: ""
@@ -37,6 +42,14 @@ const PurchaseReports = () => {
   useEffect(() => { fetchReports(); }, []);
 
   const handleFilter = (e) => setFilters(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  const updateDateRange = (range, start = customStart, end = customEnd) => {
+    const bounds = getDateRangeBounds(range, start, end);
+    setDateRange(range);
+    setCustomStart(start);
+    setCustomEnd(end);
+    setFilters(prev => ({ ...prev, from: bounds.start || "", to: bounds.end || "" }));
+    setPage(1);
+  };
 
   const exportCSV = () => {
     const header = ["GRN Number","Supplier","Invoice No","Date","Net Amount","Paid","Balance","Status","Type"];
@@ -75,16 +88,19 @@ const PurchaseReports = () => {
       <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-5 mb-6">
         <h3 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2"><FiFilter size={12}/> Filters</h3>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          {[
-            { label: "From", name: "from", type: "date" },
-            { label: "To", name: "to", type: "date" },
-          ].map(f => (
-            <div key={f.name} className="space-y-1">
-              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{f.label}</label>
-              <input type={f.type} name={f.name} value={filters[f.name]} onChange={handleFilter}
-                className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-violet-400" />
-            </div>
-          ))}
+          <DateFilter
+            className="col-span-2 md:col-span-3"
+            value={dateRange}
+            onChange={(value) => updateDateRange(value)}
+            startDate={customStart}
+            endDate={customEnd}
+            onStartDateChange={(value) => updateDateRange("custom", value, customEnd)}
+            onEndDateChange={(value) => updateDateRange("custom", customStart, value)}
+            onClear={() => {
+              updateDateRange("all", "", "");
+              setFilters(prev => ({ ...prev, supplier_id: "", payment_status: "", purchase_type: "" }));
+            }}
+          />
           <div className="space-y-1">
             <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Supplier</label>
             <select name="supplier_id" value={filters.supplier_id} onChange={handleFilter}

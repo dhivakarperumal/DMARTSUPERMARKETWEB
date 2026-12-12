@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import api from "../../api";
 import toast from "react-hot-toast";
 import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import {
   FiDollarSign, FiCheck, FiRefreshCw, FiEdit2, FiTrash2,
   FiDownload, FiEye, FiUsers, FiClock, FiSearch, FiX, FiPlus
@@ -218,6 +220,9 @@ const SalaryManagement = () => {
   const [showForm, setShowForm]   = useState(false);
   const [editing, setEditing]     = useState(null);
   const [payRecord, setPayRecord] = useState(null);
+  const [dateRange, setDateRange] = useState("all");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
   const [filters, setFilters]     = useState({
     month: new Date().toISOString().slice(0, 7), status: "", search: ""
   });
@@ -279,9 +284,18 @@ const SalaryManagement = () => {
     catch { toast.error("Delete failed"); }
   };
 
+  const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
   const filtered = salaries.filter(s =>
-    (s.employee_name || "").toLowerCase().includes(filters.search.toLowerCase())
+    (s.employee_name || "").toLowerCase().includes(filters.search.toLowerCase()) &&
+    isDateWithinRange(s.payment_date, dateBounds)
   );
+
+  const clearListFilters = () => {
+    setFilters({ month: "", status: "", search: "" });
+    setDateRange("all");
+    setCustomStart("");
+    setCustomEnd("");
+  };
 
   /* ─── render ─── */
   return (
@@ -361,6 +375,15 @@ const SalaryManagement = () => {
           <option value="">All Status</option>
           <option>Pending</option><option>Processing</option><option>Paid</option>
         </select>
+        <DateFilter
+          value={dateRange}
+          onChange={setDateRange}
+          startDate={customStart}
+          endDate={customEnd}
+          onStartDateChange={setCustomStart}
+          onEndDateChange={setCustomEnd}
+          onClear={clearListFilters}
+        />
       </div>
 
       {/* Table */}

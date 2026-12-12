@@ -17,6 +17,8 @@ import {
   FaDownload,
 } from "react-icons/fa";
 import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 const Staffs = () => {
   const [staff, setStaff] = useState([]);
@@ -27,6 +29,9 @@ const Staffs = () => {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [dateRange, setDateRange] = useState("all");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
 
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -53,6 +58,7 @@ const Staffs = () => {
         email: r.email,
         phone: r.phone,
         role: r.role,
+        joiningDate: r.joining_date || r.join_date || "",
         timeIn: r.time_in,
         timeOut: r.time_out,
         status: r.status,
@@ -70,6 +76,7 @@ const Staffs = () => {
     }
   };
 
+  const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
   const filteredStaff = staff.filter((s) => {
     const matchesSearch =
       s.name?.toLowerCase().includes(search.toLowerCase()) ||
@@ -78,9 +85,34 @@ const Staffs = () => {
 
     const matchesStatus =
       statusFilter === "all" || s.status === statusFilter;
+    const matchesDate = isDateWithinRange(s.joiningDate, dateBounds);
 
-    return matchesSearch && matchesStatus;
+    return matchesSearch && matchesStatus && matchesDate;
   });
+
+  const clearListFilters = () => {
+    setSearch("");
+    setStatusFilter("all");
+    setDateRange("all");
+    setCustomStart("");
+    setCustomEnd("");
+    setCurrentPage(1);
+  };
+
+  const changeDateRange = (value) => {
+    setDateRange(value);
+    setCurrentPage(1);
+  };
+
+  const changeCustomStart = (value) => {
+    setCustomStart(value);
+    setCurrentPage(1);
+  };
+
+  const changeCustomEnd = (value) => {
+    setCustomEnd(value);
+    setCurrentPage(1);
+  };
 
   const totalPages = Math.ceil(filteredStaff.length / itemsPerPage);
 
@@ -230,6 +262,16 @@ const Staffs = () => {
             <option value="inactive">Inactive</option>
           </select>
 
+          <DateFilter
+            value={dateRange}
+            onChange={changeDateRange}
+            startDate={customStart}
+            endDate={customEnd}
+            onStartDateChange={changeCustomStart}
+            onEndDateChange={changeCustomEnd}
+            onClear={clearListFilters}
+          />
+
         </div>
 
       </div>
@@ -259,7 +301,6 @@ const Staffs = () => {
               <th className="px-6 py-4 text-left font-bold text-white">
                 Mobile
               </th>
-
               <th className="px-6 py-4 text-left font-bold text-white">
                 Role
               </th>

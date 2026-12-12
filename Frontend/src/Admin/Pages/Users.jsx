@@ -24,6 +24,8 @@ import { useNavigate } from "react-router-dom";
 import { toast, Toaster } from "react-hot-toast";
 import { normalizeApiData } from "../../utils/normalizeApiData";
 import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 
 const Users = ({ initialTab = "All" }) => {
@@ -32,6 +34,9 @@ const Users = ({ initialTab = "All" }) => {
     const [selectedTab, setSelectedTab] = useState(initialTab);
     const [selectedRole, setSelectedRole] = useState("all");
     const [searchTerm, setSearchTerm] = useState("");
+    const [dateRange, setDateRange] = useState("all");
+    const [customStart, setCustomStart] = useState("");
+    const [customEnd, setCustomEnd] = useState("");
     const [viewMode, setViewMode] = useState("table");
 
     const [currentPage, setCurrentPage] = useState(1);
@@ -53,6 +58,16 @@ const Users = ({ initialTab = "All" }) => {
 
     const handleTabChange = (tab) => {
         setSelectedTab(tab);
+        setCurrentPage(1);
+    };
+
+    const clearListFilters = () => {
+        setSearchTerm("");
+        setSelectedTab("All");
+        setSelectedRole("all");
+        setDateRange("all");
+        setCustomStart("");
+        setCustomEnd("");
         setCurrentPage(1);
     };
 
@@ -251,6 +266,7 @@ const Users = ({ initialTab = "All" }) => {
             date.getFullYear() === today.getFullYear();
     };
 
+    const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
     const filteredUsers = users.filter(user => {
         const query = String(searchTerm || "").toLowerCase();
         const matchesSearch =
@@ -260,7 +276,8 @@ const Users = ({ initialTab = "All" }) => {
 
         const matchesTab = selectedTab === "All" || (selectedTab === "New" && isToday(user.rawCreated_at));
         const matchesRole = selectedRole === "all" || String(user?.role || "").toLowerCase() === String(selectedRole || "").toLowerCase();
-        return matchesSearch && matchesTab && matchesRole;
+        const matchesDate = isDateWithinRange(user.rawCreated_at || user.created_at, dateBounds);
+        return matchesSearch && matchesTab && matchesRole && matchesDate;
     });
 
     const newUsersCount = users.filter(u => isToday(u.rawCreated_at)).length;
@@ -366,6 +383,15 @@ const Users = ({ initialTab = "All" }) => {
                         </p>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
+                        <DateFilter
+                            value={dateRange}
+                            onChange={setDateRange}
+                            startDate={customStart}
+                            endDate={customEnd}
+                            onStartDateChange={setCustomStart}
+                            onEndDateChange={setCustomEnd}
+                            onClear={clearListFilters}
+                        />
                         <div className="relative">
                             <FiFilter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                             <select

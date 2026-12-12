@@ -17,11 +17,16 @@ import {
 import SummaryStatCard from "../SummaryStatCard";
 import { toast } from "react-hot-toast";
 import { compressAndUpload } from "../../utils/uploadService";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 const BannerManagement = () => {
     const [banners, setBanners] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState("");
+    const [dateRange, setDateRange] = useState("all");
+    const [customStart, setCustomStart] = useState("");
+    const [customEnd, setCustomEnd] = useState("");
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentBanner, setCurrentBanner] = useState({
         title: "",
@@ -57,6 +62,18 @@ const BannerManagement = () => {
     const publishedCount = banners.filter(banner => banner.active).length;
     const draftCount = banners.length - publishedCount;
     const heroCount = banners.filter(banner => banner.type === "hero").length;
+    const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
+    const filteredBanners = banners.filter(banner =>
+        (banner.title || "").toLowerCase().includes(searchTerm.toLowerCase()) &&
+        isDateWithinRange(banner.created_at, dateBounds)
+    );
+
+    const clearListFilters = () => {
+        setSearchTerm("");
+        setDateRange("all");
+        setCustomStart("");
+        setCustomEnd("");
+    };
 
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this banner?")) return;
@@ -205,7 +222,7 @@ const BannerManagement = () => {
                         />
                     </div>
                     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden text-slate-800">
-                        <div className="p-6 border-b border-gray-50">
+                        <div className="p-6 border-b border-gray-50 flex flex-col gap-4">
                             <div className="relative max-w-md">
                                 <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                                 <input
@@ -216,6 +233,15 @@ const BannerManagement = () => {
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
                             </div>
+                            <DateFilter
+                                value={dateRange}
+                                onChange={setDateRange}
+                                startDate={customStart}
+                                endDate={customEnd}
+                                onStartDateChange={setCustomStart}
+                                onEndDateChange={setCustomEnd}
+                                onClear={clearListFilters}
+                            />
                         </div>
 
                         <div className="overflow-x-auto hide-scrollbar">
@@ -229,9 +255,7 @@ const BannerManagement = () => {
                                 </tr>
                             </thead>
                             <tbody className="block md:table-row-group divide-y divide-gray-50 text-slate-800 px-3 py-4 md:p-0">
-                                {banners
-                                    .filter(b => (b.title || "").toLowerCase().includes(searchTerm.toLowerCase()))
-                                    .map((banner) => (
+                                {filteredBanners.map((banner) => (
                                         <tr key={banner.id} className="hover:bg-indigo-50/30 transition-colors group block md:table-row bg-white md:bg-transparent border border-gray-100 md:border-0 rounded-2xl md:rounded-none mb-4 md:mb-0 shadow-sm md:shadow-none">
                                             <td className="px-3 py-4 md:px-6 md:py-4 block md:table-cell border-b border-gray-50 md:border-b-0">
                                                 <div className="flex md:block items-center justify-between w-full">
@@ -298,7 +322,7 @@ const BannerManagement = () => {
                                     ))}
                             </tbody>
                         </table>
-                        {banners.filter(b => (b.title || "").toLowerCase().includes(searchTerm.toLowerCase())).length === 0 && (
+                        {filteredBanners.length === 0 && (
                             <div className="text-center py-20">
                                 <FiImage className="mx-auto text-gray-200 mb-4" size={48} />
                                 <p className="text-gray-400 font-bold tracking-tight">No creative banners discovered.</p>

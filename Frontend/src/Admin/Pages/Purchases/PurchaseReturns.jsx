@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../api";
+import DateFilter from "../../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
 import { FiRotateCcw, FiPlus, FiSearch, FiX, FiCheck } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 
@@ -13,6 +15,9 @@ const PurchaseReturns = () => {
   const [suppliers, setSuppliers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [dateRange, setDateRange] = useState("all");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [invoiceDetail, setInvoiceDetail] = useState(null);
@@ -88,9 +93,11 @@ const PurchaseReturns = () => {
     } catch (err) { toast.error(err.response?.data?.message || "Error creating return"); }
   };
 
+  const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
   const filtered = returns.filter(r => {
     const q = search.toLowerCase();
-    return !q || (r.return_number||"").toLowerCase().includes(q) || (r.supplier_name||"").toLowerCase().includes(q);
+    const matchSearch = !q || (r.return_number||"").toLowerCase().includes(q) || (r.supplier_name||"").toLowerCase().includes(q);
+    return matchSearch && isDateWithinRange(r.return_date, dateBounds);
   });
 
   const totalReturns = returns.reduce((s,r) => s + parseFloat(r.total_amount||0), 0);
@@ -131,10 +138,26 @@ const PurchaseReturns = () => {
       </div>
 
       {/* Search */}
-      <div className="relative max-w-md mb-6">
-        <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-        <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by return number or supplier..."
-          className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-medium outline-none shadow-sm focus:ring-2 focus:ring-rose-400" />
+      <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-6">
+        <div className="relative max-w-md w-full">
+          <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by return number or supplier..."
+            className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-medium outline-none shadow-sm focus:ring-2 focus:ring-rose-400" />
+        </div>
+        <DateFilter
+          value={dateRange}
+          onChange={setDateRange}
+          startDate={customStart}
+          endDate={customEnd}
+          onStartDateChange={setCustomStart}
+          onEndDateChange={setCustomEnd}
+          onClear={() => {
+            setSearch("");
+            setDateRange("all");
+            setCustomStart("");
+            setCustomEnd("");
+          }}
+        />
       </div>
 
       {/* Table */}

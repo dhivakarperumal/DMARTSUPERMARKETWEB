@@ -9,6 +9,9 @@ import {
 import api from "../../api";
 import toast from "react-hot-toast";
 import { compressAndUpload } from "../../utils/uploadService";
+import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 /* ── Helpers ── */
 const Stars = ({ rating, size = "sm" }) => {
@@ -57,6 +60,9 @@ const Reviews = () => {
   const [filter, setFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRating, setSelectedRating] = useState(null);
+  const [dateRange, setDateRange] = useState("all");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
 
   const currentCacheKey = `${filter}-${selectedRating}-${searchQuery}`;
   const cachedData = reviewsCache[currentCacheKey];
@@ -105,6 +111,21 @@ const Reviews = () => {
     const t = setTimeout(fetchReviews, 500);
     return () => clearTimeout(t);
   }, [searchQuery]);
+
+  const clearListFilters = () => {
+    setFilter("All");
+    setSelectedRating(null);
+    setSearchQuery("");
+    setDateRange("all");
+    setCustomStart("");
+    setCustomEnd("");
+  };
+
+  const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
+  const filteredReviews = reviews.filter(item =>
+    isDateWithinRange(item.created_at, dateBounds)
+  );
+  const hasListFilters = filter !== "All" || selectedRating || searchQuery || dateRange !== "all" || customStart || customEnd;
 
   /* ── Actions ── */
   const handleStatusUpdate = async (id, status) => {
@@ -202,23 +223,43 @@ const Reviews = () => {
           </button>
         </div>
 
-        {/* Stats strip */}
-        <div className="relative mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {[
-            { label: "Total",     val: stats?.total      ?? "—", icon: MessageSquare, color: "text-blue-300"    },
-            { label: "Avg Rating",val: stats?.avg_rating ?? "—", icon: Star,          color: "text-amber-300"   },
-            { label: "Pending",   val: stats?.pending    ?? "—", icon: ShieldAlert,   color: "text-rose-300"    },
-            { label: "Published", val: stats?.published  ?? "—", icon: ThumbsUp,      color: "text-emerald-300" },
-          ].map(({ label, val, icon: Icon, color }) => (
-            <div key={label} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl px-4 py-3 flex items-center gap-3">
-              <Icon className={`w-4 h-4 ${color} shrink-0`} />
-              <div>
-                <p className="text-lg font-black text-white leading-none">{val}</p>
-                <p className="text-[9px] font-bold text-white/40 uppercase tracking-widest mt-0.5">{label}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <SummaryStatCard
+          label="Total Reviews"
+          value={stats?.total ?? "—"}
+          icon={<MessageSquare size={22} />}
+          gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+          shadow="0 10px 32px rgba(17,153,142,0.28)"
+          badge="All customer feedback"
+        />
+        <SummaryStatCard
+          label="Average Rating"
+          value={stats?.avg_rating ?? "—"}
+          icon={<Star size={22} />}
+          gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+          shadow="0 10px 32px rgba(71,118,230,0.28)"
+          badge="Customer satisfaction"
+        />
+        <SummaryStatCard
+          label="Pending"
+          value={stats?.pending ?? "—"}
+          icon={<ShieldAlert size={22} />}
+          gradient="linear-gradient(135deg, #f953c6 0%, #b91d73 100%)"
+          shadow="0 10px 32px rgba(249,83,198,0.23)"
+          badge="Awaiting moderation"
+        />
+        <SummaryStatCard
+          label="Published"
+          value={stats?.published ?? "—"}
+          icon={<ThumbsUp size={22} />}
+          gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+          shadow="0 10px 32px rgba(240,150,30,0.25)"
+          badge="Visible to customers"
+          darkText
+        />
       </div>
 
       {/* ── TOOLBAR ── */}
@@ -300,6 +341,16 @@ const Reviews = () => {
         </div>
       </div>
 
+      <DateFilter
+        value={dateRange}
+        onChange={setDateRange}
+        startDate={customStart}
+        endDate={customEnd}
+        onStartDateChange={setCustomStart}
+        onEndDateChange={setCustomEnd}
+        onClear={clearListFilters}
+      />
+
       {/* ── CONTENT AREA ── */}
       {loading ? (
         <div className="min-h-[420px] flex flex-col items-center justify-center gap-5 bg-white rounded-[2.5rem] border border-dashed border-slate-200">
@@ -309,7 +360,7 @@ const Reviews = () => {
           </div>
           <p className="text-slate-400 font-black text-xs uppercase tracking-widest animate-pulse">Loading Feedback...</p>
         </div>
-      ) : reviews.length === 0 ? (
+      ) : filteredReviews.length === 0 ? (
         <div className="min-h-[420px] flex flex-col items-center justify-center gap-4 bg-white rounded-[2.5rem] border border-slate-100 border-dashed">
           <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
             <MessageSquare className="w-10 h-10 text-slate-200" />
@@ -317,7 +368,7 @@ const Reviews = () => {
           <p className="text-slate-800 font-black text-xl">No reviews found</p>
           <p className="text-slate-400 text-sm font-medium">Try adjusting your filters or search query</p>
           <button
-            onClick={() => { setFilter("All"); setSelectedRating(null); setSearchQuery(""); }}
+            onClick={clearListFilters}
             className="mt-2 px-6 py-3 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-indigo-600 transition-colors"
           >
             Clear All Filters
@@ -330,10 +381,10 @@ const Reviews = () => {
           {/* Table header row */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/60">
             <p className="text-xs font-black text-slate-500 uppercase tracking-widest">
-              {reviews.length} Review{reviews.length !== 1 ? "s" : ""}
-              {(filter !== "All" || selectedRating || searchQuery) && (
+              {filteredReviews.length} Review{filteredReviews.length !== 1 ? "s" : ""}
+              {hasListFilters && (
                 <button
-                  onClick={() => { setFilter("All"); setSelectedRating(null); setSearchQuery(""); }}
+                  onClick={clearListFilters}
                   className="ml-3 text-indigo-500 hover:text-indigo-700 normal-case font-bold flex items-center gap-1 inline-flex"
                 >
                   <X className="w-3 h-3" /> Clear filters
@@ -355,7 +406,7 @@ const Reviews = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
-                {reviews.map((item, index) => (
+                {filteredReviews.map((item, index) => (
                   <TableRow
                     key={item.id}
                     item={item}
@@ -377,11 +428,11 @@ const Reviews = () => {
         <>
           <div className="flex items-center gap-2">
             <p className="text-xs font-black text-slate-400 uppercase tracking-widest">
-              Showing <span className="text-slate-800">{reviews.length}</span> reviews
+              Showing <span className="text-slate-800">{filteredReviews.length}</span> reviews
             </p>
-            {(filter !== "All" || selectedRating || searchQuery) && (
+            {hasListFilters && (
               <button
-                onClick={() => { setFilter("All"); setSelectedRating(null); setSearchQuery(""); }}
+                onClick={clearListFilters}
                 className="text-[10px] font-black text-indigo-500 hover:text-indigo-700 uppercase tracking-widest flex items-center gap-1 ml-2"
               >
                 <X className="w-3 h-3" /> Clear filters
@@ -389,7 +440,7 @@ const Reviews = () => {
             )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {reviews.map((item) => (
+            {filteredReviews.map((item) => (
               <ReviewCard
                 key={item.id}
                 item={item}

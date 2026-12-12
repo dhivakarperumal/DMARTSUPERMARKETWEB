@@ -20,12 +20,19 @@ import {
 import api from "../../api";
 import { toast, Toaster } from "react-hot-toast";
 import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 const getOrderDisplayId = (order) =>
     order?.order_id || `ORD${String(order?.id ?? "").padStart(5, "0")}`;
 
 const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
     const [searchTerm, setSearchTerm] = useState("");
+    const [dateRange, setDateRange] = useState(
+        String(dateFilter).toLowerCase() === "today" ? "today" : "all"
+    );
+    const [customStart, setCustomStart] = useState("");
+    const [customEnd, setCustomEnd] = useState("");
     const { ordersCache, setOrdersCache } = useAdmin();
     const [orders, setOrders] = useState(ordersCache[statusFilter] || []);
     const [loading, setLoading] = useState(!ordersCache[statusFilter]);
@@ -180,6 +187,7 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
         setShowModal(false);
     };
 
+    const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
     const filteredOrders = orders.filter(order => {
         const query = String(searchTerm || "").toLowerCase();
         const matchesSearch =
@@ -188,12 +196,7 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
             String(order?.user_id || "").toLowerCase().includes(query) ||
             String(order?.id || "").includes(searchTerm);
             
-        let matchesDate = true;
-        if (dateFilter === "today") {
-            const today = new Date();
-            const orderDate = new Date(order.created_at);
-            matchesDate = orderDate.toDateString() === today.toDateString();
-        }
+        const matchesDate = isDateWithinRange(order.created_at, dateBounds);
         
         let matchesStatus = true;
         if (activeStatus !== "All") {
@@ -291,13 +294,39 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                 <div className="p-5 border-b border-gray-100 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                     <div className="order-2 flex w-full flex-wrap items-center justify-between gap-3 xl:order-2 xl:w-auto">
                         <div className="flex flex-wrap items-center gap-2">
+                            <DateFilter
+                                value={dateRange}
+                                onChange={(value) => {
+                                    setDateRange(value);
+                                    setCurrentPage(1);
+                                }}
+                                startDate={customStart}
+                                endDate={customEnd}
+                                onStartDateChange={(value) => {
+                                    setCustomStart(value);
+                                    setCurrentPage(1);
+                                }}
+                                onEndDateChange={(value) => {
+                                    setCustomEnd(value);
+                                    setCurrentPage(1);
+                                }}
+                                onClear={() => {
+                                    setSearchTerm("");
+                                    setDateRange("all");
+                                    setCustomStart("");
+                                    setCustomEnd("");
+                                    setActiveStatus("All");
+                                    setDeliveryTypeFilter("All");
+                                    setCurrentPage(1);
+                                }}
+                            />
                             <select
                                 value={activeStatus}
                                 onChange={(e) => {
                                     setActiveStatus(e.target.value);
                                     setCurrentPage(1);
                                 }}
-                                className="min-w-[160px] rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                className="min-w-[160px] h-11 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                             >
                                 {['All', 'Order Placed', 'Packing', 'Ready to Deliver', 'Shipping', 'Out for Delivery', 'Delivered', 'Cancelled'].map((status) => (
                                     <option key={status} value={status}>{status}</option>
@@ -310,7 +339,7 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                                     setDeliveryTypeFilter(e.target.value);
                                     setCurrentPage(1);
                                 }}
-                                className="min-w-[150px] rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                                className="min-w-[150px] h-11 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                             >
                                 {['All', 'Pickup', 'Door Delivery'].map((type) => (
                                     <option key={type} value={type}>{type}</option>
@@ -318,12 +347,12 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                             </select>
                         </div>
 
-                        <div role="group" aria-label="Order display mode" className="flex items-center rounded-lg border border-gray-200 bg-gray-50 p-1">
+                        <div role="group" aria-label="Order display mode" className="flex h-11 items-center rounded-lg border border-gray-200 bg-gray-50 p-1">
                             <button
                                 type="button"
                                 onClick={() => setViewMode("table")}
                                 aria-pressed={viewMode === "table"}
-                                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${viewMode === "table" ? "bg-white text-emerald-700 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}
+                                className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors ${viewMode === "table" ? "bg-white text-emerald-700 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}
                             >
                                 <FiList className="h-4 w-4" /> Table
                             </button>
@@ -331,7 +360,7 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                                 type="button"
                                 onClick={() => setViewMode("cards")}
                                 aria-pressed={viewMode === "cards"}
-                                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${viewMode === "cards" ? "bg-white text-emerald-700 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}
+                                className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors ${viewMode === "cards" ? "bg-white text-emerald-700 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}
                             >
                                 <FiGrid className="h-4 w-4" /> Cards
                             </button>
@@ -343,7 +372,7 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                         <input
                             type="text"
                             placeholder="Search orders..."
-                            className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all text-sm"
+                            className="w-full h-11 pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all text-sm"
                             value={searchTerm}
                             onChange={(e) => {
                                 setSearchTerm(e.target.value);

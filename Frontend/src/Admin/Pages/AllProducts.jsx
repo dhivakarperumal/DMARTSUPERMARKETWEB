@@ -23,6 +23,8 @@ import {
     FiDownload
 } from "react-icons/fi";
 import SummaryStatCard from "../SummaryStatCard";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 
 const AllProducts = () => {
     const navigate = useNavigate();
@@ -30,6 +32,9 @@ const AllProducts = () => {
 
     const [searchTerm, setSearchTerm] = useState("");
     const [showLowStockOnly, setShowLowStockOnly] = useState(false);
+    const [dateRange, setDateRange] = useState("all");
+    const [customStart, setCustomStart] = useState("");
+    const [customEnd, setCustomEnd] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 8;
 
@@ -192,8 +197,12 @@ const AllProducts = () => {
 
     // Simplified Pagination (Handled by backend)
     const totalPages = pagination.totalPages;
-    const regularProducts = products.filter(p => !isCombo(p));
-    const comboProducts = products.filter(p => isCombo(p));
+    const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
+    const dateFilteredProducts = products.filter(product =>
+        isDateWithinRange(product.created_at, dateBounds)
+    );
+    const regularProducts = dateFilteredProducts.filter(p => !isCombo(p));
+    const comboProducts = dateFilteredProducts.filter(p => isCombo(p));
     const currentItems = productTab === "Combo" ? comboProducts : regularProducts;
 
     // Helper to get combo items count
@@ -207,7 +216,17 @@ const AllProducts = () => {
     // Reset to page 1 when search/filters change
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchTerm, showLowStockOnly]);
+    }, [searchTerm, showLowStockOnly, dateRange, customStart, customEnd]);
+
+    const clearListFilters = () => {
+        setSearchTerm("");
+        setShowLowStockOnly(false);
+        setDateRange("all");
+        setCustomStart("");
+        setCustomEnd("");
+        setProductTab("Regular");
+        setCurrentPage(1);
+    };
 
     const getProductImage = (product) => {
         const imageUrl = getProductImageUrl(product);
@@ -498,35 +517,45 @@ const AllProducts = () => {
                 </div>
                     </div>
 
+                    <DateFilter
+                        value={dateRange}
+                        onChange={setDateRange}
+                        startDate={customStart}
+                        endDate={customEnd}
+                        onStartDateChange={setCustomStart}
+                        onEndDateChange={setCustomEnd}
+                        onClear={clearListFilters}
+                    />
+
                     {viewMode === "table" ? (
                         /* Modern Table View */
                         <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden">
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse whitespace-nowrap">
+                                <table className="w-full text-left border-separate border-spacing-0 whitespace-nowrap">
                                     <thead>
-                                        <tr className="bg-[#1b7f29] border-b border-gray-100">
-                                            <th className="px-4 py-4 w-12 text-center">
+                                        <tr className="border-b border-gray-100">
+                                            <th className="px-4 py-4 w-12 text-center bg-[#1b7f29] rounded-tl-md">
                                                 <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-[#3a8b28] focus:ring-[#3a8b28]" />
                                             </th>
-                                            <th className="px-4 py-4 text-xs font-bold text-white">
+                                            <th className="px-4 py-4 text-xs font-bold text-white bg-[#1b7f29]">
                                                 <div className="flex items-center gap-1">Product <span className="text-white text-[10px]">↕</span></div>
                                             </th>
-                                            <th className="px-4 py-4 text-xs font-bold text-white">
+                                            <th className="px-4 py-4 text-xs font-bold text-white bg-[#1b7f29]">
                                                 <div className="flex items-center gap-1">SKU / Barcode <span className="text-white text-[10px]">↕</span></div>
                                             </th>
-                                            <th className="px-4 py-4 text-xs font-bold text-white">
+                                            <th className="px-4 py-4 text-xs font-bold text-white bg-[#1b7f29]">
                                                 <div className="flex items-center gap-1">Category <span className="text-white text-[10px]">↕</span></div>
                                             </th>
-                                            <th className="px-4 py-4 text-xs font-bold text-white">
+                                            <th className="px-4 py-4 text-xs font-bold text-white bg-[#1b7f29]">
                                                 <div className="flex items-center gap-1">Price <span className="text-white text-[10px]">↕</span></div>
                                             </th>
-                                            <th className="px-4 py-4 text-xs font-bold text-white">
+                                            <th className="px-4 py-4 text-xs font-bold text-white bg-[#1b7f29]">
                                                 <div className="flex items-center gap-1">Stock <span className="text-white text-[10px]">↕</span></div>
                                             </th>
-                                            <th className="px-4 py-4 text-xs font-bold text-white">
+                                            <th className="px-4 py-4 text-xs font-bold text-white bg-[#1b7f29]">
                                                 <div className="flex items-center gap-1">Status <span className="text-white text-[10px]">↕</span></div>
                                             </th>
-                                            <th className="px-4 py-4 text-xs font-bold text-white text-center">Actions</th>
+                                            <th className="px-4 py-4 text-xs font-bold text-white text-center bg-[#1b7f29] rounded-tr-md">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-100">

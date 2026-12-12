@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import api from "../../../api";
+import DateFilter from "../../DateFilter";
+import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
 import { FiShoppingBag, FiPlus, FiSearch, FiX, FiCheck, FiEye, FiDownload, FiFilter, FiUpload, FiFileText } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import * as XLSX from "xlsx";
@@ -33,6 +35,9 @@ const PurchaseInvoices = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("All");
+  const [dateRange, setDateRange] = useState("all");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [detailInvoice, setDetailInvoice] = useState(null);
   const [productSearch, setProductSearch] = useState("");
@@ -412,11 +417,12 @@ const PurchaseInvoices = () => {
     reader.readAsArrayBuffer(file);
   };
 
+  const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
   const filtered = invoices.filter(i => {
     const q = search.toLowerCase();
     const matchSearch = !q || (i.grn_number||"").toLowerCase().includes(q) || (i.supplier_name||"").toLowerCase().includes(q) || (i.supplier_invoice_no||"").toLowerCase().includes(q);
     const matchStatus = paymentFilter === "All" || i.payment_status === paymentFilter;
-    return matchSearch && matchStatus;
+    return matchSearch && matchStatus && isDateWithinRange(i.invoice_date, dateBounds);
   });
 
   const statusColor = (s) => ({ "Paid":"bg-emerald-100 text-emerald-700 border-emerald-200", "Partially Paid":"bg-amber-100 text-amber-700 border-amber-200", "Unpaid":"bg-red-100 text-red-700 border-red-200" }[s] || "bg-gray-100 text-gray-600 border-gray-200");
@@ -447,13 +453,13 @@ const PurchaseInvoices = () => {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col md:flex-row gap-3 mb-6">
+      <div className="flex flex-col xl:flex-row xl:items-center gap-3 mb-6">
         <div className="relative flex-1 max-w-md">
           <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
           <input type="text" placeholder="Search by GRN, supplier, invoice..." value={search} onChange={e=>setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-400 outline-none shadow-sm" />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {["All","Paid","Partially Paid","Unpaid"].map(s => (
             <button key={s} onClick={() => setPaymentFilter(s)}
               className={`px-3 py-2 rounded-xl text-xs font-black transition-all ${paymentFilter===s ? 'bg-indigo-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:border-indigo-300'}`}>
@@ -461,6 +467,21 @@ const PurchaseInvoices = () => {
             </button>
           ))}
         </div>
+        <DateFilter
+          value={dateRange}
+          onChange={setDateRange}
+          startDate={customStart}
+          endDate={customEnd}
+          onStartDateChange={setCustomStart}
+          onEndDateChange={setCustomEnd}
+          onClear={() => {
+            setSearch("");
+            setPaymentFilter("All");
+            setDateRange("all");
+            setCustomStart("");
+            setCustomEnd("");
+          }}
+        />
       </div>
 
       {/* Table */}

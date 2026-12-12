@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from "react";
 import api from "../../api";
 import { toast } from "react-hot-toast";
+import DateFilter from "../DateFilter";
+import { getDateRangeBounds } from "../dateFilterUtils";
 import {
   FiBarChart2, FiPieChart, FiTrendingUp, FiPackage, FiUsers,
   FiShoppingCart, FiDownload, FiPrinter, FiSearch, FiFilter,
@@ -8,6 +10,7 @@ import {
   FiAlertTriangle, FiCheckCircle, FiXCircle, FiDollarSign,
   FiFileText, FiGrid, FiTruck, FiDatabase, FiStar
 } from "react-icons/fi";
+import SummaryStatCard from "../SummaryStatCard";
 
 /* ──────────────────────────────────────────────
    Utility helpers
@@ -15,6 +18,16 @@ import {
 const fmt = (n) => `₹${parseFloat(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fmtNum = (n) => parseFloat(n || 0).toLocaleString("en-IN");
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+const getReportDateParams = (range, customFrom, customTo) => {
+  const bounds = getDateRangeBounds(range, customFrom, customTo);
+  const from = bounds.start || bounds.end;
+  const to = bounds.end || bounds.start;
+  return {
+    range: from ? "custom" : "all",
+    from: from ? `${from}T00:00:00` : "",
+    to: to ? `${to}T23:59:59` : "",
+  };
+};
 
 /* ──────────────────────────────────────────────
    Export helpers
@@ -46,53 +59,59 @@ const printSection = (id) => {
    Sub-components
 ────────────────────────────────────────────── */
 const StatCard = ({ icon, label, value, sub, color = "blue", trend }) => {
-  const colors = {
-    blue: "bg-blue-50 text-blue-600",
-    green: "bg-emerald-50 text-emerald-600",
-    orange: "bg-orange-50 text-orange-600",
-    red: "bg-red-50 text-red-600",
-    purple: "bg-purple-50 text-purple-600",
-    indigo: "bg-indigo-50 text-indigo-600",
+  const styles = {
+    blue: {
+      gradient: "linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)",
+      shadow: "0 10px 32px rgba(71,118,230,0.28)",
+    },
+    green: {
+      gradient: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)",
+      shadow: "0 10px 32px rgba(17,153,142,0.28)",
+    },
+    orange: {
+      gradient: "linear-gradient(135deg, #f7971e 0%, #ffd200 100%)",
+      shadow: "0 10px 32px rgba(240,150,30,0.25)",
+      darkText: true,
+    },
+    red: {
+      gradient: "linear-gradient(135deg, #e53935 0%, #b31217 100%)",
+      shadow: "0 10px 32px rgba(179,18,23,0.24)",
+    },
+    purple: {
+      gradient: "linear-gradient(135deg, #f953c6 0%, #b91d73 100%)",
+      shadow: "0 10px 32px rgba(249,83,198,0.23)",
+    },
+    indigo: {
+      gradient: "linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)",
+      shadow: "0 10px 32px rgba(71,118,230,0.28)",
+    },
   };
+  const style = styles[color] || styles.blue;
+
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition-all">
-      <div className="flex items-start justify-between mb-3">
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${colors[color]}`}>
-          {icon}
-        </div>
-        {trend !== undefined && (
-          <span className={`text-xs font-bold px-2 py-0.5 rounded-lg ${trend >= 0 ? "text-emerald-600 bg-emerald-50" : "text-red-500 bg-red-50"}`}>
-            {trend >= 0 ? <FiArrowUp className="inline" /> : <FiArrowDown className="inline" />} {Math.abs(trend)}%
-          </span>
-        )}
-      </div>
-      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">{label}</p>
-      <h3 className="text-xl font-black text-slate-800">{value}</h3>
-      {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
-    </div>
+    <SummaryStatCard
+      icon={icon}
+      label={label}
+      value={value}
+      gradient={style.gradient}
+      shadow={style.shadow}
+      badge={sub || (trend !== undefined ? `${trend >= 0 ? "+" : ""}${trend}%` : "Report summary")}
+      darkText={style.darkText}
+    />
   );
 };
 
-const DateRangeBar = ({ range, setRange, customFrom, setCustomFrom, customTo, setCustomTo, onRefresh, loading }) => (
+const DateRangeBar = ({ range, setRange, customFrom, setCustomFrom, customTo, setCustomTo, onClear, onRefresh, loading }) => (
   <div className="flex flex-wrap items-center gap-2">
-    {["today", "yesterday", "week", "month", "custom"].map((r) => (
-      <button
-        key={r}
-        onClick={() => setRange(r)}
-        className={`px-3 py-1.5 text-xs font-bold rounded-lg capitalize transition-all ${range === r ? "bg-blue-600 text-white shadow-lg shadow-blue-100" : "bg-gray-50 text-gray-500 hover:bg-gray-100 border border-gray-100"}`}
-      >
-        {r === "week" ? "This Week" : r === "month" ? "This Month" : r.charAt(0).toUpperCase() + r.slice(1)}
-      </button>
-    ))}
-    {range === "custom" && (
-      <>
-        <input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)}
-          className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        <span className="text-gray-400 text-xs">to</span>
-        <input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)}
-          className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      </>
-    )}
+    <DateFilter
+      value={range}
+      onChange={setRange}
+      startDate={customFrom}
+      endDate={customTo}
+      onStartDateChange={setCustomFrom}
+      onEndDateChange={setCustomTo}
+      onClear={onClear}
+    />
     <button onClick={onRefresh} disabled={loading}
       className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-600 hover:bg-gray-50 transition-all">
       <FiRefreshCw className={loading ? "animate-spin" : ""} size={12} /> Refresh
@@ -147,7 +166,7 @@ const StatusBadge = ({ status }) => {
 const SalesReport = () => {
   const [data, setData] = useState({ data: [], summary: {}, monthly: [] });
   const [loading, setLoading] = useState(false);
-  const [range, setRange] = useState("month");
+  const [range, setRange] = useState("all");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
   const [filters, setFilters] = useState({ invoice_number: "", customer_name: "", payment_method: "", payment_status: "", order_status: "" });
@@ -156,7 +175,7 @@ const SalesReport = () => {
     setLoading(true);
     try {
       const res = await api.get("/reports/sales", {
-        params: { range, from: customFrom, to: customTo, ...filters },
+        params: { ...getReportDateParams(range, customFrom, customTo), ...filters },
       });
       setData(res.data);
     } catch { toast.error("Failed to load sales report"); }
@@ -178,7 +197,10 @@ const SalesReport = () => {
     <div className="space-y-6">
       {/* Controls */}
       <div className="flex flex-col lg:flex-row gap-4 justify-between items-start">
-        <DateRangeBar range={range} setRange={setRange} customFrom={customFrom} setCustomFrom={setCustomFrom} customTo={customTo} setCustomTo={setCustomTo} onRefresh={fetchData} loading={loading} />
+        <DateRangeBar range={range} setRange={setRange} customFrom={customFrom} setCustomFrom={setCustomFrom} customTo={customTo} setCustomTo={setCustomTo} onClear={() => {
+          setRange("all"); setCustomFrom(""); setCustomTo("");
+          setFilters({ invoice_number: "", customer_name: "", payment_method: "", payment_status: "", order_status: "" });
+        }} onRefresh={fetchData} loading={loading} />
         <div className="flex gap-2">
           <button onClick={handleExport} className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 transition-all shadow-sm">
             <FiDownload size={13} /> Export CSV
@@ -527,7 +549,7 @@ const CategoryReport = () => {
 const CustomerReport = () => {
   const [data, setData] = useState({ data: [], summary: {} });
   const [loading, setLoading] = useState(false);
-  const [range, setRange] = useState("month");
+  const [range, setRange] = useState("all");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
   const [search, setSearch] = useState("");
@@ -535,7 +557,7 @@ const CustomerReport = () => {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get("/reports/customers", { params: { range, from: customFrom, to: customTo, search } });
+      const res = await api.get("/reports/customers", { params: { ...getReportDateParams(range, customFrom, customTo), search } });
       setData(res.data);
     } catch { toast.error("Failed to load customer report"); }
     finally { setLoading(false); }
@@ -548,7 +570,9 @@ const CustomerReport = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row gap-4 justify-between items-start">
-        <DateRangeBar range={range} setRange={setRange} customFrom={customFrom} setCustomFrom={setCustomFrom} customTo={customTo} setCustomTo={setCustomTo} onRefresh={fetchData} loading={loading} />
+        <DateRangeBar range={range} setRange={setRange} customFrom={customFrom} setCustomFrom={setCustomFrom} customTo={customTo} setCustomTo={setCustomTo} onClear={() => {
+          setRange("all"); setCustomFrom(""); setCustomTo(""); setSearch("");
+        }} onRefresh={fetchData} loading={loading} />
         <div className="flex gap-2">
           <div className="relative">
             <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={13} />
@@ -717,7 +741,7 @@ const InventoryReport = () => {
 const PurchaseReport = () => {
   const [data, setData] = useState({ data: [], summary: {}, supplierSummary: [] });
   const [loading, setLoading] = useState(false);
-  const [range, setRange] = useState("month");
+  const [range, setRange] = useState("all");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
   const [supplier, setSupplier] = useState("");
@@ -726,7 +750,7 @@ const PurchaseReport = () => {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get("/reports/purchases", { params: { range, from: customFrom, to: customTo, supplier, payment_status: paymentStatus } });
+      const res = await api.get("/reports/purchases", { params: { ...getReportDateParams(range, customFrom, customTo), supplier, payment_status: paymentStatus } });
       setData(res.data);
     } catch { toast.error("Failed to load purchase report"); }
     finally { setLoading(false); }
@@ -739,7 +763,10 @@ const PurchaseReport = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row gap-4 justify-between items-start">
-        <DateRangeBar range={range} setRange={setRange} customFrom={customFrom} setCustomFrom={setCustomFrom} customTo={customTo} setCustomTo={setCustomTo} onRefresh={fetchData} loading={loading} />
+        <DateRangeBar range={range} setRange={setRange} customFrom={customFrom} setCustomFrom={setCustomFrom} customTo={customTo} setCustomTo={setCustomTo} onClear={() => {
+          setRange("all"); setCustomFrom(""); setCustomTo("");
+          setSupplier(""); setPaymentStatus("");
+        }} onRefresh={fetchData} loading={loading} />
         <div className="flex gap-2">
           <button onClick={() => exportCSV("purchase_report", ["invoice_id", "invoice_date", "supplier_name", "supplier_company", "total_amount", "payment_status", "status"], data.data)}
             className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 transition-all">
