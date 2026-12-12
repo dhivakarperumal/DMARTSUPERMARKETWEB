@@ -228,7 +228,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         </div>
 
         {/* ===== NAVIGATION ===== */}
-        <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto hide-scrollbar">
+        <nav className="flex-1 px-4 py-6 space-y-2.5 overflow-y-auto hide-scrollbar">
           {navItems.map((item) => {
             const Icon = item.icon;
 
@@ -250,10 +250,10 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     aria-haspopup="true"
                     className={`
                       sidebar-menu-button w-full flex items-center gap-3 rounded-xl transition-all duration-200
-                      ${collapsed ? "px-0 py-3 justify-center" : "px-4 py-3"}
+                      ${collapsed ? "px-0 justify-center" : "px-4"}
                       ${isAnyChildActive
-                        ? "sidebar-menu-active text-white"
-                        : "text-gray-300 hover:text-white hover:bg-white/5"
+                        ? "sidebar-menu-active py-4 text-white"
+                        : "py-3 text-gray-300 hover:text-white hover:bg-white/5"
                       }
                     `}
                   >
@@ -276,7 +276,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   {/* Sub Menu */}
                   {!collapsed && (
                     <div id={`submenu-${item.label.replace(/\s+/g, "-")}`} aria-hidden={!isMenuOpen} className={`overflow-hidden transition-all duration-300 ${isMenuOpen ? "max-h-[48rem] opacity-100 mt-1" : "max-h-0 opacity-0"}`}>
-                      <div className="sidebar-submenu ml-5 pl-4 space-y-1 py-1.5">
+                      <div className="sidebar-submenu ml-5 pl-4 space-y-1.5 py-1.5">
                         {item.children.map((sub) => {
                           const isActive = location.pathname === sub.path || (sub.path !== "/admin" && location.pathname.startsWith(sub.path + "/"));
                           return (
@@ -285,10 +285,10 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                               to={sub.path}
                               onClick={() => isOpen && onClose()}
                               className={`
-                                sidebar-submenu-link flex items-center gap-2.5 px-3 py-3 rounded-lg text-[13px] font-bold transition-all duration-200
+                                sidebar-submenu-link flex items-center gap-2.5 px-3 rounded-lg text-[13px] font-bold transition-all duration-200
                                 ${isActive
-                                  ? "sidebar-submenu-active text-white"
-                                  : "text-gray-400 hover:text-white hover:bg-white/5"
+                                  ? "sidebar-submenu-active py-4 text-white"
+                                  : "py-3 text-gray-400 hover:text-white hover:bg-white/5"
                                 }
                               `}
                             >
@@ -319,10 +319,10 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   }}
                   className={`
                     sidebar-menu-button flex items-center justify-between rounded-xl transition-all duration-200
-                    ${collapsed ? "px-0 py-3 justify-center" : "px-4 py-3"}
+                    ${collapsed ? "px-0 justify-center" : "px-4"}
                     ${isActive
-                      ? "sidebar-menu-active text-white"
-                      : "text-gray-300 hover:text-white hover:bg-white/5"
+                      ? "sidebar-menu-active py-4 text-white"
+                      : "py-3 text-gray-300 hover:text-white hover:bg-white/5"
                     }
                   `}
                 >
