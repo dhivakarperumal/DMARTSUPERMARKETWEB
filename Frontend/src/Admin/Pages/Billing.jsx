@@ -273,7 +273,7 @@ const Billing = () => {
                                         const isOnline = type.toLowerCase() === "online";
                                         
                                         return (
-                                            <tr key={order.id} className="hover:bg-blue-50/20 transition-colors group">
+                                            <tr key={order.id} className="hover:bg-blue-50/20 transition-colors">
                                                 <td className="px-8 py-6 font-bold text-slate-800">{order.order_id}</td>
                                                 <td className="px-8 py-6">
                                                     <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${isOnline ? 'bg-purple-100 text-purple-700' : 'bg-orange-100 text-orange-700'}`}>
@@ -297,7 +297,7 @@ const Billing = () => {
                                                     ₹{calculateAmount(order)}
                                                 </td>
                                                 <td className="px-8 py-6">
-                                                    <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <div className="flex items-center justify-end gap-2">
                                                         <button className="p-2 text-blue-500 hover:bg-blue-100 rounded-lg transition-all" title="Download">
                                                             <FiDownload size={16} />
                                                         </button>
