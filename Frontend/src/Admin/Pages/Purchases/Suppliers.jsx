@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import api from "../../../api";
-import { FiUsers, FiPlus, FiSearch, FiEdit2, FiTrash2, FiX, FiCheck, FiBook, FiDownload, FiChevronDown } from "react-icons/fi";
+import { FiUsers, FiPlus, FiSearch, FiEdit2, FiTrash2, FiX, FiCheck, FiBook, FiDownload } from "react-icons/fi";
 import { toast } from "react-hot-toast";
-
 
 const EMPTY_FORM = {
   supplier_name: "", company_name: "", contact_person: "", mobile: "", alt_mobile: "",
@@ -26,6 +25,7 @@ const Suppliers = () => {
   const [ledgerLoading, setLedgerLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("purchases");
   const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [search, setSearch] = useState("");
 
   const fetchSuppliers = async () => {
     try {
@@ -69,39 +69,6 @@ const Suppliers = () => {
       setDeleteConfirm(null);
       fetchSuppliers();
     } catch (err) { toast.error(err.response?.data?.message || "Cannot delete supplier"); }
-  };
-
-  const handleBulkDelete = async (ids) => {
-    if (!window.confirm(`Delete ${ids.length} selected suppliers? This cannot be undone.`)) return;
-    let deleted = 0;
-    try {
-      for (const id of ids) {
-        await api.delete(`/purchases/suppliers/${id}`);
-        deleted += 1;
-      }
-      toast.success(`${deleted} suppliers deleted`);
-    } catch (err) {
-      toast.error(err.response?.data?.message || `Deleted ${deleted} suppliers; the remaining deletions failed.`);
-    } finally {
-      await fetchSuppliers();
-    }
-  };
-
-  const handleBulkStatus = async (ids, status) => {
-    let updated = 0;
-    try {
-      for (const id of ids) {
-        const supplier = suppliers.find((item) => String(item.id) === id);
-        if (!supplier) continue;
-        await api.put(`/purchases/suppliers/${id}`, { ...supplier, status });
-        updated += 1;
-      }
-      toast.success(`${updated} supplier statuses updated`);
-    } catch (err) {
-      toast.error(err.response?.data?.message || `Updated ${updated} suppliers; the remaining updates failed.`);
-    } finally {
-      await fetchSuppliers();
-    }
   };
 
   const openLedger = async (supplier) => {
@@ -149,42 +116,97 @@ const Suppliers = () => {
     </div>
   );
 
+  const filteredSuppliers = suppliers.filter((supplier) =>
+    [supplier.supplier_name, supplier.supplier_code, supplier.company_name, supplier.mobile, supplier.email, supplier.gst_number, supplier.pan_number]
+      .some((value) => String(value || "").toLowerCase().includes(search.trim().toLowerCase()))
+  );
+
   return (
-    <div className="p-4 md:p-8 min-h-screen bg-slate-50 pb-20">
-      <ReusableListing
-        title="Suppliers"
-        description="Manage supplier details, contact information, and account status."
-        breadcrumbs={["Admin", "Purchases"]}
-        records={suppliers}
-        loading={loading}
-        columns={[
-          { key: "supplier_name", label: "Supplier", render: (supplier) => <div><p className="font-medium text-slate-800">{supplier.supplier_name}</p><p className="text-xs text-slate-500">{supplier.supplier_code} · {supplier.company_name || "—"}</p></div>, exportValue: (supplier) => supplier.supplier_name },
-          { key: "mobile", label: "Contact", render: (supplier) => <div><p>{supplier.mobile || "—"}</p><p className="text-xs text-slate-500">{supplier.email || "—"}</p></div>, sortable: false, exportValue: (supplier) => `${supplier.mobile || ""} ${supplier.email || ""}` },
-          { key: "gst_number", label: "GST / PAN", render: (supplier) => <div><p>{supplier.gst_number || "—"}</p><p className="text-xs text-slate-500">{supplier.pan_number || "—"}</p></div>, sortable: false, exportValue: (supplier) => `${supplier.gst_number || ""} ${supplier.pan_number || ""}` },
-          { key: "credit_limit", label: "Credit limit", render: (supplier) => <div><p>{fmt(supplier.credit_limit)}</p><p className="text-xs text-slate-500">{supplier.credit_days || 0} days</p></div>, sortValue: (supplier) => Number(supplier.credit_limit || 0), exportValue: (supplier) => supplier.credit_limit },
-          { key: "outstanding_balance", label: "Outstanding", render: (supplier) => fmt(supplier.outstanding_balance), sortValue: (supplier) => Number(supplier.outstanding_balance || 0), exportValue: (supplier) => supplier.outstanding_balance },
-          { key: "status", label: "Status", render: (supplier) => supplier.status || "—" },
-          { key: "created_at", label: "Created", render: (supplier) => supplier.created_at ? new Date(supplier.created_at).toLocaleDateString() : "—" },
-          { key: "updated_at", label: "Updated", render: (supplier) => supplier.updated_at ? new Date(supplier.updated_at).toLocaleDateString() : "—" },
-        ]}
-        searchFields={["supplier_name", "supplier_code", "company_name", "mobile", "email", "gst_number", "pan_number"]}
-        statusField="status"
-        dateField="created_at"
-        idField="id"
-        nameField="supplier_name"
-        subtitleField="supplier_code"
-        addLabel="Add Supplier"
-        exportLabel="Export Excel"
-        storageKey="suppliers"
-        onAdd={openAdd}
-        onRefresh={fetchSuppliers}
-        onExport={handleExport}
-        onView={openLedger}
-        onEdit={openEdit}
-        onDelete={(supplier) => setDeleteConfirm(supplier)}
-        onBulkDelete={handleBulkDelete}
-        onBulkStatus={handleBulkStatus}
-      />
+    <div className="p-2 md:p-2 min-h-screen pb-20">
+      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-xl font-bold text-slate-800">Suppliers</h1>
+            <p className="mt-1 text-sm text-slate-500">Manage supplier details, contacts, and account status.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={fetchSuppliers} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+              Refresh
+            </button>
+            <button type="button" onClick={handleExport} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+              <FiDownload /> Export Excel
+            </button>
+            <button type="button" onClick={openAdd} className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800">
+              <FiPlus /> Add Supplier
+            </button>
+          </div>
+        </div>
+
+        <div className="border-b border-slate-100 p-4">
+          <label className="relative block max-w-md">
+            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search supplier, contact, GST/PAN..."
+              className="w-full rounded-lg border border-slate-200 py-2 pl-10 pr-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+            />
+          </label>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[900px] text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-5 py-3 font-semibold">Supplier</th>
+                <th className="px-5 py-3 font-semibold">Contact</th>
+                <th className="px-5 py-3 font-semibold">GST / PAN</th>
+                <th className="px-5 py-3 font-semibold">Credit limit</th>
+                <th className="px-5 py-3 font-semibold">Outstanding</th>
+                <th className="px-5 py-3 font-semibold">Status</th>
+                <th className="px-5 py-3 text-right font-semibold">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {loading ? (
+                <tr><td colSpan="7" className="px-5 py-10 text-center text-slate-500">Loading suppliers...</td></tr>
+              ) : filteredSuppliers.length === 0 ? (
+                <tr><td colSpan="7" className="px-5 py-10 text-center text-slate-500">{search ? "No matching suppliers found." : "No suppliers yet."}</td></tr>
+              ) : filteredSuppliers.map((supplier) => (
+                <tr key={supplier.id} className="hover:bg-slate-50/70">
+                  <td className="px-5 py-3">
+                    <p className="font-semibold text-slate-800">{supplier.supplier_name}</p>
+                    <p className="text-xs text-slate-500">{supplier.supplier_code} · {supplier.company_name || "—"}</p>
+                  </td>
+                  <td className="px-5 py-3">
+                    <p className="text-slate-700">{supplier.mobile || "—"}</p>
+                    <p className="text-xs text-slate-500">{supplier.email || "—"}</p>
+                  </td>
+                  <td className="px-5 py-3">
+                    <p className="text-slate-700">{supplier.gst_number || "—"}</p>
+                    <p className="text-xs text-slate-500">{supplier.pan_number || "—"}</p>
+                  </td>
+                  <td className="px-5 py-3 text-slate-700">{fmt(supplier.credit_limit)}</td>
+                  <td className="px-5 py-3 text-slate-700">{fmt(supplier.outstanding_balance)}</td>
+                  <td className="px-5 py-3">
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${supplier.status === "Active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                      {supplier.status || "—"}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3">
+                    <div className="flex justify-end gap-1">
+                      <button type="button" title="View ledger" onClick={() => openLedger(supplier)} className="rounded-md p-2 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700"><FiBook /></button>
+                      <button type="button" title="Edit supplier" onClick={() => openEdit(supplier)} className="rounded-md p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-700"><FiEdit2 /></button>
+                      <button type="button" title="Delete supplier" onClick={() => setDeleteConfirm(supplier)} className="rounded-md p-2 text-slate-500 hover:bg-red-50 hover:text-red-700"><FiTrash2 /></button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {/* ─── Add/Edit Modal ─── */}
       {isModalOpen && createPortal(
