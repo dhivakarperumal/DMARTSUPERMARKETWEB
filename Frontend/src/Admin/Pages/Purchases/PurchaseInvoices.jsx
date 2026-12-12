@@ -529,7 +529,7 @@ const PurchaseInvoices = () => {
       {/* ─── Create GRN Modal ─── */}
       {isModalOpen && createPortal(
         <div className="fixed inset-0 z-[10000] flex items-center justify-center p-2 bg-slate-900/50 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-6xl h-[96vh] flex flex-col overflow-hidden">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl h-[96vh] flex flex-col overflow-hidden">
 
             <div className="p-5 border-b border-white/10 flex justify-between items-center bg-[#042f1a] text-white rounded-t-3xl flex-shrink-0">
               <h2 className="text-lg font-black text-white flex items-center gap-2">
