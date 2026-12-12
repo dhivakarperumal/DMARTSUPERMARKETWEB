@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import api from "../../../api";
 import { FiShoppingBag, FiPlus, FiSearch, FiX, FiCheck, FiEye, FiDownload, FiFilter, FiUpload, FiFileText } from "react-icons/fi";
 import { toast } from "react-hot-toast";
@@ -526,15 +527,15 @@ const PurchaseInvoices = () => {
       </div>
 
       {/* ─── Create GRN Modal ─── */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 bg-slate-900/50 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-6xl h-[96vh] flex flex-col">
+      {isModalOpen && createPortal(
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-2 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-6xl h-[96vh] flex flex-col overflow-hidden">
 
-            <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-3xl flex-shrink-0">
-              <h2 className="text-lg font-black text-slate-800 flex items-center gap-2">
-                <FiShoppingBag className="text-indigo-600" /> New Purchase / Goods Receipt (GRN)
+            <div className="p-5 border-b border-white/10 flex justify-between items-center bg-[#042f1a] text-white rounded-t-3xl flex-shrink-0">
+              <h2 className="text-lg font-black text-white flex items-center gap-2">
+                <FiShoppingBag className="text-white/80" /> New Purchase / Goods Receipt (GRN)
               </h2>
-              <button onClick={() => setIsModalOpen(false)} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors">
+              <button onClick={() => setIsModalOpen(false)} aria-label="Close GRN form" className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors">
                 <FiX size={20} />
               </button>
             </div>
@@ -815,23 +816,24 @@ const PurchaseInvoices = () => {
               </form>
             </div>
 
-            <div className="p-5 border-t border-gray-100 bg-white rounded-b-3xl flex justify-end gap-3 flex-shrink-0">
-              <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-sm font-bold text-gray-500 hover:bg-gray-100 rounded-xl transition-colors">Cancel</button>
+            <div className="p-5 border-t border-white/10 bg-[#042f1a] rounded-b-3xl flex justify-end gap-3 flex-shrink-0">
+              <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-sm font-bold text-white/80 hover:bg-white/10 rounded-xl transition-colors">Cancel</button>
               <button type="submit" form="grn-form" className="px-8 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-200 flex items-center gap-2 transition-all">
                 <FiCheck size={16} /> Confirm Receipt
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ─── Detail Modal ─── */}
-      {detailInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm" onClick={() => setDetailInvoice(null)}>
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-3xl flex-shrink-0">
-              <h2 className="text-lg font-black text-slate-800">{detailInvoice.purchase?.grn_number}</h2>
-              <button onClick={() => setDetailInvoice(null)} className="p-2 text-gray-400 hover:bg-gray-100 rounded-xl"><FiX size={18} /></button>
+      {detailInvoice && createPortal(
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm" onClick={() => setDetailInvoice(null)}>
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+            <div className="p-5 border-b border-white/10 flex justify-between items-center bg-[#042f1a] text-white rounded-t-3xl flex-shrink-0">
+              <h2 className="text-lg font-black text-white">{detailInvoice.purchase?.grn_number}</h2>
+              <button onClick={() => setDetailInvoice(null)} aria-label="Close invoice details" className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl"><FiX size={18} /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
               <div className="grid grid-cols-3 gap-4 text-xs">
@@ -870,7 +872,8 @@ const PurchaseInvoices = () => {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
