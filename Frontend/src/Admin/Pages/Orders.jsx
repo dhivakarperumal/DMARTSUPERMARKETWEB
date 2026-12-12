@@ -11,6 +11,8 @@ import {
     FiClock,
     FiShoppingBag,
     FiPackage,
+    FiGrid,
+    FiList,
     FiPrinter,
     FiChevronDown,
     FiX
@@ -26,6 +28,7 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
     const { ordersCache, setOrdersCache } = useAdmin();
     const [orders, setOrders] = useState(ordersCache[statusFilter] || []);
     const [loading, setLoading] = useState(!ordersCache[statusFilter]);
+    const [viewMode, setViewMode] = useState("table");
 
     // Pagination State
     const [currentPage, setCurrentPage] = useState(1);
@@ -288,39 +291,59 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                 ))}
             </div>
 
-            {/* Orders Table Container */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden min-h-[400px]">
-                {/* Search and Filters */}
+            {/* Search and Filters */}
+            <div className="rounded-2xl border border-gray-100 bg-white shadow-sm">
                 <div className="p-5 border-b border-gray-100 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <select
-                            value={activeStatus}
-                            onChange={(e) => {
-                                setActiveStatus(e.target.value);
-                                setCurrentPage(1);
-                            }}
-                            className="min-w-[160px] rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                        >
-                            {['All', 'Order Placed', 'Packing', 'Ready to Deliver', 'Shipping', 'Out for Delivery', 'Delivered', 'Cancelled'].map((status) => (
-                                <option key={status} value={status}>{status}</option>
-                            ))}
-                        </select>
+                    <div className="order-2 flex w-full flex-wrap items-center justify-between gap-3 xl:order-2 xl:w-auto">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <select
+                                value={activeStatus}
+                                onChange={(e) => {
+                                    setActiveStatus(e.target.value);
+                                    setCurrentPage(1);
+                                }}
+                                className="min-w-[160px] rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            >
+                                {['All', 'Order Placed', 'Packing', 'Ready to Deliver', 'Shipping', 'Out for Delivery', 'Delivered', 'Cancelled'].map((status) => (
+                                    <option key={status} value={status}>{status}</option>
+                                ))}
+                            </select>
 
-                        <select
-                            value={deliveryTypeFilter}
-                            onChange={(e) => {
-                                setDeliveryTypeFilter(e.target.value);
-                                setCurrentPage(1);
-                            }}
-                            className="min-w-[150px] rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                        >
-                            {['All', 'Pickup', 'Door Delivery'].map((type) => (
-                                <option key={type} value={type}>{type}</option>
-                            ))}
-                        </select>
+                            <select
+                                value={deliveryTypeFilter}
+                                onChange={(e) => {
+                                    setDeliveryTypeFilter(e.target.value);
+                                    setCurrentPage(1);
+                                }}
+                                className="min-w-[150px] rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                            >
+                                {['All', 'Pickup', 'Door Delivery'].map((type) => (
+                                    <option key={type} value={type}>{type}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div role="group" aria-label="Order display mode" className="flex items-center rounded-lg border border-gray-200 bg-gray-50 p-1">
+                            <button
+                                type="button"
+                                onClick={() => setViewMode("table")}
+                                aria-pressed={viewMode === "table"}
+                                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${viewMode === "table" ? "bg-white text-emerald-700 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}
+                            >
+                                <FiList className="h-4 w-4" /> Table
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setViewMode("cards")}
+                                aria-pressed={viewMode === "cards"}
+                                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${viewMode === "cards" ? "bg-white text-emerald-700 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}
+                            >
+                                <FiGrid className="h-4 w-4" /> Cards
+                            </button>
+                        </div>
                     </div>
 
-                    <div className="relative w-full xl:max-w-xs">
+                    <div className="relative order-1 w-full xl:order-1 xl:max-w-xs">
                         <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                         <input
                             type="text"
@@ -334,7 +357,10 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                         />
                     </div>
                 </div>
+            </div>
 
+            {/* Orders Table Container */}
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden min-h-[400px]">
                 {/* Table */}
                 <div className="overflow-x-auto">
                     {loading ? (
@@ -342,7 +368,7 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                             <div className="w-8 h-8 border-4 border-blue-600/20 border-t-blue-600 rounded-full animate-spin"></div>
                             <p className="text-gray-400 text-xs font-semibold">Loading orders...</p>
                         </div>
-                    ) : (
+                    ) : viewMode === "table" ? (
                         <table className="w-full text-left border-collapse whitespace-nowrap">
                             <thead>
                                 <tr className="bg-[#1b7f29] border-b border-gray-100">
@@ -352,7 +378,7 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                                     <th className="px-5 py-4 text-xs font-semibold text-white uppercase tracking-wider">Delivery Type</th>
                                     <th className="px-5 py-4 text-xs font-semibold text-white uppercase tracking-wider">Payment</th>
                                     <th className="px-5 py-4 text-xs font-semibold text-white uppercase tracking-wider">Total</th>
-                                    <th className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Actions</th>
+                                    <th className="px-5 py-4 text-xs font-semibold text-white uppercase tracking-wider text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 text-sm">
@@ -444,14 +470,14 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                                                     <Link
                                                         to={`/admin/orders/${order.id}`}
                                                         state={{ autoPrint: true }}
-                                                        className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                                                        className="p-2 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded-lg transition-all"
                                                         title="Print Invoice"
                                                     >
                                                         <FiPrinter className="w-4 h-4" />
                                                     </Link>
                                                     <Link
                                                         to={`/admin/orders/${order.id}`}
-                                                        className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                                                        className="p-2 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded-lg transition-all"
                                                         title="View Details"
                                                     >
                                                         <FiEye className="w-4 h-4" />
@@ -472,6 +498,105 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                                 )}
                             </tbody>
                         </table>
+                    ) : (
+                        <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 2xl:grid-cols-3">
+                            {currentItems.length > 0 ? currentItems.map((order) => {
+                                const isPickup = order.delivery_method === "pickup" || order.order_type === "Pickup";
+                                const isTerminalStatus = ["Delivered", "Cancelled"].includes(normalizeStatus(order.status));
+
+                                return (
+                                    <article key={order.id} className="flex flex-col gap-4 rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div>
+                                                <p className="font-bold text-gray-900">#{getOrderDisplayId(order)}</p>
+                                                <p className="mt-1 text-xs text-gray-500">
+                                                    {order.created_at ? new Date(order.created_at).toLocaleDateString() : "Unknown"}
+                                                </p>
+                                            </div>
+                                            <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${isPickup ? "border-amber-200 bg-amber-50 text-amber-700" : "border-cyan-200 bg-cyan-50 text-cyan-700"}`}>
+                                                {isPickup ? "Pickup" : "Door Delivery"}
+                                            </span>
+                                        </div>
+
+                                        <div className="flex items-center gap-3 border-b border-gray-100 pb-4">
+                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-600">
+                                                {order.customer_name?.charAt(0)?.toUpperCase() || "C"}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="truncate font-semibold text-gray-900">{order.customer_name || "Guest"}</p>
+                                                <p className="truncate text-xs text-gray-500">{order.customer_phone || "No phone"}</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <div>
+                                                <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-gray-400">Status</p>
+                                                <div className="relative inline-flex max-w-full items-center">
+                                                    <select
+                                                        value={normalizeStatus(order.status)}
+                                                        onChange={(e) => handleQuickStatusUpdate(order, e.target.value)}
+                                                        disabled={isTerminalStatus}
+                                                        className={`max-w-full appearance-none rounded-lg border border-transparent py-1.5 pl-8 pr-7 text-xs font-semibold outline-none transition-all hover:border-gray-300 focus:ring-2 focus:ring-blue-100 ${getStatusStyle(order.status)} ${isTerminalStatus ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+                                                    >
+                                                        {getStatusOptions(order).map((status) => (
+                                                            <option key={status} value={status}>{status}</option>
+                                                        ))}
+                                                    </select>
+                                                    <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 opacity-60">
+                                                        {getStatusIcon(order.status)}
+                                                    </span>
+                                                    <FiChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-60" />
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-gray-400">Payment</p>
+                                                <span className="inline-block rounded-md border border-gray-200 bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600">
+                                                    {order.payment_method || "N/A"}
+                                                </span>
+                                            </div>
+                                            <div>
+                                                <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-gray-400">Total</p>
+                                                <p className="font-bold text-gray-900">{formatPrice(order.total_amount)}</p>
+                                            </div>
+                                        </div>
+
+                                        {normalizeStatus(order.status) === "Shipping" && order.tracking_number && (
+                                            <p className="rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-700">
+                                                {order.courier_name || "Courier"} · {order.tracking_number}
+                                            </p>
+                                        )}
+                                        {normalizeStatus(order.status) === "Cancelled" && (
+                                            <p className="rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                                                {order.cancellation_reason || "No cancellation reason"}
+                                            </p>
+                                        )}
+
+                                        <div className="mt-auto flex justify-end gap-2 border-t border-gray-100 pt-3">
+                                            <Link
+                                                to={`/admin/orders/${order.id}`}
+                                                state={{ autoPrint: true }}
+                                                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-50 hover:text-emerald-900"
+                                            >
+                                                <FiPrinter className="h-4 w-4" /> Print
+                                            </Link>
+                                            <Link
+                                                to={`/admin/orders/${order.id}`}
+                                                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
+                                            >
+                                                <FiEye className="h-4 w-4" /> Details
+                                            </Link>
+                                        </div>
+                                    </article>
+                                );
+                            }) : (
+                                <div className="col-span-full py-16 text-center">
+                                    <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gray-50 text-gray-300">
+                                        <FiPackage className="h-6 w-6" />
+                                    </div>
+                                    <p className="text-sm font-medium text-gray-500">No orders found matching your criteria</p>
+                                </div>
+                            )}
+                        </div>
                     )}
                 </div>
 
