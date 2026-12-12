@@ -392,16 +392,16 @@ const Coupons = () => {
       )}
 
       {isModalOpen && createPortal(
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[9999] p-4">
-          <div className="bg-white rounded-[3rem] w-full max-w-[95vw] md:max-w-[90vw] lg:max-w-6xl max-h-[95vh] overflow-hidden flex flex-col shadow-2xl relative z-[10000] animate-in zoom-in-95 slide-in-from-bottom-8 duration-500">
-            <div className="bg-blue-600 p-8 text-white relative flex-shrink-0">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[10000] p-4">
+          <div className="bg-white rounded-[3rem] w-full max-w-3xl max-h-[95vh] overflow-hidden flex flex-col shadow-2xl relative z-[10000] animate-in zoom-in-95 slide-in-from-bottom-8 duration-500">
+            <div className="bg-[#042f1a] p-8 text-white relative flex-shrink-0">
               <div className="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 blur-2xl" />
               <div className="relative flex items-center justify-between">
                 <div>
                   <h3 className="text-2xl font-[900] tracking-tight uppercase">{currentCoupon ? 'Edit Coupon' : 'Create New Coupon'}</h3>
                   <p className="text-[10px] font-black opacity-80 uppercase tracking-widest mt-1">Manage discount settings and limits</p>
                 </div>
-                <button type="button" onClick={handleCloseModal} className="p-3 bg-black/10 hover:bg-black/20 rounded-2xl transition-all text-xl font-bold">
+                <button type="button" onClick={handleCloseModal} aria-label="Close coupon form" className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all text-xl font-bold">
                   &times;
                 </button>
               </div>
@@ -520,9 +520,9 @@ const Coupons = () => {
               </form>
             </div>
             
-            <div className="p-8 flex justify-end gap-3 bg-white">
-              <button type="button" onClick={handleCloseModal} className="px-8 py-3.5 rounded-2xl font-[900] text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all uppercase tracking-widest text-xs">Cancel</button>
-              <button form="couponForm" type="submit" className="admin-primary-button px-8 py-3.5 rounded-2xl font-[900] text-white bg-blue-600 hover:bg-blue-700 shadow-xl shadow-blue-200 transition-all uppercase tracking-widest text-xs flex items-center gap-2">Save Coupon</button>
+            <div className="p-8 flex justify-end gap-3 bg-[#042f1a]">
+              <button type="button" onClick={handleCloseModal} className="px-8 py-3.5 rounded-2xl font-[900] text-white/80 bg-white/10 hover:bg-white/20 transition-all uppercase tracking-widest text-xs">Cancel</button>
+              <button form="couponForm" type="submit" className="admin-primary-button px-8 py-3.5 rounded-2xl font-[900] text-white bg-[#1b7f29] hover:bg-[#166321] shadow-xl shadow-green-900/20 transition-all uppercase tracking-widest text-xs flex items-center gap-2">Save Coupon</button>
             </div>
           </div>
         </div>,
