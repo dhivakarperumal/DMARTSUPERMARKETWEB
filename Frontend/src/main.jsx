@@ -2,7 +2,7 @@ import React, { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
-import { createHashRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { AuthProvider } from "./PrivateRouter/AuthContext.jsx";
 import { StoreProvider } from "./PrivateRouter/StoreContext.jsx";
@@ -82,7 +82,16 @@ const PurchaseReports = React.lazy(() => import("./Admin/Pages/Purchases/Purchas
 const PurchaseImport = React.lazy(() => import("./Admin/Pages/Purchases/PurchaseImport.jsx"));
 
 
-const router = createHashRouter([
+const legacyHashRoute = window.location.hash.slice(1);
+if (
+  legacyHashRoute.startsWith("/") &&
+  (window.location.pathname === "/" ||
+    window.location.pathname === legacyHashRoute.split("?")[0])
+) {
+  window.history.replaceState(window.history.state, "", legacyHashRoute);
+}
+
+const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,

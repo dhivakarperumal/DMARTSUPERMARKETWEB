@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { useAdmin } from "../../PrivateRouter/AdminContext";
 import { Link } from "react-router-dom";
 import {
@@ -12,7 +13,8 @@ import {
     FiPlus,
     FiPackage,
     FiPrinter,
-    FiChevronDown
+    FiChevronDown,
+    FiX
 } from "react-icons/fi";
 import api from "../../api";
 import { toast, Toaster } from "react-hot-toast";
@@ -520,14 +522,22 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                 </div>
             </div>
             {/* Logistics Pipeline Modal */}
-            {showModal && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+            {showModal && createPortal(
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4">
                     <div
                         className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300"
                         onClick={() => setShowModal(false)}
                     />
                     <div className="relative w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                        <div className={`p-8 ${modalData.status === 'Cancelled' ? 'bg-red-600' : 'bg-slate-900'} text-white`}>
+                        <div className={`relative p-8 pr-16 ${modalData.status === 'Cancelled' ? 'bg-red-600' : 'bg-[#042f1a]'} text-white`}>
+                            <button
+                                type="button"
+                                onClick={() => setShowModal(false)}
+                                aria-label="Close popup"
+                                className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+                            >
+                                <FiX size={20} />
+                            </button>
                             <h3 className="text-xl font-black tracking-tight">{modalData.status} Pipeline Meta</h3>
                             <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest mt-1 italic">Order Ref: #ORD-0{modalData.orderId}</p>
                         </div>
@@ -572,11 +582,11 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                                 </div>
                             )}
 
-                            <div className="flex gap-4 pt-4">
+                            <div className="flex gap-4 -mx-8 -mb-8 px-8 py-6 bg-[#042f1a]">
                                 <button
                                     type="button"
                                     onClick={() => setShowModal(false)}
-                                    className="flex-1 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] border-2 border-gray-100 text-gray-400 hover:bg-gray-50 transition-all"
+                                    className="flex-1 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] border-2 border-white/30 text-white hover:bg-white/10 transition-all"
                                 >
                                     Abort
                                 </button>
@@ -589,7 +599,8 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                             </div>
                         </form>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import api from "../../../api";
 import { FiUsers, FiPlus, FiSearch, FiEdit2, FiTrash2, FiX, FiCheck, FiBook, FiDownload, FiChevronDown } from "react-icons/fi";
 import { toast } from "react-hot-toast";
@@ -105,17 +106,17 @@ const Suppliers = () => {
 
   const InputField = ({ label, name, type = "text", required, placeholder }) => (
     <div className="space-y-1">
-      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+      <label className="text-[11px] font-black text-gray-500 uppercase tracking-widest">
         {label}{required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
       <input type={type} name={name} value={formData[name] || ""} onChange={handleChange} required={required} placeholder={placeholder}
-        className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 outline-none transition-all" />
+        className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium placeholder:text-gray-400 focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 outline-none transition-all" />
     </div>
   );
 
   const SelectField = ({ label, name, options }) => (
     <div className="space-y-1">
-      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{label}</label>
+      <label className="text-[11px] font-black text-gray-500 uppercase tracking-widest">{label}</label>
       <select name={name} value={formData[name] || ""} onChange={handleChange}
         className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-400 outline-none transition-all">
         {options.map(o => <option key={o} value={o}>{o}</option>)}
@@ -244,14 +245,14 @@ const Suppliers = () => {
       </div>
 
       {/* ─── Add/Edit Modal ─── */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-7xl h-[92vh] flex flex-col">
-            <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-3xl flex-shrink-0">
-              <h2 className="text-lg font-black text-slate-800 flex items-center gap-2">
-                <FiUsers className="text-indigo-500" /> {editId ? "Edit Supplier" : "Add New Supplier"}
+      {isModalOpen && createPortal(
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl h-[90vh] flex flex-col">
+            <div className="p-6 border-b border-white/10 flex justify-between items-center bg-[#042f1a] text-white rounded-t-3xl flex-shrink-0">
+              <h2 className="text-lg font-black text-white flex items-center gap-2">
+                <FiUsers className="text-white/80" /> {editId ? "Edit Supplier" : "Add New Supplier"}
               </h2>
-              <button onClick={() => setIsModalOpen(false)} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors">
+              <button onClick={() => setIsModalOpen(false)} aria-label="Close supplier form" className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors">
                 <FiX size={20} />
               </button>
             </div>
@@ -261,22 +262,22 @@ const Suppliers = () => {
                 {/* Basic Info */}
                 <div>
                   <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-4 pb-2 border-b border-gray-100">Basic Information</h3>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    <InputField label="Supplier Name" name="supplier_name" required />
-                    <InputField label="Company Name" name="company_name" />
-                    <InputField label="Contact Person" name="contact_person" />
-                    <InputField label="Mobile" name="mobile" type="tel" />
-                    <InputField label="Alt Mobile" name="alt_mobile" type="tel" />
-                    <InputField label="Email" name="email" type="email" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <InputField label="Supplier Name" name="supplier_name" placeholder="Enter supplier name" required />
+                    <InputField label="Company Name" name="company_name" placeholder="Enter company name" />
+                    <InputField label="Contact Person" name="contact_person" placeholder="Enter contact person" />
+                    <InputField label="Mobile" name="mobile" type="tel" placeholder="Enter mobile number" />
+                    <InputField label="Alt Mobile" name="alt_mobile" type="tel" placeholder="Enter alternate number" />
+                    <InputField label="Email" name="email" type="email" placeholder="name@example.com" />
                   </div>
                 </div>
 
                 {/* Tax & Legal */}
                 <div>
                   <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-4 pb-2 border-b border-gray-100">Tax & Legal</h3>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    <InputField label="GST Number" name="gst_number" />
-                    <InputField label="PAN Number" name="pan_number" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <InputField label="GST Number" name="gst_number" placeholder="Enter GST number" />
+                    <InputField label="PAN Number" name="pan_number" placeholder="Enter PAN number" />
                     <SelectField label="Status" name="status" options={["Active","Inactive"]} />
                   </div>
                 </div>
@@ -284,16 +285,16 @@ const Suppliers = () => {
                 {/* Address */}
                 <div>
                   <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-4 pb-2 border-b border-gray-100">Address</h3>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    <div className="col-span-2 md:col-span-3 space-y-1">
-                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Address</label>
-                      <textarea name="address" rows={2} value={formData.address || ""} onChange={handleChange}
-                        className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-400 outline-none resize-none transition-all" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="col-span-full space-y-1">
+                      <label className="text-[11px] font-black text-gray-500 uppercase tracking-widest">Address</label>
+                      <textarea name="address" rows={2} value={formData.address || ""} onChange={handleChange} placeholder="Enter street address"
+                        className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium placeholder:text-gray-400 focus:ring-2 focus:ring-indigo-400 outline-none resize-none transition-all" />
                     </div>
-                    <InputField label="City" name="city" />
-                    <InputField label="State" name="state" />
-                    <InputField label="Country" name="country" />
-                    <InputField label="Pincode" name="pincode" />
+                    <InputField label="City" name="city" placeholder="Enter city" />
+                    <InputField label="State" name="state" placeholder="Enter state" />
+                    <InputField label="Country" name="country" placeholder="Enter country" />
+                    <InputField label="Pincode" name="pincode" placeholder="Enter PIN code" />
                   </div>
                 </div>
 
@@ -301,10 +302,10 @@ const Suppliers = () => {
                 <div>
                   <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-4 pb-2 border-b border-gray-100">Bank Details</h3>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <InputField label="Bank Name" name="bank_name" />
-                    <InputField label="Account Number" name="account_number" />
-                    <InputField label="IFSC Code" name="ifsc_code" />
-                    <InputField label="UPI ID" name="upi_id" />
+                    <InputField label="Bank Name" name="bank_name" placeholder="Enter bank name" />
+                    <InputField label="Account Number" name="account_number" placeholder="Enter account number" />
+                    <InputField label="IFSC Code" name="ifsc_code" placeholder="Enter IFSC code" />
+                    <InputField label="UPI ID" name="upi_id" placeholder="name@bank" />
                   </div>
                 </div>
 
@@ -313,34 +314,35 @@ const Suppliers = () => {
                   <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-4 pb-2 border-b border-gray-100">Credit & Payment Terms</h3>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <InputField label="Payment Terms" name="payment_terms" placeholder="e.g. Net 30" />
-                    <InputField label="Credit Days" name="credit_days" type="number" />
-                    <InputField label="Credit Limit (₹)" name="credit_limit" type="number" />
-                    <InputField label="Opening Balance (₹)" name="opening_balance" type="number" />
+                    <InputField label="Credit Days" name="credit_days" type="number" placeholder="e.g. 30" />
+                    <InputField label="Credit Limit (₹)" name="credit_limit" type="number" placeholder="e.g. 50000" />
+                    <InputField label="Opening Balance (₹)" name="opening_balance" type="number" placeholder="e.g. 0" />
                   </div>
                 </div>
 
               </form>
             </div>
-            <div className="p-5 border-t border-gray-100 bg-white rounded-b-3xl flex justify-end gap-3 flex-shrink-0">
-              <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-sm font-bold text-gray-500 hover:bg-gray-100 rounded-xl transition-colors">Cancel</button>
+            <div className="p-5 border-t border-white/10 bg-[#042f1a] rounded-b-3xl flex justify-end gap-3 flex-shrink-0">
+              <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-sm font-bold text-white/80 hover:bg-white/10 rounded-xl transition-colors">Cancel</button>
               <button type="submit" form="supplier-form" className="px-7 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-200 flex items-center gap-2 transition-all">
                 <FiCheck size={16} /> {editId ? "Save Changes" : "Add Supplier"}
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ─── Ledger Modal ─── */}
-      {isLedgerOpen && ledgerSupplier && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+      {isLedgerOpen && ledgerSupplier && createPortal(
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
           <div className="bg-white rounded-3xl shadow-2xl w-full max-w-4xl h-[90vh] flex flex-col">
-            <div className="p-6 border-b border-gray-100 bg-gray-50 rounded-t-3xl flex justify-between items-start flex-shrink-0">
+            <div className="p-6 border-b border-white/10 bg-[#042f1a] text-white rounded-t-3xl flex justify-between items-start flex-shrink-0">
               <div>
-                <h2 className="text-lg font-black text-slate-800">{ledgerSupplier.supplier_name}</h2>
-                <p className="text-xs text-gray-400 font-bold mt-0.5">{ledgerSupplier.supplier_code} • Outstanding: <span className="text-red-600">{fmt(ledgerSupplier.outstanding_balance)}</span></p>
+                <h2 className="text-lg font-black text-white">{ledgerSupplier.supplier_name}</h2>
+                <p className="text-xs text-white/70 font-bold mt-0.5">{ledgerSupplier.supplier_code} • Outstanding: <span className="text-red-300">{fmt(ledgerSupplier.outstanding_balance)}</span></p>
               </div>
-              <button onClick={() => { setIsLedgerOpen(false); setLedgerData(null); }} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors">
+              <button onClick={() => { setIsLedgerOpen(false); setLedgerData(null); }} aria-label="Close supplier ledger" className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors">
                 <FiX size={20} />
               </button>
             </div>
@@ -387,12 +389,13 @@ const Suppliers = () => {
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ─── Delete Confirm ─── */}
-      {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+      {deleteConfirm && createPortal(
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
           <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-sm w-full text-center">
             <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <FiTrash2 size={28} className="text-red-500" />
@@ -406,7 +409,8 @@ const Suppliers = () => {
               <button onClick={() => handleDelete(deleteConfirm.id)} className="px-5 py-2.5 bg-red-600 text-white rounded-xl text-sm font-bold hover:bg-red-700 transition-colors">Delete</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>
