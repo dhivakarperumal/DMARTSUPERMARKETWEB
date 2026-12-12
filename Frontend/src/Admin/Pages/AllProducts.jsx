@@ -458,7 +458,8 @@ const AllProducts = () => {
                     </div>
 
                     {/* ── Controls ── */}
-                    <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-4 md:p-5 flex flex-col md:flex-row gap-4 items-center">
+                    <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-4 md:p-5">
+                        <div className="flex flex-col md:flex-row gap-4 items-center">
                         <div className="relative flex-1 w-full md:max-w-lg group">
                             <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-blue-500 transition-colors" size={16}/>
                             <input
@@ -488,12 +489,6 @@ const AllProducts = () => {
                             </select>
                         </div>
                          <div className="flex items-center gap-2">
-                    <button
-                        onClick={downloadBarcodesPDF}
-                        className="flex items-center gap-2 bg-white border border-gray-200 hover:bg-gray-50 text-slate-700 px-4 py-3 rounded-md font-black text-xs uppercase tracking-widest transition-all shadow-sm active:scale-95"
-                    >
-                        <FiDownload size={14}/> PDF Barcodes
-                    </button>
                     <div className="flex bg-gray-100 p-1 rounded-xl">
                         <button onClick={() => setViewMode("table")} className={`p-2 rounded-lg transition-all text-sm ${viewMode === "table" ? "bg-white text-blue-600 shadow-sm" : "text-gray-400 hover:text-slate-600"}`}>
                             <FiList size={16}/>
@@ -515,17 +510,30 @@ const AllProducts = () => {
                         <FiPlus size={14}/> New Combo
                     </button>
                 </div>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap items-center">
+                        <DateFilter
+                            value={dateRange}
+                            onChange={setDateRange}
+                            startDate={customStart}
+                            endDate={customEnd}
+                            onStartDateChange={setCustomStart}
+                            onEndDateChange={setCustomEnd}
+                            onClear={clearListFilters}
+                        />
+                        </div>
                     </div>
 
-                    <DateFilter
-                        value={dateRange}
-                        onChange={setDateRange}
-                        startDate={customStart}
-                        endDate={customEnd}
-                        onStartDateChange={setCustomStart}
-                        onEndDateChange={setCustomEnd}
-                        onClear={clearListFilters}
-                    />
+                    <div className="flex justify-end">
+                        <button
+                            type="button"
+                            onClick={downloadBarcodesPDF}
+                            className="flex items-center justify-center gap-2 rounded-md border border-gray-200 bg-white px-4 py-3 text-xs font-black uppercase tracking-widest text-slate-700 shadow-sm transition-all hover:bg-gray-50 active:scale-95"
+                        >
+                            <FiDownload size={14} /> PDF Barcodes
+                        </button>
+                    </div>
 
                     {viewMode === "table" ? (
                         /* Modern Table View */
