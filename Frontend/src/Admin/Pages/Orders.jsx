@@ -10,7 +10,6 @@ import {
     FiXCircle,
     FiClock,
     FiShoppingBag,
-    FiPlus,
     FiPackage,
     FiPrinter,
     FiChevronDown,
@@ -264,22 +263,6 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20">
             <Toaster position="top-right" />
-            {/* Page Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-
-                </div>
-                <div className="flex items-center gap-3">
-
-                    <Link
-                        to="/admin/orders/create"
-                        className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition-all shadow-md active:scale-95"
-                    >
-                        <FiPlus className="w-4 h-4" /> Create Order
-                    </Link>
-                </div>
-            </div>
-
             {/* Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
