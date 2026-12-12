@@ -255,7 +255,7 @@ const VideoManagement = () => {
 
                     <button
                         onClick={() => handleOpenAddModal()}
-                        className="flex items-center justify-center gap-2 bg-[#1b7f29] hover:bg-[#166321]  text-white px-4 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-blue-200 active:scale-95"
+                        className="admin-primary-button flex items-center justify-center gap-2 bg-[#1b7f29] hover:bg-[#166321]  text-white px-4 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-blue-200 active:scale-95"
                     >
                         <FiPlus />Add New Video
                     </button>
@@ -407,26 +407,27 @@ const VideoManagement = () => {
 
             {/* ADD VIDEO MODAL */}
             {isAddModalOpen && createPortal(
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-300 px-4">
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-300 px-4">
                     <div
-                        className="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto hide-scrollbar"
+                        className="bg-white w-full max-w-3xl rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto hide-scrollbar"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="p-8 border-b border-gray-50 flex items-center justify-between bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
+                        <div className="p-8 border-b border-white/10 flex items-center justify-between bg-[#042f1a] text-white sticky top-0 z-10">
                             <div className="flex items-center gap-4">
                                 <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-500/20">
                                     <FiPlus size={24} />
                                 </div>
                                 <div>
-                                    <h3 className="font-black text-slate-800 text-xl uppercase tracking-tighter leading-none">
+                                    <h3 className="font-black text-white text-xl uppercase tracking-tighter leading-none">
                                         Add New Video
                                     </h3>
-                                    <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1.5 leading-none">Media Studio</p>
+                                    <p className="text-[10px] text-white/70 font-bold uppercase tracking-widest mt-1.5 leading-none">Media Studio</p>
                                 </div>
                             </div>
                             <button
                                 onClick={() => setIsAddModalOpen(false)}
-                                className="p-3 bg-white border border-gray-100 rounded-2xl transition-all text-gray-400 hover:text-red-500 hover:shadow-lg shadow-sm"
+                                aria-label="Close add video"
+                                className="p-3 rounded-2xl transition-all text-white/70 hover:text-white hover:bg-white/10"
                             >
                                 <FiX size={20} />
                             </button>
@@ -542,13 +543,15 @@ const VideoManagement = () => {
                                 )}
                             </div>
 
-                            <button
-                                type="submit"
-                                disabled={uploading || thumbUploading || !newVideo.title || (newVideo.type === 'youtube' && !newVideo.videoId) || (newVideo.type === 'custom' && !newVideo.videoFile)}
-                                className={`w-full py-5 rounded-[1.5rem] font-black text-sm uppercase tracking-[0.3em] transition-all shadow-2xl active:scale-[0.98] ${uploading || thumbUploading || !newVideo.title || (newVideo.type === 'youtube' && !newVideo.videoId) || (newVideo.type === 'custom' && !newVideo.videoFile) ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-slate-900 hover:bg-black text-white shadow-slate-200'}`}
-                            >
-                                {uploading || thumbUploading ? "Processing Media..." : "Launch Showcase"}
-                            </button>
+                            <div className="-mx-8 -mb-8 rounded-b-[2.5rem] bg-[#042f1a] px-8 py-6">
+                                <button
+                                    type="submit"
+                                    disabled={uploading || thumbUploading || !newVideo.title || (newVideo.type === 'youtube' && !newVideo.videoId) || (newVideo.type === 'custom' && !newVideo.videoFile)}
+                                    className={`w-full py-5 rounded-[1.5rem] font-black text-sm uppercase tracking-[0.3em] transition-all shadow-2xl active:scale-[0.98] ${uploading || thumbUploading || !newVideo.title || (newVideo.type === 'youtube' && !newVideo.videoId) || (newVideo.type === 'custom' && !newVideo.videoFile) ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-white hover:bg-gray-100 text-[#042f1a] shadow-white/10'}`}
+                                >
+                                    {uploading || thumbUploading ? "Processing Media..." : "Launch Showcase"}
+                                </button>
+                            </div>
                         </form>
                     </div>
                 </div>
@@ -556,26 +559,27 @@ const VideoManagement = () => {
 
             {/* EDIT VIDEO MODAL */}
             {isEditModalOpen && createPortal(
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-300 px-4">
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-300 px-4">
                     <div
-                        className="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto hide-scrollbar"
+                        className="bg-white w-full max-w-3xl rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto hide-scrollbar"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="p-8 border-b border-gray-50 flex items-center justify-between bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
+                        <div className="p-8 border-b border-white/10 flex items-center justify-between bg-[#042f1a] text-white sticky top-0 z-10">
                             <div className="flex items-center gap-4">
                                 <div className="w-12 h-12 bg-green-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-green-500/20">
                                     <FiEdit2 size={24} />
                                 </div>
                                 <div>
-                                    <h3 className="font-black text-slate-800 text-xl uppercase tracking-tighter leading-none">
+                                    <h3 className="font-black text-white text-xl uppercase tracking-tighter leading-none">
                                         Edit Video
                                     </h3>
-                                    <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1.5 leading-none">Media Studio</p>
+                                    <p className="text-[10px] text-white/70 font-bold uppercase tracking-widest mt-1.5 leading-none">Media Studio</p>
                                 </div>
                             </div>
                             <button
                                 onClick={() => setIsEditModalOpen(false)}
-                                className="p-3 bg-white border border-gray-100 rounded-2xl transition-all text-gray-400 hover:text-red-500 hover:shadow-lg shadow-sm"
+                                aria-label="Close edit video"
+                                className="p-3 rounded-2xl transition-all text-white/70 hover:text-white hover:bg-white/10"
                             >
                                 <FiX size={20} />
                             </button>
@@ -693,13 +697,15 @@ const VideoManagement = () => {
                                 )}
                             </div>
 
-                            <button
-                                type="submit"
-                                disabled={uploading || thumbUploading}
-                                className={`w-full py-5 rounded-[1.5rem] font-black text-sm uppercase tracking-[0.3em] transition-all shadow-2xl active:scale-[0.98] ${uploading || thumbUploading ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-slate-900 hover:bg-black text-white shadow-slate-200'}`}
-                            >
-                                {uploading || thumbUploading ? "Processing Media..." : "Save Refinements"}
-                            </button>
+                            <div className="-mx-8 -mb-8 rounded-b-[2.5rem] bg-[#042f1a] px-8 py-6">
+                                <button
+                                    type="submit"
+                                    disabled={uploading || thumbUploading}
+                                    className={`admin-primary-button w-full py-5 rounded-[1.5rem] font-black text-sm uppercase tracking-[0.3em] transition-all shadow-2xl active:scale-[0.98] ${uploading || thumbUploading ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-white hover:bg-gray-100 text-[#042f1a] shadow-white/10'}`}
+                                >
+                                    {uploading || thumbUploading ? "Processing Media..." : "Save Refinements"}
+                                </button>
+                            </div>
                         </form>
                     </div>
                 </div>

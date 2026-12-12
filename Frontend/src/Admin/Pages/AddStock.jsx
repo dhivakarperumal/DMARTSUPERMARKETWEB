@@ -306,7 +306,7 @@ const AddStock = () => {
                                     <button
                                         onClick={handleSave}
                                         disabled={isSaving}
-                                        className="flex items-center justify-center gap-3 bg-slate-900 border-4 border-white hover:bg-black disabled:bg-slate-400 text-white py-4 px-10 rounded-[2.5rem] text-lg font-black shadow-2xl shadow-slate-200 transition-all active:scale-95 group w-full sm:w-auto"
+                                        className="admin-primary-button flex items-center justify-center gap-3 bg-slate-900 border-4 border-white hover:bg-black disabled:bg-slate-400 text-white py-4 px-10 rounded-[2.5rem] text-lg font-black shadow-2xl shadow-slate-200 transition-all active:scale-95 group w-full sm:w-auto"
                                     >
                                         {isSaving ? (
                                             <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>

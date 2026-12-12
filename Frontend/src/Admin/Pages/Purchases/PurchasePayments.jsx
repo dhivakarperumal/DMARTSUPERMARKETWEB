@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import api from "../../../api";
 import { FiCreditCard, FiPlus, FiSearch, FiX, FiCheck } from "react-icons/fi";
 import { toast } from "react-hot-toast";
@@ -141,12 +142,12 @@ const PurchasePayments = () => {
       </div>
 
       {/* Record Payment Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg flex flex-col">
-            <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-3xl">
-              <h2 className="text-lg font-black text-slate-800 flex items-center gap-2"><FiCreditCard className="text-emerald-500" /> Record Payment</h2>
-              <button onClick={() => setIsModalOpen(false)} className="p-2 text-gray-400 hover:bg-gray-100 rounded-xl"><FiX size={18} /></button>
+      {isModalOpen && createPortal(
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg flex flex-col overflow-hidden">
+            <div className="p-5 border-b border-white/10 flex justify-between items-center bg-[#042f1a] text-white rounded-t-3xl">
+              <h2 className="text-lg font-black text-white flex items-center gap-2"><FiCreditCard className="text-white/80" /> Record Payment</h2>
+              <button onClick={() => setIsModalOpen(false)} aria-label="Close payment form" className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl"><FiX size={18} /></button>
             </div>
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
               <div className="space-y-1">
@@ -200,15 +201,16 @@ const PurchasePayments = () => {
                 <textarea rows={2} value={form.remarks} onChange={e => setForm(p => ({...p, remarks: e.target.value}))}
                   className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none resize-none" />
               </div>
-              <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-sm font-bold text-gray-500 hover:bg-gray-100 rounded-xl">Cancel</button>
+              <div className="flex justify-end gap-3 -mx-5 -mb-5 px-5 py-4 bg-[#042f1a]">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-sm font-bold text-white/80 hover:bg-white/10 rounded-xl">Cancel</button>
                 <button type="submit" className="px-7 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-emerald-200 flex items-center gap-2">
                   <FiCheck size={16} /> Record Payment
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

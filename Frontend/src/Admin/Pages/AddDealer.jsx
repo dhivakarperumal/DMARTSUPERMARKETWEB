@@ -460,7 +460,7 @@ const AddDealer = () => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="flex items-center justify-center gap-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:from-gray-400 disabled:to-gray-400 text-white py-3.5 px-12 rounded-xl text-sm font-black uppercase tracking-widest shadow-lg shadow-green-200 transition-all active:scale-95"
+                            className="admin-primary-button flex items-center justify-center gap-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:from-gray-400 disabled:to-gray-400 text-white py-3.5 px-12 rounded-xl text-sm font-black uppercase tracking-widest shadow-lg shadow-green-200 transition-all active:scale-95"
                         >
                             {loading ? (
                                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>

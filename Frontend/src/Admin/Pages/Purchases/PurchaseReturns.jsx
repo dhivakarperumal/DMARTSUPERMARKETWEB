@@ -111,7 +111,7 @@ const PurchaseReturns = () => {
           </p>
         </div>
         <button onClick={() => { setSelectedInvoice(null); setInvoiceDetail(null); setReturnItems([]); setForm({ supplier_id:"", return_date: new Date().toISOString().split('T')[0], reason:"", notes:"" }); setIsModalOpen(true); }}
-          className="px-5 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:shadow-lg hover:shadow-rose-200 transition-all">
+          className="admin-primary-button px-5 py-2.5 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:shadow-lg hover:shadow-rose-200 transition-all">
           <FiPlus size={18} /> New Return
         </button>
       </div>
@@ -291,7 +291,7 @@ const PurchaseReturns = () => {
               )}
               <div className="flex gap-3 ml-auto">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-sm font-bold text-gray-500 hover:bg-gray-100 rounded-xl">Cancel</button>
-                <button type="submit" form="return-form" className="px-7 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-rose-200 flex items-center gap-2">
+                <button type="submit" form="return-form" className="admin-primary-button px-7 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-rose-200 flex items-center gap-2">
                   <FiCheck size={16} /> Create Return
                 </button>
               </div>

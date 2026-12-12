@@ -196,7 +196,7 @@ const Reviews = () => {
           </div>
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2.5 px-6 py-3.5 bg-white text-slate-900 rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-amber-400 hover:text-white transition-all active:scale-95 shadow-2xl shadow-black/30 shrink-0"
+            className="admin-primary-button flex items-center gap-2.5 px-6 py-3.5 bg-white text-slate-900 rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-amber-400 hover:text-white transition-all active:scale-95 shadow-2xl shadow-black/30 shrink-0"
           >
             <Plus className="w-4 h-4" /> Add Review
           </button>
@@ -558,7 +558,7 @@ const Reviews = () => {
                 Cancel
               </button>
               <button onClick={handleSubmitNewReview} disabled={submitting}
-                className="flex items-center gap-2 px-7 py-3 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-indigo-700 shadow-xl shadow-slate-900/20 transition-all active:scale-95 disabled:opacity-50">
+                className="admin-primary-button flex items-center gap-2 px-7 py-3 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-indigo-700 shadow-xl shadow-slate-900/20 transition-all active:scale-95 disabled:opacity-50">
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 {submitting ? "Creating..." : "Create Review"}
               </button>

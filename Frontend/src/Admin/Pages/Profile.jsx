@@ -301,7 +301,7 @@ const Profile = () => {
 
                         <div className="px-8 py-5 border-t border-slate-100 bg-slate-50 flex justify-end gap-3">
                             <button onClick={() => setIsEditModalOpen(false)} className="px-6 py-3 rounded-xl font-bold text-slate-600 hover:bg-slate-200 transition-colors">Cancel</button>
-                            <button onClick={handleProfileUpdate} disabled={saving} className="flex items-center gap-2 px-8 py-3 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-200 transition-all disabled:opacity-70">
+                            <button onClick={handleProfileUpdate} disabled={saving} className="admin-primary-button flex items-center gap-2 px-8 py-3 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-200 transition-all disabled:opacity-70">
                                 {saving ? <FiLoader className="animate-spin" /> : <FiCheck />} Save Profile
                             </button>
                         </div>
@@ -340,7 +340,7 @@ const Profile = () => {
                         </div>
 
                         <div className="px-8 py-5 border-t border-slate-100 bg-slate-50 flex flex-col gap-3">
-                            <button onClick={handlePwdChange} disabled={changingPwd} className="w-full flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all disabled:opacity-70">
+                            <button onClick={handlePwdChange} disabled={changingPwd} className="admin-primary-button w-full flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all disabled:opacity-70">
                                 {changingPwd ? <FiLoader className="animate-spin" /> : <FiKey />} Update Password
                             </button>
                         </div>

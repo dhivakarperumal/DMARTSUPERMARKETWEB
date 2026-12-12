@@ -334,7 +334,7 @@ const StockDetails = () => {
                 </div>
                 <button
                     onClick={() => navigate('/admin/products/stock/add')}
-                    className="flex items-center justify-center gap-2 bg-[#1b7f29] hover:bg-[#166321]  text-white px-6 py-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95"
+                    className="admin-primary-button flex items-center justify-center gap-2 bg-[#1b7f29] hover:bg-[#166321]  text-white px-6 py-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95"
                 >
                     <FiPlus /> Add Stock
                 </button>
@@ -630,7 +630,7 @@ const StockDetails = () => {
                             <button
                                 onClick={handleSaveStock}
                                 disabled={isUpdating || fetchingDetail}
-                                className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-black transition-all shadow-lg active:scale-95 disabled:opacity-50"
+                                className="admin-primary-button flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-black transition-all shadow-lg active:scale-95 disabled:opacity-50"
                             >
                                 {isUpdating ? (
                                     <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> Saving...</>

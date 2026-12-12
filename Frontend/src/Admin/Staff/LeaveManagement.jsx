@@ -21,11 +21,11 @@ const STATUS_COLOR = {
 
 /* ── tiny modal shell ── */
 const Modal = ({ title, onClose, children }) => createPortal(
-  <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+  <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
     <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-      <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
-        <h3 className="text-lg font-black text-slate-800">{title}</h3>
-        <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-all">
+      <div className="flex items-center justify-between px-6 py-5 border-b border-white/10 bg-[#042f1a] text-white rounded-t-3xl">
+        <h3 className="text-lg font-black text-white">{title}</h3>
+        <button onClick={onClose} aria-label="Close dialog" className="w-8 h-8 rounded-full flex items-center justify-center text-white/70 hover:bg-white/10 hover:text-white transition-all">
           <FiX size={14} />
         </button>
       </div>
@@ -101,13 +101,13 @@ const LeaveForm = ({ initial, employees, leaveTypes, onSave, onClose }) => {
         <textarea rows={3} value={form.reason} onChange={e => set("reason", e.target.value)}
           className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 resize-none" />
       </div>
-      <div className="flex gap-3 pt-2">
+      <div className="flex gap-3 -mx-6 -mb-5 px-6 py-5 bg-[#042f1a] rounded-b-3xl">
         <button type="button" onClick={onClose}
-          className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-600 hover:bg-gray-50 transition-all">
+          className="flex-1 py-2.5 rounded-xl border border-white/30 text-sm font-bold text-white/80 hover:bg-white/10 transition-all">
           Cancel
         </button>
         <button type="submit" disabled={saving}
-          className="flex-1 py-2.5 rounded-xl bg-green-600 text-white text-sm font-black hover:bg-green-700 transition-all disabled:opacity-60">
+          className="admin-primary-button flex-1 py-2.5 rounded-xl bg-white text-[#042f1a] text-sm font-black hover:bg-gray-100 transition-all disabled:opacity-60">
           {saving ? "Saving..." : "Save Leave"}
         </button>
       </div>
@@ -218,7 +218,7 @@ const LeaveManagement = () => {
         </div>
         <div className="flex gap-2">
           <button onClick={() => { setEditing(null); setShowForm(true); }}
-            className="flex items-center gap-2 px-5 py-2.5 bg-green-600 text-white text-sm font-black rounded-xl hover:bg-green-700 transition-all shadow-sm">
+            className="admin-primary-button flex items-center gap-2 px-5 py-2.5 bg-green-600 text-white text-sm font-black rounded-xl hover:bg-green-700 transition-all shadow-sm">
             <FiPlus size={14} /> Add Leave
           </button>
           <button onClick={() => navigate("/admin/staff")}
@@ -422,9 +422,9 @@ const LeaveManagement = () => {
             <textarea rows={3} value={rejNote.note} onChange={e => setRejNote(r => ({ ...r, note: e.target.value }))}
               placeholder="Rejection reason..."
               className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-400 resize-none" />
-            <div className="flex gap-3">
+            <div className="flex gap-3 -mx-6 -mb-5 px-6 py-5 bg-[#042f1a] rounded-b-3xl">
               <button onClick={() => setRejNote({ id: null, note: "" })}
-                className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-600 hover:bg-gray-50">
+                className="flex-1 py-2.5 rounded-xl border border-white/30 text-sm font-bold text-white/80 hover:bg-white/10">
                 Cancel
               </button>
               <button onClick={submitReject}

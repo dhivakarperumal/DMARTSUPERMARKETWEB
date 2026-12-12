@@ -186,7 +186,7 @@ const Coupons = () => {
 
         <button
           onClick={() => handleOpenModal()}
-          className="inline-flex items-center justify-center gap-2 bg-[#3a8b28] hover:bg-[#317a22] text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm transition active:scale-95 self-start sm:self-auto"
+          className="admin-primary-button inline-flex items-center justify-center gap-2 bg-[#3a8b28] hover:bg-[#317a22] text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm transition active:scale-95 self-start sm:self-auto"
         >
           <FiPlus className="w-4 h-4" /> Add New Coupon
         </button>
@@ -522,7 +522,7 @@ const Coupons = () => {
             
             <div className="p-8 flex justify-end gap-3 bg-white">
               <button type="button" onClick={handleCloseModal} className="px-8 py-3.5 rounded-2xl font-[900] text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all uppercase tracking-widest text-xs">Cancel</button>
-              <button form="couponForm" type="submit" className="px-8 py-3.5 rounded-2xl font-[900] text-white bg-blue-600 hover:bg-blue-700 shadow-xl shadow-blue-200 transition-all uppercase tracking-widest text-xs flex items-center gap-2">Save Coupon</button>
+              <button form="couponForm" type="submit" className="admin-primary-button px-8 py-3.5 rounded-2xl font-[900] text-white bg-blue-600 hover:bg-blue-700 shadow-xl shadow-blue-200 transition-all uppercase tracking-widest text-xs flex items-center gap-2">Save Coupon</button>
             </div>
           </div>
         </div>,

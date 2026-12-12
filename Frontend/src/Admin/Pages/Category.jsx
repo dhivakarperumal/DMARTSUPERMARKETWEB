@@ -321,7 +321,7 @@ const Category = () => {
                     {/* Add Button */}
                     <button
                         onClick={openAddModal}
-                        className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#1b7f29] hover:bg-[#166321] text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-200 active:scale-95"
+                        className="admin-primary-button w-full sm:w-auto flex items-center justify-center gap-2 bg-[#1b7f29] hover:bg-[#166321] text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-200 active:scale-95"
                     >
                         <FiPlus className="text-lg" /> New Category
                     </button>
@@ -555,18 +555,19 @@ const Category = () => {
 
             {/* Add/Edit Category Modal */}
             {isModalOpen && ReactDOM.createPortal(
-                <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300 p-4">
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300 p-4">
                     <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
-                        <div className="flex items-center justify-between p-6 border-b border-gray-100 shrink-0">
+                        <div className="flex items-center justify-between p-6 border-b border-white/10 bg-[#042f1a] text-white shrink-0">
                             <div>
-                                <h2 className="text-xl font-bold text-slate-800">
+                                <h2 className="text-xl font-bold text-white">
                                     {isEditing ? 'Edit Category' : 'Add New Category'}
                                 </h2>
-                                {isEditing && <p className="text-xs text-gray-500 mt-1">Editing ID: <span className="font-bold">{formData.catId}</span></p>}
+                                {isEditing && <p className="text-xs text-white/70 mt-1">Editing ID: <span className="font-bold">{formData.catId}</span></p>}
                             </div>
                             <button
                                 onClick={() => setIsModalOpen(false)}
-                                className="p-2 text-gray-400 hover:bg-gray-50 rounded-full transition-colors"
+                                aria-label="Close category form"
+                                className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-full transition-colors"
                             >
                                 <FiX className="text-xl" />
                             </button>
@@ -706,17 +707,17 @@ const Category = () => {
                             </div>
                         </div>
 
-                        <div className="p-6 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-3 shrink-0">
+                        <div className="p-6 bg-[#042f1a] border-t border-white/10 flex items-center justify-end gap-3 shrink-0">
                             <button
                                 onClick={() => setIsModalOpen(false)}
-                                className="px-6 py-3 text-sm font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-200 rounded-xl transition-all"
+                                className="px-6 py-3 text-sm font-bold text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-all"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleSaveCategory}
                                 disabled={!formData.name || !formData.image}
-                                className="px-8 py-3 bg-[#1b7f29] hover:bg-[#166321] disabled:bg-blue-400 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95 flex items-center gap-2"
+                                className="admin-primary-button px-8 py-3 bg-[#1b7f29] hover:bg-[#166321] disabled:bg-blue-400 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95 flex items-center gap-2"
                             >
                                 {isEditing ? 'Update Category' : 'Save Category'}
                             </button>
@@ -727,18 +728,18 @@ const Category = () => {
 
             {/* ─── Manage Navbar Visibility Popup ─── */}
             {navbarPopupOpen && ReactDOM.createPortal(
-                <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200 p-4">
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200 p-4">
                     <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-md flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200">
 
                         {/* Header */}
-                        <div className="flex items-center justify-between p-6 border-b border-gray-100 shrink-0">
+                        <div className="flex items-center justify-between p-6 border-b border-white/10 bg-[#042f1a] text-white rounded-t-[2rem] shrink-0">
                             <div>
-                                <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                                    <FiSliders className="text-indigo-500" /> Manage Navbar Categories
+                                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                                    <FiSliders className="text-white/80" /> Manage Navbar Categories
                                 </h2>
-                                <p className="text-xs text-gray-400 mt-1">✅ Checked categories appear in the navbar • ☐ Unchecked are hidden</p>
+                                <p className="text-xs text-white/70 mt-1">✅ Checked categories appear in the navbar • ☐ Unchecked are hidden</p>
                             </div>
-                            <button onClick={() => setNavbarPopupOpen(false)} className="p-2 text-gray-400 hover:bg-gray-100 rounded-full transition-colors">
+                            <button onClick={() => setNavbarPopupOpen(false)} aria-label="Close navbar categories" className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-full transition-colors">
                                 <FiX className="text-xl" />
                             </button>
                         </div>
@@ -819,17 +820,17 @@ const Category = () => {
                         </div>
 
                         {/* Footer */}
-                        <div className="p-6 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-3 shrink-0">
+                        <div className="p-6 bg-[#042f1a] border-t border-white/10 rounded-b-[2rem] flex items-center justify-end gap-3 shrink-0">
                             <button
                                 onClick={() => setNavbarPopupOpen(false)}
-                                className="px-6 py-3 text-sm font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-200 rounded-xl transition-all"
+                                className="px-6 py-3 text-sm font-bold text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-all"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={saveNavbarVisibility}
                                 disabled={navbarSaving}
-                                className="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-indigo-200 active:scale-95 flex items-center gap-2"
+                                className="admin-primary-button px-8 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-indigo-200 active:scale-95 flex items-center gap-2"
                             >
                                 {navbarSaving ? (
                                     <><div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Saving…</>

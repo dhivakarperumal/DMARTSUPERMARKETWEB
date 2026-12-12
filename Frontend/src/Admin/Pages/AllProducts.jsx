@@ -497,13 +497,13 @@ const AllProducts = () => {
                     </div>
                     <button
                         onClick={() => navigate("/admin/products/add")}
-                        className="flex items-center gap-2 bg-[#1b7f29] hover:bg-[#166321] text-white px-4 py-3 rounded-md font-black text-xs uppercase tracking-widest transition-all shadow-lg shadow-blue-200 active:scale-95"
+                        className="admin-primary-button flex items-center gap-2 bg-[#1b7f29] hover:bg-[#166321] text-white px-4 py-3 rounded-md font-black text-xs uppercase tracking-widest transition-all shadow-lg shadow-blue-200 active:scale-95"
                     >
                         <FiPlus size={14}/> New Product
                     </button>
                     <button
                         onClick={() => navigate("/admin/combo/add")}
-                        className="flex items-center gap-2 bg-[#3b82f6] hover:bg-[#2563eb] text-white px-4 py-3 rounded-md font-black text-xs uppercase tracking-widest transition-all shadow-lg shadow-blue-200 active:scale-95"
+                        className="admin-primary-button flex items-center gap-2 bg-[#3b82f6] hover:bg-[#2563eb] text-white px-4 py-3 rounded-md font-black text-xs uppercase tracking-widest transition-all shadow-lg shadow-blue-200 active:scale-95"
                     >
                         <FiPlus size={14}/> New Combo
                     </button>

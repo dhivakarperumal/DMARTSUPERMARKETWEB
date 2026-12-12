@@ -173,8 +173,8 @@ const PurchaseOrder = () => {
             <div className="flex items-center justify-between">
               <Badge label={po.status} />
               <div className="flex gap-2">
-                <button onClick={saveDraft} className="px-4 py-2 bg-gray-100 rounded">Save Draft</button>
-                <button onClick={submitOrder} className="px-4 py-2 bg-blue-600 text-white rounded">Submit Order</button>
+                <button onClick={saveDraft} className="admin-primary-button px-4 py-2 bg-gray-100 rounded">Save Draft</button>
+                <button onClick={submitOrder} className="admin-primary-button px-4 py-2 bg-blue-600 text-white rounded">Submit Order</button>
               </div>
             </div>
             <div>

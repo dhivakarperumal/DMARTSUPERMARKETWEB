@@ -140,7 +140,7 @@ const SalaryForm = ({ initial, employees, onSave, onClose }) => {
           Cancel
         </button>
         <button type="submit" disabled={saving}
-          className="flex-1 py-2.5 rounded-xl bg-green-600 text-white text-sm font-black hover:bg-green-700 transition-all disabled:opacity-60">
+          className="admin-primary-button flex-1 py-2.5 rounded-xl bg-green-600 text-white text-sm font-black hover:bg-green-700 transition-all disabled:opacity-60">
           {saving ? "Saving..." : "Save Salary"}
         </button>
       </div>
@@ -293,7 +293,7 @@ const SalaryManagement = () => {
         </div>
         <div className="flex gap-2 flex-wrap">
           <button onClick={() => { setEditing(null); setShowForm(true); }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 text-sm font-black text-gray-700 rounded-xl hover:bg-gray-50 transition-all">
+            className="admin-primary-button flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 text-sm font-black text-gray-700 rounded-xl hover:bg-gray-50 transition-all">
             <FiPlus size={13} /> Add Salary
           </button>
           <button onClick={calculateSalary} disabled={calcLoading}

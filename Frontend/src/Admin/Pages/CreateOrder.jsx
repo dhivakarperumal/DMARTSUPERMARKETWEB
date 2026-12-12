@@ -601,7 +601,7 @@ const CreateOrder = () => {
                                 <button
                                     onClick={handleSubmit}
                                     disabled={loading}
-                                    className="w-full flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-500 text-white py-4 rounded-2xl text-lg font-black transition-all active:scale-95 shadow-xl shadow-blue-500/20"
+                                    className="admin-primary-button w-full flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-500 text-white py-4 rounded-2xl text-lg font-black transition-all active:scale-95 shadow-xl shadow-blue-500/20"
                                 >
                                     {loading ? <div className="w-6 h-6 border-2 border-t-white rounded-full animate-spin"></div> : (
                                         <>

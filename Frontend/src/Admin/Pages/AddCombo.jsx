@@ -1324,7 +1324,7 @@ const AddCombo = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-3 text-white py-4 px-8 rounded-3xl text-base font-black shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:pointer-events-none"
+            className="admin-primary-button w-full flex items-center justify-center gap-3 text-white py-4 px-8 rounded-3xl text-base font-black shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:pointer-events-none"
             style={{
               background: loading
                 ? "#94a3b8"

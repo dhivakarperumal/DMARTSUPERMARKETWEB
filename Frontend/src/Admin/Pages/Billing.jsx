@@ -135,7 +135,7 @@ const Billing = () => {
                     </button>
                     <button 
                         onClick={() => navigate("/admin/billing/create")}
-                        className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-blue-100">
+                        className="admin-primary-button flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-blue-100">
                         <FiPlus /> New Bill
                     </button>
                 </div>

@@ -522,7 +522,7 @@ const AddEditStaff = () => {
               type="submit"
               form="staffForm"
               disabled={loading}
-              className="px-6 py-3 rounded-xl bg-[#1b7f29] hover:bg-[#166321] text-white font-bold shadow-lg transition"
+              className="admin-primary-button px-6 py-3 rounded-xl bg-[#1b7f29] hover:bg-[#166321] text-white font-bold shadow-lg transition"
             >
               {loading
                 ? "Saving..."

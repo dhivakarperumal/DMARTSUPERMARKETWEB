@@ -431,7 +431,7 @@ const Users = ({ initialTab = "All" }) => {
                             </button>
                             <button
                                 onClick={() => { setIsEditing(false); setFormData({ username: "", name: "", email: "", phone: "", role: "user", password: "" }); setIsModalOpen(true); }}
-                                className="flex items-center justify-center gap-2 bg-[#1b7f29] hover:bg-[#166321] text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-200 active:scale-95"
+                                className="admin-primary-button flex items-center justify-center gap-2 bg-[#1b7f29] hover:bg-[#166321] text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-200 active:scale-95"
                             >
                                 <FiUserPlus /> Add New User
                             </button>
@@ -684,16 +684,17 @@ const Users = ({ initialTab = "All" }) => {
 
             {/* Add User Modal */}
             {isModalOpen && createPortal(
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-4xl shadow-2xl w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col">
-                        <div className="flex items-center justify-between p-6 border-b border-gray-100 shrink-0">
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-4xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col">
+                        <div className="flex items-center justify-between p-6 border-b border-white/10 bg-[#042f1a] text-white shrink-0">
                             <div>
-                                <h2 className="text-xl font-bold text-slate-800">{isEditing ? 'Modify Domain Privileges' : 'Register New User'}</h2>
-                                <p className="text-xs text-gray-500 mt-1">{isEditing ? `Updating permissions for ID: ${editUserId}` : 'Add a new user to your system'}</p>
+                                <h2 className="text-xl font-bold text-white">{isEditing ? 'Modify Domain Privileges' : 'Register New User'}</h2>
+                                <p className="text-xs text-white/70 mt-1">{isEditing ? `Updating permissions for ID: ${editUserId}` : 'Add a new user to your system'}</p>
                             </div>
                             <button
                                 onClick={() => setIsModalOpen(false)}
-                                className="p-2 text-gray-400 hover:bg-gray-50 rounded-full transition-colors"
+                                aria-label="Close user form"
+                                className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-full transition-colors"
                             >
                                 <FiX className="text-xl" />
                             </button>
@@ -762,17 +763,17 @@ const Users = ({ initialTab = "All" }) => {
                             )}
                         </div>
 
-                        <div className="p-6 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-3 shrink-0">
+                        <div className="p-6 bg-[#042f1a] border-t border-white/10 flex items-center justify-end gap-3 shrink-0">
                             <button
                                 onClick={() => setIsModalOpen(false)}
-                                className="px-6 py-3 text-sm font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-200 rounded-xl transition-all"
+                                className="px-6 py-3 text-sm font-bold text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-all"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleSaveUser}
                                 disabled={submitLoading || !formData.username || !formData.email || !formData.phone || (!isEditing && !formData.password)}
-                                className="px-8 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95 flex items-center gap-2"
+                                className="admin-primary-button px-8 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95 flex items-center gap-2"
                             >
                                 {submitLoading ? "Processing..." : isEditing ? "Update Credentials" : "Register User"}
                             </button>

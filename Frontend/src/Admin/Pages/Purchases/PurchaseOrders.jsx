@@ -87,7 +87,7 @@ const PurchaseOrders = () => {
             {orders.length} total • {counts["Pending"]||0} pending • {counts["Approved"]||0} approved
           </p>
         </div>
-        <button onClick={openAdd} className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:shadow-lg hover:shadow-amber-200 transition-all transform hover:-translate-y-0.5">
+        <button onClick={openAdd} className="admin-primary-button px-5 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:shadow-lg hover:shadow-amber-200 transition-all transform hover:-translate-y-0.5">
           <FiPlus size={18} /> New Purchase Order
         </button>
       </div>
@@ -225,7 +225,7 @@ const PurchaseOrders = () => {
               </div>
               <div className="flex justify-end gap-3 -mx-5 -mb-5 px-5 py-4 bg-[#042f1a]">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-sm font-bold text-white/80 hover:bg-white/10 rounded-xl">Cancel</button>
-                <button type="submit" className="px-7 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-amber-200 flex items-center gap-2">
+                <button type="submit" className="admin-primary-button px-7 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-amber-200 flex items-center gap-2">
                   <FiCheck size={16} /> {editOrder ? "Save Changes" : "Create PO"}
                 </button>
               </div>

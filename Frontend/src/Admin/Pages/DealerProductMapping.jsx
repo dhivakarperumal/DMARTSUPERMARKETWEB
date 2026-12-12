@@ -34,7 +34,7 @@ const DealerProductMapping = () => {
     <div className="p-8">
       <h2 className="font-black text-2xl mb-6">Dealer Product Mapping</h2>
       <div className="space-y-4">
-        <button onClick={addMapping} className="px-4 py-2 bg-blue-600 text-white rounded">Add Mapping</button>
+        <button onClick={addMapping} className="admin-primary-button px-4 py-2 bg-blue-600 text-white rounded">Add Mapping</button>
 
         {mappings.map((m, idx) => (
           <div key={idx} className="bg-white p-4 rounded-2xl shadow-sm grid grid-cols-1 md:grid-cols-3 gap-3">

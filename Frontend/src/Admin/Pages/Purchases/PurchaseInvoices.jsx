@@ -440,7 +440,7 @@ const PurchaseInvoices = () => {
           <button onClick={exportExcel} className="px-4 py-2.5 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-bold flex items-center gap-2 hover:border-indigo-300 hover:text-indigo-600 transition-all shadow-sm">
             <FiDownload size={15} /> Export
           </button>
-          <button onClick={openModal} className="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:shadow-lg hover:shadow-indigo-200 transition-all transform hover:-translate-y-0.5">
+          <button onClick={openModal} className="admin-primary-button px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:shadow-lg hover:shadow-indigo-200 transition-all transform hover:-translate-y-0.5">
             <FiPlus size={18} /> Receive Goods
           </button>
         </div>
@@ -623,7 +623,7 @@ const PurchaseInvoices = () => {
                         onChange={handleImportFile}
                       />
 
-                      <button type="button" onClick={addItem} className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-lg hover:bg-indigo-100 transition-colors flex items-center gap-1">
+                      <button type="button" onClick={addItem} className="admin-primary-button text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-lg hover:bg-indigo-100 transition-colors flex items-center gap-1">
                         <FiPlus size={12} /> Add Row
                       </button>
                     </div>

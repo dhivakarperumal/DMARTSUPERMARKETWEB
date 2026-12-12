@@ -205,7 +205,7 @@ const DeliveryCharges = () => {
           <button type="button" className="btn-secondary" onClick={handleReset}>
             <RotateCcw size={18} /> Reset Settings
           </button>
-          <button type="submit" className="btn-primary" disabled={saving || loading}>
+          <button type="submit" className="admin-primary-button btn-primary" disabled={saving || loading}>
             <Save size={18} /> {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>

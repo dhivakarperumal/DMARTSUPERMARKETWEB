@@ -1207,7 +1207,7 @@ const Settings = () => {
             <button className="btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <RotateCcw size={18} /> Reset
             </button>
-            <button className="btn-primary" onClick={handleSave}>
+            <button className="admin-primary-button btn-primary" onClick={handleSave}>
               <Save size={18} /> Save Settings
             </button>
           </div>

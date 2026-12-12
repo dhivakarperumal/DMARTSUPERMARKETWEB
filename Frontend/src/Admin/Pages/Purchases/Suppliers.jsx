@@ -143,7 +143,7 @@ const Suppliers = () => {
           <button onClick={handleExport} className="px-4 py-2.5 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-bold flex items-center gap-2 hover:border-indigo-300 hover:text-indigo-600 transition-all shadow-sm">
             <FiDownload size={15} /> Export
           </button>
-          <button onClick={openAdd} className="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:shadow-lg hover:shadow-indigo-200 transition-all transform hover:-translate-y-0.5">
+          <button onClick={openAdd} className="admin-primary-button px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:shadow-lg hover:shadow-indigo-200 transition-all transform hover:-translate-y-0.5">
             <FiPlus size={18} /> Add Supplier
           </button>
         </div>
@@ -324,7 +324,7 @@ const Suppliers = () => {
             </div>
             <div className="p-5 border-t border-white/10 bg-[#042f1a] rounded-b-3xl flex justify-end gap-3 flex-shrink-0">
               <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-sm font-bold text-white/80 hover:bg-white/10 rounded-xl transition-colors">Cancel</button>
-              <button type="submit" form="supplier-form" className="px-7 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-200 flex items-center gap-2 transition-all">
+              <button type="submit" form="supplier-form" className="admin-primary-button px-7 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-200 flex items-center gap-2 transition-all">
                 <FiCheck size={16} /> {editId ? "Save Changes" : "Add Supplier"}
               </button>
             </div>
