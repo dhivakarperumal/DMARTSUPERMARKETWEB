@@ -73,9 +73,28 @@ const OrderDetail = () => {
 
         const logoUrl = logo.startsWith('http') ? logo : window.location.origin + (logo.startsWith('/') ? logo : '/' + logo);
         const items = Array.isArray(order.items) ? order.items : [];
+        let shippingAddress = order.shipping_address;
+        if (typeof shippingAddress === "string") {
+            try {
+                shippingAddress = JSON.parse(shippingAddress);
+            } catch {
+                shippingAddress = {};
+            }
+        }
+        shippingAddress = shippingAddress && typeof shippingAddress === "object" ? shippingAddress : {};
+        const customerName = shippingAddress.customer_name || order.customer_name || "Guest Customer";
+        const customerEmail = shippingAddress.customer_email || order.customer_email || "N/A";
+        const customerPhone = shippingAddress.customer_phone || order.customer_phone || "N/A";
+        const addressLines = [
+            shippingAddress.street_address || shippingAddress.street || shippingAddress.address || order.street_address || order.address,
+            [shippingAddress.city || order.city, shippingAddress.district || order.district].filter(Boolean).join(", "),
+            [shippingAddress.state || order.state, shippingAddress.zip_code || shippingAddress.zip || order.zip_code].filter(Boolean).join(" "),
+            shippingAddress.country || order.country
+        ].filter(Boolean);
 
         const itemsHTML = items
             .map((i, index) => {
+                const productName = i.product_name || i.name || "Product";
                 const sizeVal = i.variant_size || "";
                 const colorVal = i.variant_color || "";
                 const finalImgUrl = getProductImage(i);
@@ -84,9 +103,9 @@ const OrderDetail = () => {
           <tr>
             <td style="border:1px solid #ddd;padding:10px;text-align:center;">${index + 1}</td>
             <td style="border:1px solid #ddd;padding:10px;display:flex;align-items:center;gap:10px;">
-              <img src="${finalImgUrl}" alt="${i.product_name || ""}" style="width:50px;height:50px;object-fit:cover;border-radius:5px;border:1px solid #ddd;" />
+              <img src="${finalImgUrl}" alt="${productName}" style="width:50px;height:50px;object-fit:cover;border-radius:5px;border:1px solid #ddd;" />
               <div style="display:flex;flex-direction:column;text-align:left;">
-                <span style="font-weight:bold;">${i.product_name || ""}</span>
+                <span style="font-weight:bold;">${productName}</span>
                 <small style="color:#666;margin-top:4px;font-size:10px;">${sizeVal ? 'Size: ' + sizeVal : ''} ${colorVal ? '| Color: ' + colorVal : ''}</small>
               </div>
             </td>
@@ -110,11 +129,10 @@ const OrderDetail = () => {
           <div style="display:flex;justify-content:space-between;margin-top:20px;flex-wrap:wrap;gap:30px;">
             <div style="flex:1; min-width:240px; font-size:14px;">
               <h3 style="font-size:12px;text-transform:uppercase;color:#94a3b8;letter-spacing:1.5px;margin-bottom:15px;font-weight:900;">Customer Info</h3>
-              <p style="margin:5px 0;"><strong>Name:</strong> ${order.customer_name || "Guest Customer"}</p>
-              <p style="margin:5px 0;"><strong>Email:</strong> ${order.customer_email || "N/A"}</p>
-              <p style="margin:5px 0;"><strong>Phone:</strong> ${order.customer_phone || "N/A"}</p>
-              <p style="margin:5px 0;"><strong>Address:</strong> ${order.street_address || ""}, ${order.city || ""}, ${order.state || ""}, ${order.zip_code || ""}</p>
-              <p style="margin:5px 0;"><strong>Country:</strong> ${order.country || "India"}</p>
+              <p style="margin:5px 0;"><strong>Name:</strong> ${customerName}</p>
+              <p style="margin:5px 0;"><strong>Email:</strong> ${customerEmail}</p>
+              <p style="margin:5px 0;"><strong>Phone:</strong> ${customerPhone}</p>
+              <p style="margin:5px 0;"><strong>Address:</strong> ${addressLines.length ? addressLines.join(", ") : "N/A"}</p>
               ${order.pickup_date || order.pickup_time || order.pickup_person_name || order.pickup_person_phone ? `
                 <p style="margin:5px 0;"><strong>Pickup Date:</strong> ${order.pickup_date || "N/A"}</p>
                 <p style="margin:5px 0;"><strong>Pickup Time:</strong> ${order.pickup_time || "N/A"}</p>
@@ -131,8 +149,11 @@ const OrderDetail = () => {
                 Near AVS Mahal and Jain Temple 635601<br/>
                 Ph: +91 7010575375
               </p>
+              <p style="margin:5px 0;"><strong>Order ID:</strong> ${orderReference}</p>
+              <p style="margin:5px 0;"><strong>Order Type:</strong> ${order.order_type || "Shop"}</p>
               <p style="margin:5px 0;"><strong>Status:</strong> <span style="text-transform:uppercase; font-size:10px; background:#eff6ff; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-weight:bold;">${order.status || "-"}</span></p>
               <p style="margin:5px 0;"><strong>Payment:</strong> ${order.payment_method || "Online"}</p>
+              <p style="margin:5px 0;"><strong>Payment Status:</strong> ${order.payment_status || "N/A"}</p>
               <p style="margin:5px 0;"><strong>Date:</strong> ${new Date(order.created_at).toLocaleString()}</p>
             </div>
           </div>
@@ -277,7 +298,7 @@ const OrderDetail = () => {
         }
 
         // Final Fallback: UI Avatars
-        return `https://ui-avatars.com/api/?name=${encodeURIComponent(item.product_name || 'Product')}&background=random`;
+        return `https://ui-avatars.com/api/?name=${encodeURIComponent(item.product_name || item.name || 'Product')}&background=random`;
     };
 
 
