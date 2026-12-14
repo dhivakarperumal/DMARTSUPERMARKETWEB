@@ -15,6 +15,7 @@ import {
   FiChevronUp,
 } from "react-icons/fi";
 import RelatedProducts from "./RelatedProducts";
+import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -393,7 +394,7 @@ const ProductDetails = () => {
       <>
         <PageHeader title="Loading..." />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 grid lg:grid-cols-2 gap-8 lg:gap-12 animate-pulse">
+        <PageContainer className="py-8 grid lg:grid-cols-2 gap-8 lg:gap-12 animate-pulse">
           {/* LEFT IMAGE SKELETON */}
           <div>
             <div className="w-full h-[320px] sm:h-[420px] lg:h-[480px] bg-gray-200 rounded-xl"></div>
@@ -433,7 +434,7 @@ const ProductDetails = () => {
               <div className="h-12 w-40 bg-gray-200 rounded-lg"></div>
             </div>
           </div>
-        </div>
+        </PageContainer>
       </>
     );
 
@@ -441,7 +442,7 @@ const ProductDetails = () => {
     <>
       <PageHeader title={product.name} />
       <div className="bg-gradient-to-b from-green-50/70 via-white to-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 lg:py-12 grid lg:grid-cols-[1.05fr_0.95fr] gap-8 lg:gap-12">
+        <PageContainer className="py-8 lg:py-12 grid lg:grid-cols-[1.05fr_0.95fr] gap-8 lg:gap-12">
           <div className="rounded-[2rem] border border-green-100 bg-white p-3 sm:p-5 shadow-[0_20px_60px_rgba(16,185,129,0.10)]">
             <div
               className="relative h-[320px] sm:h-[420px] lg:h-[500px] overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-green-50 to-white"
@@ -736,7 +737,7 @@ const ProductDetails = () => {
               )}
             </div>
           </div>
-        </div>
+        </PageContainer>
       </div>
       <RelatedProducts
         category={product?.category}
@@ -745,7 +746,7 @@ const ProductDetails = () => {
 
       {/* REVIEW SECTION */}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 mt-20">
+      <PageContainer className="mt-20">
         {/* HEADER */}
 
         <div className="flex items-center justify-between border-t border-gray-200 pt-10 mb-6">
@@ -848,10 +849,10 @@ const ProductDetails = () => {
             </button>
           </div>
         )}
-      </div>
+      </PageContainer>
 
       {/* REVIEWS LIST & STATS */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 mb-20 overflow-hidden">
+      <PageContainer className="mb-20 overflow-hidden">
         <div className="grid lg:grid-cols-3 gap-12">
           {/* STATS LEFT */}
           <div className="lg:col-span-1">
@@ -1006,7 +1007,7 @@ const ProductDetails = () => {
             )}
           </div>
         </div>
-      </div>
+      </PageContainer>
     </>
   );
 };
