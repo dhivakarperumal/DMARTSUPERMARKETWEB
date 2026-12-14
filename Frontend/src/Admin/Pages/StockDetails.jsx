@@ -62,14 +62,24 @@ const StockDetails = () => {
 
 
 
-    const fetchProducts = async () => {
+    const fetchProducts = async (forceRefresh = false) => {
         const params = {
             page: currentPage,
             limit: itemsPerPage,
             search: searchTerm
         };
         const cacheKey = JSON.stringify(params);
-        if (!stockCache[cacheKey]) setLoading(true);
+        const cached = stockCache[cacheKey];
+        if (!forceRefresh && cached) {
+            setProducts(cached.products);
+            setPagination(cached.pagination);
+            setIsServerPaginated(cached.isServerPaginated);
+            setStats(cached.stats);
+            setLoading(false);
+            setIsSyncing(false);
+            return;
+        }
+        setLoading(true);
 
         try {
             const response = await api.get("/products", { params });
@@ -120,7 +130,7 @@ const StockDetails = () => {
 
     const handleSync = () => {
         setIsSyncing(true);
-        fetchProducts();
+        fetchProducts(true);
     };
 
     const formatWholeStock = (value) => {

@@ -120,9 +120,7 @@ const router = createBrowserRouter([
     path: "/admin",
     element: (
       <PrivateRoute allowedRoles={["admin"]}>
-        <AdminProvider>
-          <AdminPanel />
-        </AdminProvider>
+        <AdminPanel />
       </PrivateRoute>
     ),
     errorElement: <ErrorPage />,
@@ -203,10 +201,12 @@ createRoot(document.getElementById("root")).render(
   <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
     <AuthProvider>
       <StoreProvider>
-        <Toaster position="top-left" reverseOrder={false} />
-        <React.Suspense fallback={<Loader />}>
-          <RouterProvider router={router} />
-        </React.Suspense>
+        <AdminProvider>
+          <Toaster position="top-left" reverseOrder={false} />
+          <React.Suspense fallback={<Loader />}>
+            <RouterProvider router={router} />
+          </React.Suspense>
+        </AdminProvider>
       </StoreProvider>
     </AuthProvider>
   </GoogleOAuthProvider>

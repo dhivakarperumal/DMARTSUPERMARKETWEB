@@ -91,7 +91,7 @@ const AllProducts = () => {
                 setIsRapidAddOpen(false);
                 setRapidProd({ name: "", mrp: "", status: "Active" });
             }
-            fetchProducts();
+            fetchProducts(true);
         } catch (error) {
             toast.error("Process failed.");
         } finally {
@@ -99,7 +99,7 @@ const AllProducts = () => {
         }
     };
 
-    const fetchProducts = async () => {
+    const fetchProducts = async (forceRefresh = false) => {
         const params = {
             page: currentPage,
             limit: itemsPerPage,
@@ -107,7 +107,16 @@ const AllProducts = () => {
             status: showLowStockOnly ? "Low Stock" : "All"
         };
         const cacheKey = JSON.stringify(params);
-        if (!productsCache[cacheKey]) setLoading(true);
+        const cached = productsCache[cacheKey];
+        if (!forceRefresh && cached) {
+            setProducts(cached.products);
+            setPagination(cached.pagination);
+            setIsServerPaginated(cached.isServerPaginated);
+            setStats(cached.stats);
+            setLoading(false);
+            return;
+        }
+        setLoading(true);
 
         try {
             const response = await api.get("/products", { params });
@@ -170,7 +179,7 @@ const AllProducts = () => {
         try {
             await api.delete(`/products/${id}`);
             toast.success("Product removed from vault.");
-            fetchProducts();
+            fetchProducts(true);
         } catch (error) {
             toast.error("Deletion failed.");
             console.error("Error deleting product:", error);

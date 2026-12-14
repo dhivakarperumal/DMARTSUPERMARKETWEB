@@ -148,7 +148,7 @@ const catDots = ["bg-green-500", "bg-blue-500", "bg-yellow-500", "bg-orange-500"
 const Dashboard = () => {
     const navigate = useNavigate();
     const { profileName } = useAuth();
-    const { dashboardData, setDashboardCached } = useAdmin();
+    const { dashboardData, setDashboardCached, invalidateCache } = useAdmin();
     const [loading, setLoading] = useState(!dashboardData);
 
     /* modals kept for backward compat */
@@ -161,8 +161,9 @@ const Dashboard = () => {
 
     useEffect(() => { fetchData(); }, []);
 
-    const fetchData = async () => {
-        if (!dashboardData) setLoading(true);
+    const fetchData = async (forceRefresh = false) => {
+        if (!forceRefresh && dashboardData) return;
+        setLoading(true);
         try {
             const res = await api.get("/dashboard");
             setDashboardCached(res.data);
@@ -181,7 +182,8 @@ const Dashboard = () => {
             toast.success("Product listed!");
             if (cont) setRapidProd({ name: "", mrp: "", status: "Active" });
             else { setIsProdModalOpen(false); setRapidProd({ name: "", mrp: "", status: "Active" }); }
-            fetchData();
+            invalidateCache("products");
+            fetchData(true);
         } catch (e) { toast.error(e.response?.data?.message || "Failed"); }
         finally { setProdSaving(false); }
     };

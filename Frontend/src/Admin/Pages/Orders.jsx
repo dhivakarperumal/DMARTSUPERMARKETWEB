@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useAdmin } from "../../PrivateRouter/AdminContext";
 import { Link } from "react-router-dom";
@@ -34,7 +34,11 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
     );
     const [customStart, setCustomStart] = useState("");
     const [customEnd, setCustomEnd] = useState("");
-    const { ordersCache, setOrdersCache } = useAdmin();
+    const { ordersCache, setOrdersCache, invalidateCache } = useAdmin();
+    const ordersCacheRef = useRef(ordersCache);
+    useEffect(() => {
+        ordersCacheRef.current = ordersCache;
+    }, [ordersCache]);
     const [orders, setOrders] = useState(ordersCache[statusFilter] || []);
     const [loading, setLoading] = useState(!ordersCache[statusFilter]);
     const [viewMode, setViewMode] = useState("table");
@@ -97,7 +101,13 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
         return transitions[normalizedCurrent]?.includes(normalizedNext);
     }
 
-    const fetchOrders = useCallback(async (statusToFetch = activeStatus) => {
+    const fetchOrders = useCallback(async (statusToFetch = activeStatus, forceRefresh = false) => {
+        const cached = ordersCacheRef.current[statusToFetch];
+        if (!forceRefresh && cached) {
+            setOrders(cached);
+            setLoading(false);
+            return;
+        }
         setLoading(true);
         try {
             const res = await api.get(`/orders?status=${statusToFetch}`);
@@ -152,7 +162,9 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
         try {
             await api.put(`/orders/${orderId}/status`, updateData);
             toast.success(`Pipeline synchronized to: ${updateData.status}`);
-            fetchOrders();
+            invalidateCache("orders");
+            invalidateCache("dashboard");
+            fetchOrders(activeStatus, true);
         } catch (error) {
             console.error("Status Sync Error:", error);
             const message =

@@ -53,8 +53,13 @@ const VideoManagement = () => {
     const [uploading, setUploading] = useState(false);
     const [thumbUploading, setThumbUploading] = useState(false);
 
-    const fetchVideos = async () => {
-        if (!videosCache) setLoading(true);
+    const fetchVideos = async (forceRefresh = false) => {
+        if (!forceRefresh && videosCache) {
+            setVideos(videosCache);
+            setLoading(false);
+            return;
+        }
+        setLoading(true);
         try {
             const response = await api.get("/videos");
             const data = Array.isArray(response.data) ? response.data : [];
@@ -104,7 +109,9 @@ const VideoManagement = () => {
         if (!confirmed) return;
         try {
             await api.delete(`/videos/${id}`);
-            setVideos(videos.filter(v => v.id !== id));
+            const updatedVideos = videos.filter(v => v.id !== id);
+            setVideos(updatedVideos);
+            setVideosCache(updatedVideos);
             toast.success("Video deleted successfully");
         } catch (error) {
             console.error("Error deleting video:", error);
@@ -202,7 +209,7 @@ const VideoManagement = () => {
 
             await api.post("/videos", formData);
             toast.success("Video added successfully");
-            fetchVideos();
+            fetchVideos(true);
             setIsAddModalOpen(false);
             setNewVideo({ title: "", videoId: "", videoFile: null, thumbnailFile: null, type: "youtube" });
         } catch (error) {
@@ -231,7 +238,7 @@ const VideoManagement = () => {
 
             await api.put(`/videos/${editingVideo.id}`, formData);
             toast.success("Video updated successfully");
-            fetchVideos();
+            fetchVideos(true);
             setIsEditModalOpen(false);
             setEditingVideo({ title: "", videoId: "", videoFile: null, thumbnailFile: null, type: "youtube" });
         } catch (error) {

@@ -87,10 +87,17 @@ const Reviews = () => {
   });
 
   /* ── Fetchers ── */
-  const fetchReviews = async () => {
+  const fetchReviews = async (forceRefresh = false) => {
     try {
       const cacheKey = `${filter}-${selectedRating}-${searchQuery}`;
-      if (!reviewsCache[cacheKey]) setLoading(true);
+      const cached = reviewsCache[cacheKey];
+      if (!forceRefresh && cached) {
+        setReviews(cached.reviews);
+        setStats(cached.stats);
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
       const params = {};
       if (filter !== "All") params.status = filter;
       if (selectedRating)   params.rating = selectedRating;
@@ -140,7 +147,7 @@ const Reviews = () => {
     try {
       await api.put(`/reviews/admin/${id}/status`, { status });
       toast.success(`Review ${status.toLowerCase()}`);
-      fetchReviews();
+      fetchReviews(true);
     } catch { toast.error("Failed to update status"); }
   };
 
@@ -152,7 +159,7 @@ const Reviews = () => {
       variant: "danger",
     });
     if (!confirmed) return;
-    try { await api.delete(`/reviews/admin/${id}`); toast.success("Deleted"); fetchReviews(); }
+    try { await api.delete(`/reviews/admin/${id}`); toast.success("Deleted"); fetchReviews(true); }
     catch { toast.error("Failed to delete"); }
   };
 
@@ -162,7 +169,7 @@ const Reviews = () => {
       await api.put(`/reviews/admin/${id}/reply`, { admin_reply: replyText });
       toast.success("Reply posted!");
       setReplyText(""); setActiveReplyId(null); setReplyModalItem(null);
-      fetchReviews();
+      fetchReviews(true);
     } catch { toast.error("Failed to post reply"); }
   };
 
@@ -177,7 +184,7 @@ const Reviews = () => {
       toast.success("Review created!");
       setShowAddModal(false);
       setNewReview({ product_id: "", user_name: "", user_email: "", rating: 5, comment: "", review_image: null });
-      fetchReviews();
+      fetchReviews(true);
     } catch (err) { toast.error(err.response?.data?.message || "Failed"); }
     finally      { setSubmitting(false); }
   };

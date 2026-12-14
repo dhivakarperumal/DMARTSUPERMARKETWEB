@@ -2,10 +2,12 @@ import React, { useState, useEffect } from "react";
 import { FiArrowLeft, FiPlus, FiTrash2, FiSave, FiUser, FiPackage, FiSearch, FiCheckCircle, FiMapPin, FiTruck, FiCreditCard, FiArrowRight, FiX, FiClock } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import api from "../../api";
+import { useAdmin } from "../../PrivateRouter/AdminContext";
 import { toast, Toaster } from "react-hot-toast";
 
 const CreateOrder = () => {
     const navigate = useNavigate();
+    const { invalidateCache } = useAdmin();
     const [step, setStep] = useState(1);
     const [loading, setLoading] = useState(false);
     const [categories, setCategories] = useState([]);
@@ -134,6 +136,8 @@ const CreateOrder = () => {
         setLoading(true);
         try {
             await api.post("/orders", formData);
+            invalidateCache("orders");
+            invalidateCache("dashboard");
             toast.success("Order created successfully!");
             setTimeout(() => navigate("/admin/orders/all"), 1500);
         } catch (error) {
