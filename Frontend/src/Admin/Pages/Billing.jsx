@@ -5,7 +5,6 @@ import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import {
-    FiDownload,
     FiSearch,
     FiEye,
     FiPrinter,
@@ -299,9 +298,6 @@ const Billing = () => {
                                                 </td>
                                                 <td className="px-8 py-6">
                                                     <div className="flex items-center justify-end gap-2">
-                                                        <button className="p-2 text-blue-500 hover:bg-blue-100 rounded-lg transition-all" title="Download">
-                                                            <FiDownload size={16} />
-                                                        </button>
                                                         <Link
                                                             to={`/admin/orders/${order.id}`}
                                                             state={{ autoPrint: true }}
@@ -365,9 +361,6 @@ const Billing = () => {
 
                                         <div className="mt-6 pt-5 border-t border-gray-100 flex items-center justify-between">
                                             <div className="flex gap-2">
-                                                <button className="p-2.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-xl transition-colors">
-                                                    <FiDownload size={16} />
-                                                </button>
                                                 <Link
                                                     to={`/admin/orders/${order.id}`}
                                                     state={{ autoPrint: true }}

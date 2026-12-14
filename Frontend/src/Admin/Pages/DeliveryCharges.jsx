@@ -25,8 +25,8 @@ const DeliveryCharges = () => {
     const fetchSettings = async () => {
       try {
         setLoading(true);
-        const { data } = await api.get("/delivery-charges");
-        if (data?.success && data?.data) {
+        const { data } = await api.get("/deliveryCharges");
+        if (data?.success && data?.data && data.data.id) {
           setFormData({
             base_delivery_charge: data.data.base_delivery_charge ?? 50,
             free_delivery_minimum_order_amount: data.data.free_delivery_minimum_order_amount ?? 500,
@@ -67,7 +67,7 @@ const DeliveryCharges = () => {
         enable_express_delivery: formData.enable_express_delivery ? 1 : 0,
         is_enabled: formData.is_enabled ? 1 : 0,
       };
-      await api.post("/delivery-charges", payload);
+      await api.post("/deliveryCharges", payload);
       alert("Delivery charges saved successfully.");
     } catch (error) {
       console.error("Failed to save delivery charges", error);

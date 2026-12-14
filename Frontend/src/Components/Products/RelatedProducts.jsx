@@ -7,6 +7,7 @@ import { Autoplay } from "swiper/modules";
 import "swiper/css";
 
 import ProductCard from "./ProductsCard";
+import PageContainer from "../CommenComponents/PageContainer";
 import { normalizeApiData } from "../../utils/normalizeApiData";
 
 const RelatedProducts = ({ category, currentProductId }) => {
@@ -38,7 +39,7 @@ const RelatedProducts = ({ category, currentProductId }) => {
   if (!products.length) return null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 mt-16">
+    <PageContainer className="mt-16">
       <h2 className="text-2xl font-bold mb-6 text-primary-dark">
         Related Products
       </h2>
@@ -62,7 +63,7 @@ const RelatedProducts = ({ category, currentProductId }) => {
           </SwiperSlide>
         ))}
       </Swiper>
-    </div>
+    </PageContainer>
   );
 };
 

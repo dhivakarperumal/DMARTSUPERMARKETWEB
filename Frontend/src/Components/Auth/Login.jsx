@@ -166,7 +166,7 @@ function Login() {
             <div className="h-px flex-1 bg-[#e4e9e3]" />
           </div>
 
-          <div className="grid grid-cols-2 gap-4 mb-6">
+          <div className="mb-6">
             <div className="relative flex items-center justify-center gap-2 rounded-2xl border border-[#dfe7df] bg-white py-3.5 shadow-sm transition hover:bg-[#f8faf8]">
               <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="h-5 w-5" />
               <span className="text-sm font-semibold text-[#2b3933]">Google</span>
@@ -174,11 +174,6 @@ function Login() {
                 <GoogleLogin onSuccess={handleSuccess} onError={() => console.log("Login Failed")} type="standard" theme="outline" size="large" />
               </div>
             </div>
-
-            <button type="button" className="flex items-center justify-center gap-2 rounded-2xl border border-[#dfe7df] bg-white py-3.5 shadow-sm transition hover:bg-[#f8faf8]">
-              <img src="https://www.svgrepo.com/show/475647/facebook-color.svg" alt="Facebook" className="h-5 w-5" />
-              <span className="text-sm font-semibold text-[#2b3933]">Facebook</span>
-            </button>
           </div>
 
           <p className="text-center text-sm text-[#4d6159]">
