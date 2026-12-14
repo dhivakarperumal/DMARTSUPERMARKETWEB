@@ -60,6 +60,7 @@ const AllProducts = () => {
     const [updatingStock, setUpdatingStock] = useState(false);
 
     const [pagination, setPagination] = useState(pageData?.pagination || { total: 0, totalPages: 1 });
+    const [isServerPaginated, setIsServerPaginated] = useState(Boolean(pageData?.isServerPaginated));
     const [stats, setStats] = useState(pageData?.stats || { total: 0, active: 0, lowStock: 0, outOfStock: 0, combos: 0 });
 
     const isCombo = (p) => {
@@ -125,18 +126,21 @@ const AllProducts = () => {
                 });
                 finalData = {
                     products: data,
-                    pagination: { total: data.length, totalPages: 1 },
+                    pagination: { total: data.length, totalPages: Math.max(1, Math.ceil(data.length / itemsPerPage)) },
+                    isServerPaginated: false,
                     stats: computeStats(data)
                 };
             } else {
                 finalData = {
                     products: Array.isArray(data.products) ? data.products : [],
                     pagination: data.pagination || { total: 0, totalPages: 1 },
+                    isServerPaginated: true,
                     stats: data.stats || { total: 0, active: 0, lowStock: 0, outOfStock: 0, combos: 0 }
                 };
             }
             setProducts(finalData.products);
             setPagination(finalData.pagination);
+            setIsServerPaginated(finalData.isServerPaginated);
             setStats(finalData.stats);
             setProductsCached(prev => ({ ...prev, [cacheKey]: finalData }));
         } catch (error) {
@@ -148,11 +152,12 @@ const AllProducts = () => {
     };
 
     useEffect(() => {
+        if (!isServerPaginated && products.length > 0) return undefined;
         const timeout = setTimeout(() => {
             fetchProducts();
         }, 300);
         return () => clearTimeout(timeout);
-    }, [currentPage, searchTerm, showLowStockOnly]);
+    }, [currentPage, searchTerm, showLowStockOnly, isServerPaginated]);
 
     const handleDelete = async (id) => {
         const confirmed = await confirm({
@@ -204,15 +209,41 @@ const AllProducts = () => {
         }
     };
 
-    // Simplified Pagination (Handled by backend)
-    const totalPages = pagination.totalPages;
+    // Pagination & Filtering
     const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
-    const dateFilteredProducts = products.filter(product =>
-        isDateWithinRange(product.created_at, dateBounds)
-    );
+    const q = searchTerm.trim().toLowerCase();
+    const dateFilteredProducts = products.filter((product) => {
+        if (!isDateWithinRange(product.created_at, dateBounds)) return false;
+        if (!isServerPaginated && q) {
+            const haystack = [
+                product.name,
+                product.product_code,
+                product.barcode,
+                product.sku,
+                product.category,
+            ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
+            if (!haystack.includes(q)) return false;
+        }
+        if (!isServerPaginated && showLowStockOnly) {
+            const stockVal = Number(product.total_stock ?? product.stock ?? product.stock_quantity ?? 0);
+            if (!(product.status === "Low Stock" || (stockVal > 0 && stockVal < 10))) return false;
+        }
+        return true;
+    });
     const regularProducts = dateFilteredProducts.filter(p => !isCombo(p));
     const comboProducts = dateFilteredProducts.filter(p => isCombo(p));
-    const currentItems = productTab === "Combo" ? comboProducts : regularProducts;
+    const activeTabItems = productTab === "Combo" ? comboProducts : regularProducts;
+    const totalItems = isServerPaginated ? (pagination.total || activeTabItems.length) : activeTabItems.length;
+    const totalPages = isServerPaginated
+        ? Math.max(1, pagination.totalPages || 1)
+        : Math.max(1, Math.ceil(activeTabItems.length / itemsPerPage));
+    const safePage = Math.min(currentPage, totalPages);
+    const currentItems = isServerPaginated
+        ? activeTabItems
+        : activeTabItems.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
     // Helper to get combo items count
     const getComboItemsCount = (p) => {
@@ -221,11 +252,6 @@ const AllProducts = () => {
             return Array.isArray(items) ? items.length : 0;
         } catch { return 0; }
     };
-
-    // Reset to page 1 when search/filters change
-    useEffect(() => {
-        setCurrentPage(1);
-    }, [searchTerm, showLowStockOnly, dateRange, customStart, customEnd]);
 
     const clearListFilters = () => {
         setSearchTerm("");
@@ -429,7 +455,7 @@ const AllProducts = () => {
                     {/* ── Tabs ── */}
                     <div className="flex items-center gap-4 mb-2">
                         <button
-                            onClick={() => setProductTab("Regular")}
+                            onClick={() => { setProductTab("Regular"); setCurrentPage(1); }}
                             className={`flex items-center gap-2.5 px-6 py-2.5 text-sm font-black uppercase tracking-widest rounded-2xl transition-all shadow-sm ${
                                 productTab === "Regular"
                                     ? "bg-[#3a8b28] text-white shadow-lg shadow-green-200"
@@ -447,7 +473,7 @@ const AllProducts = () => {
                             </span>
                         </button>
                         <button
-                            onClick={() => setProductTab("Combo")}
+                            onClick={() => { setProductTab("Combo"); setCurrentPage(1); }}
                             className={`flex items-center gap-2.5 px-6 py-2.5 text-sm font-black uppercase tracking-widest rounded-2xl transition-all shadow-sm ${
                                 productTab === "Combo"
                                     ? "bg-indigo-600 text-white shadow-lg shadow-indigo-200"
@@ -476,12 +502,12 @@ const AllProducts = () => {
                                 placeholder="Search products by name, SKU or code..."
                                 className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all text-xs font-bold text-slate-700 placeholder:text-gray-300"
                                 value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
+                                onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
                             />
                         </div>
                         <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 hide-scrollbar">
                             <button
-                                onClick={() => setShowLowStockOnly(!showLowStockOnly)}
+                                onClick={() => { setShowLowStockOnly(!showLowStockOnly); setCurrentPage(1); }}
                                 className={`flex items-center gap-2 px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border ${
                                     showLowStockOnly
                                     ? 'bg-rose-500 border-rose-500 text-white shadow-lg shadow-rose-100'
@@ -856,12 +882,12 @@ const AllProducts = () => {
 
                     {/* Pagination UI */}
                     <AdminPagination
-                        currentPage={currentPage}
+                        currentPage={safePage}
                         totalPages={totalPages}
-                        totalItems={pagination.total}
+                        totalItems={totalItems}
                         itemsPerPage={itemsPerPage}
                         onPageChange={setCurrentPage}
-                        itemLabel="products"
+                        itemLabel={productTab === "Combo" ? "combos" : "products"}
                     />
 
                     {currentItems.length === 0 && (

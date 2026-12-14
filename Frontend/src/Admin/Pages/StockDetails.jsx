@@ -52,6 +52,7 @@ const StockDetails = () => {
     // Modal state
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [pagination, setPagination] = useState(pageData?.pagination || { total: 0, totalPages: 1 });
+    const [isServerPaginated, setIsServerPaginated] = useState(Boolean(pageData?.isServerPaginated));
     const [stats, setStats] = useState(pageData?.stats || { total: 0, active: 0, lowStock: 0, outOfStock: 0 });
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [updatedVariants, setUpdatedVariants] = useState([]);
@@ -76,16 +77,31 @@ const StockDetails = () => {
             let finalData = {};
  
             if (Array.isArray(data)) {
-                finalData = { products: data, pagination: { total: data.length, totalPages: 1 }, stats: { total: 0, active: 0, lowStock: 0, outOfStock: 0 }};
+                finalData = {
+                    products: data,
+                    pagination: { total: data.length, totalPages: Math.max(1, Math.ceil(data.length / itemsPerPage)) },
+                    isServerPaginated: false,
+                    stats: {
+                        total: data.length,
+                        active: data.filter((p) => (p.total_stock ?? p.stock ?? 0) > 0).length,
+                        lowStock: data.filter((p) => {
+                            const s = Number(p.total_stock ?? p.stock ?? 0);
+                            return s > 0 && s < 10;
+                        }).length,
+                        outOfStock: data.filter((p) => Number(p.total_stock ?? p.stock ?? 0) <= 0).length,
+                    }
+                };
             } else {
                 finalData = {
                     products: Array.isArray(data.products) ? data.products : [],
                     pagination: data.pagination || { total: 0, totalPages: 1 },
+                    isServerPaginated: true,
                     stats: data.stats || { total: 0, active: 0, lowStock: 0, outOfStock: 0 }
                 };
             }
             setProducts(finalData.products);
             setPagination(finalData.pagination);
+            setIsServerPaginated(finalData.isServerPaginated);
             setStats(finalData.stats);
             setStockCached(prev => ({ ...prev, [cacheKey]: finalData }));
         } catch (error) {
@@ -98,8 +114,9 @@ const StockDetails = () => {
     };
 
     useEffect(() => {
+        if (!isServerPaginated && products.length > 0) return undefined;
         fetchProducts();
-    }, [currentPage, searchTerm]);
+    }, [currentPage, searchTerm, isServerPaginated]);
 
     const handleSync = () => {
         setIsSyncing(true);
@@ -147,28 +164,41 @@ const StockDetails = () => {
         return `https://ui-avatars.com/api/?name=${encodeURIComponent(product.name || 'P')}&background=random`;
     };
 
-    const totalPages = pagination.totalPages;
     const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
-    let currentItems = products;
-    if (showLowStockOnly) {
-        currentItems = currentItems.filter(p => getStockLevel(p) < 10);
+    const q = searchTerm.trim().toLowerCase();
+    let filteredItems = products;
+    if (!isServerPaginated && q) {
+        filteredItems = filteredItems.filter((p) =>
+            [p.name, p.product_code, p.barcode, p.sku, p.category]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase()
+                .includes(q)
+        );
     }
-    currentItems = currentItems.filter(item =>
+    if (showLowStockOnly) {
+        filteredItems = filteredItems.filter(p => getStockLevel(p) < 10);
+    }
+    filteredItems = filteredItems.filter(item =>
         isDateWithinRange(
             item.inventory_movement_date || item.movement_date || item.movementDate || item.updated_at || item.updatedAt || item.created_at || item.createdAt,
             dateBounds
         )
     );
     if (sortBy === "stockAsc") {
-        currentItems = [...currentItems].sort((a, b) => getStockLevel(a) - getStockLevel(b));
+        filteredItems = [...filteredItems].sort((a, b) => getStockLevel(a) - getStockLevel(b));
     } else if (sortBy === "stockDesc") {
-        currentItems = [...currentItems].sort((a, b) => getStockLevel(b) - getStockLevel(a));
+        filteredItems = [...filteredItems].sort((a, b) => getStockLevel(b) - getStockLevel(a));
     }
 
-    // Reset page 1 on search
-    useEffect(() => {
-        setCurrentPage(1);
-    }, [searchTerm]);
+    const totalItems = isServerPaginated ? (pagination.total || filteredItems.length) : filteredItems.length;
+    const totalPages = isServerPaginated
+        ? Math.max(1, pagination.totalPages || 1)
+        : Math.max(1, Math.ceil(filteredItems.length / itemsPerPage));
+    const safePage = Math.min(currentPage, totalPages);
+    const currentItems = isServerPaginated
+        ? filteredItems
+        : filteredItems.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
     const outOfStockCount = stats.outOfStock;
     const lowStockCount = stats.lowStock;
@@ -309,7 +339,7 @@ const StockDetails = () => {
                             type="text"
                             placeholder="Search sku or name..."
                             value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
+                            onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
                             className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:bg-white focus:border-blue-500 transition-all text-xs font-bold text-slate-800"
                         />
                     </div>
@@ -341,7 +371,7 @@ const StockDetails = () => {
                         </button>
                     </div>
                     <button
-                        onClick={() => setShowLowStockOnly(!showLowStockOnly)}
+                        onClick={() => { setShowLowStockOnly(!showLowStockOnly); setCurrentPage(1); }}
                         className={`flex items-center gap-2 px-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border ${showLowStockOnly ? 'bg-rose-50 border-rose-100 text-rose-600' : 'bg-gray-50 border-gray-100 text-gray-400 hover:text-slate-800 hover:bg-white'}`}
                     >
                         <FiFilter /> {showLowStockOnly ? "Showing Low Stock" : "All Inventory"}
@@ -526,9 +556,9 @@ const StockDetails = () => {
 
             {/* Pagination UI */}
             <AdminPagination
-                currentPage={currentPage}
+                currentPage={safePage}
                 totalPages={totalPages}
-                totalItems={pagination.total}
+                totalItems={totalItems}
                 itemsPerPage={itemsPerPage}
                 onPageChange={setCurrentPage}
                 itemLabel="stock records"
