@@ -140,10 +140,10 @@ const router = createBrowserRouter([
       { path: "products/:id", element: <ProductDetail /> },
       // Orders
       { path: "orders/create", element: <CreateOrder /> },
-      { path: "orders/new", element: <Orders statusFilter="All" dateFilter="today" /> },
-      { path: "orders/all", element: <Orders statusFilter="All" /> },
-      { path: "orders/delivery", element: <Orders statusFilter="Delivered" /> },
-      { path: "orders/cancelled", element: <Orders statusFilter="Cancelled" /> },
+      { path: "orders/new", element: <Orders key="orders-new" statusFilter="All" dateFilter="today" /> },
+      { path: "orders/all", element: <Orders key="orders-all" statusFilter="All" /> },
+      { path: "orders/delivery", element: <Orders key="orders-delivery" statusFilter="Delivered" /> },
+      { path: "orders/cancelled", element: <Orders key="orders-cancelled" statusFilter="Cancelled" /> },
       { path: "orders/:id", element: <OrderDetail /> },
       // Others
       { path: "users/all", element: <Users initialTab="All" /> },
