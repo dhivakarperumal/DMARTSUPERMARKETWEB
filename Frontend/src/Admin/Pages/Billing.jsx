@@ -243,7 +243,7 @@ const Billing = () => {
                 </div>
             </div>
 
-            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+            <div className="bg-white  rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
 
                 {/* Main Content Area */}
                 <div className="flex-1">
@@ -254,17 +254,17 @@ const Billing = () => {
                     ) : viewMode === "table" ? (
                         /* TABLE MODE */
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left">
+                            <table className="w-full text-left border-separate border-spacing-0">
                                 <thead>
                                     <tr className="bg-[#1b7f29]">
-                                        <th className="px-8 py-4 text-xs font-bold text-white uppercase tracking-wider">Order</th>
+                                        <th className="px-8 py-4 text-xs font-bold text-white uppercase tracking-wider first:rounded-l-2xl">Order</th>
                                         <th className="px-8 py-4 text-xs font-bold text-white uppercase tracking-wider">Type</th>
                                         <th className="px-8 py-4 text-xs font-bold text-white uppercase tracking-wider">Date</th>
                                         <th className="px-8 py-4 text-xs font-bold text-white uppercase tracking-wider">Customer</th>
                                         <th className="px-8 py-4 text-xs font-bold text-white uppercase tracking-wider">Payment</th>
                                         <th className="px-8 py-4 text-xs font-bold text-white uppercase tracking-wider">Status</th>
                                         <th className="px-8 py-4 text-xs font-bold text-white uppercase tracking-wider">Amount</th>
-                                        <th className="px-8 py-4 text-xs font-bold text-white uppercase tracking-wider text-right">Actions</th>
+                                        <th className="px-8 py-4 text-xs font-bold text-white uppercase tracking-wider text-right last:rounded-r-2xl">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
