@@ -310,6 +310,7 @@ app.use('/api/coupons', couponsRouter);
 app.use('/api/dashboard', dashboardRouter);
 app.use('/api/dealers', dealersRouter);
 app.use('/api/deliveryCharges', deliveryChargesRouter);
+app.use('/api/delivery-charges', deliveryChargesRouter);
 app.use('/api/employee', employeeRoutes);
 // Also expose legacy /api/staff routes expected by the frontend
 app.use('/api/staff', employeeRoutes);

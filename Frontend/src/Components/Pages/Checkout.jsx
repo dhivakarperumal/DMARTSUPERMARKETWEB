@@ -53,7 +53,7 @@ const Checkout = () => {
 
   const fetchDeliveryCharges = async () => {
     try {
-      const res = await api.get("/delivery-charges");
+      const res = await api.get("/deliveryCharges");
       console.log("Delivery charges API response:", res.data);
 
       let chargesData = null;
@@ -69,7 +69,7 @@ const Checkout = () => {
         }
       }
 
-      if (chargesData && chargesData.id) {
+      if (chargesData && typeof chargesData === "object") {
         setDeliveryCharges(chargesData);
         console.log("Delivery charges set to:", chargesData);
       } else {
@@ -432,7 +432,7 @@ const Checkout = () => {
     }
 
     // Apply free delivery if order is above threshold
-    if (orderSubtotal >= freeDeliveryThreshold) {
+    if (freeDeliveryThreshold > 0 && orderSubtotal >= freeDeliveryThreshold) {
       return { charge: 0, message: `Free delivery on orders ₹${freeDeliveryThreshold} and above` };
     }
 
@@ -563,10 +563,7 @@ const Checkout = () => {
               const distance = calculateDistanceKm(userLat, userLng, shopLat, shopLng);
 
               // attempt to refresh delivery charges
-              try {
-                const res = await api.get('/delivery-charges');
-                if (res.data) setDeliveryCharges(Array.isArray(res.data) ? res.data[0] : res.data);
-              } catch (err) { console.warn('Error fetching delivery charges', err); }
+              await fetchDeliveryCharges();
 
               // Reverse geocode to fill form address fields (user's address only)
               try {
@@ -994,7 +991,7 @@ order_type: deliveryMethod === "pickup" ? "Pickup" : "Delivery",
 
                     <div className="mb-4 rounded-lg bg-blue-50 p-3 text-sm">
                       <p className="text-slate-700">
-                        <span className="font-semibold">Max Delivery Distance:</span> {deliveryCharges?.maximum_delivery_distance || "N/A"} km
+                        <span className="font-semibold">Max Delivery Distance:</span> {deliveryCharges?.maximum_delivery_distance ?? "N/A"} km
                       </p>
                     </div>
 
