@@ -4,7 +4,8 @@ import api from "../../../api";
 import DateFilter from "../../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
 import AdminPagination from "../../AdminPagination";
-import { FiCreditCard, FiPlus, FiSearch, FiX, FiCheck } from "react-icons/fi";
+import SummaryStatCard from "../../SummaryStatCard";
+import { FiCreditCard, FiPlus, FiSearch, FiX, FiCheck, FiDollarSign, FiSmartphone, FiAlertCircle } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 
 const METHODS = ["Cash","UPI","Debit Card","Credit Card","Bank Transfer","Cheque"];
@@ -89,18 +90,40 @@ const PurchasePayments = () => {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        {[
-          { label: "Total Paid", value: fmt(totalPaid), color: "text-emerald-600", bg: "bg-emerald-50" },
-          { label: "Cash Payments", value: fmt(payments.filter(p=>p.payment_method==='Cash').reduce((s,p)=>s+parseFloat(p.amount||0),0)), color: "text-green-600", bg: "bg-green-50" },
-          { label: "UPI Payments", value: fmt(payments.filter(p=>p.payment_method==='UPI').reduce((s,p)=>s+parseFloat(p.amount||0),0)), color: "text-blue-600", bg: "bg-blue-50" },
-          { label: "Pending Invoices", value: invoices.length, color: "text-red-600", bg: "bg-red-50" },
-        ].map((c, i) => (
-          <div key={i} className={`${c.bg} rounded-2xl p-5 border border-gray-100`}>
-            <p className={`text-xl font-black ${c.color}`}>{c.value}</p>
-            <p className="text-xs font-bold text-gray-500 mt-1">{c.label}</p>
-          </div>
-        ))}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <SummaryStatCard
+          label="Total Paid"
+          value={fmt(totalPaid)}
+          badge={`${payments.length} payments`}
+          icon={<FiDollarSign size={22} />}
+          gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+          shadow="0 10px 32px rgba(17,153,142,0.28)"
+        />
+        <SummaryStatCard
+          label="Cash Payments"
+          value={fmt(payments.filter((p) => p.payment_method === "Cash").reduce((s, p) => s + parseFloat(p.amount || 0), 0))}
+          badge={`${payments.filter((p) => p.payment_method === "Cash").length} cash entries`}
+          icon={<FiCreditCard size={22} />}
+          gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+          shadow="0 10px 32px rgba(240,150,30,0.25)"
+          darkText
+        />
+        <SummaryStatCard
+          label="UPI Payments"
+          value={fmt(payments.filter((p) => p.payment_method === "UPI").reduce((s, p) => s + parseFloat(p.amount || 0), 0))}
+          badge={`${payments.filter((p) => p.payment_method === "UPI").length} UPI entries`}
+          icon={<FiSmartphone size={22} />}
+          gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+          shadow="0 10px 32px rgba(71,118,230,0.28)"
+        />
+        <SummaryStatCard
+          label="Pending Invoices"
+          value={invoices.length}
+          badge={`${fmt(invoices.reduce((s, inv) => s + parseFloat(inv.balance_amount || 0), 0))} balance due`}
+          icon={<FiAlertCircle size={22} />}
+          gradient="linear-gradient(135deg, #e53935 0%, #b31217 100%)"
+          shadow="0 10px 32px rgba(179,18,23,0.24)"
+        />
       </div>
 
       <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-6">

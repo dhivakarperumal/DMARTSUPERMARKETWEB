@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import api from "../../../api";
-import { FiBarChart2, FiSearch, FiDownload, FiFilter, FiCalendar } from "react-icons/fi";
+import { FiBarChart2, FiSearch, FiDownload, FiFilter, FiCalendar, FiFileText, FiDollarSign, FiCheckCircle, FiAlertCircle } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import DateFilter from "../../DateFilter";
 import { getDateRangeBounds } from "../../dateFilterUtils";
 import AdminPagination from "../../AdminPagination";
+import SummaryStatCard from "../../SummaryStatCard";
 
 const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
@@ -129,18 +130,40 @@ const PurchaseReports = () => {
 
       {/* Summary Cards */}
       {summary && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          {[
-            { label: "Total Invoices", value: summary.count, color: "text-violet-600", bg: "bg-violet-50" },
-            { label: "Total Amount", value: fmt(summary.totalAmount), color: "text-indigo-600", bg: "bg-indigo-50" },
-            { label: "Total Paid", value: fmt(summary.totalPaid), color: "text-emerald-600", bg: "bg-emerald-50" },
-            { label: "Total Balance", value: fmt(summary.totalBalance), color: "text-red-600", bg: "bg-red-50" },
-          ].map((c, i) => (
-            <div key={i} className={`${c.bg} rounded-2xl p-4 border border-gray-100`}>
-              <p className={`text-lg font-black ${c.color}`}>{c.value}</p>
-              <p className="text-xs font-bold text-gray-500 mt-1">{c.label}</p>
-            </div>
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <SummaryStatCard
+            label="Total Invoices"
+            value={summary.count}
+            badge="Filtered invoices"
+            icon={<FiFileText size={22} />}
+            gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+            shadow="0 10px 32px rgba(71,118,230,0.28)"
+          />
+          <SummaryStatCard
+            label="Total Amount"
+            value={fmt(summary.totalAmount)}
+            badge={`${summary.count || 0} records`}
+            icon={<FiDollarSign size={22} />}
+            gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+            shadow="0 10px 32px rgba(240,150,30,0.25)"
+            darkText
+          />
+          <SummaryStatCard
+            label="Total Paid"
+            value={fmt(summary.totalPaid)}
+            badge={`${Number(summary.totalAmount) > 0 ? Math.round((Number(summary.totalPaid || 0) / Number(summary.totalAmount)) * 100) : 0}% settled`}
+            icon={<FiCheckCircle size={22} />}
+            gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+            shadow="0 10px 32px rgba(17,153,142,0.28)"
+          />
+          <SummaryStatCard
+            label="Total Balance"
+            value={fmt(summary.totalBalance)}
+            badge="Remaining balance"
+            icon={<FiAlertCircle size={22} />}
+            gradient="linear-gradient(135deg, #e53935 0%, #b31217 100%)"
+            shadow="0 10px 32px rgba(179,18,23,0.24)"
+          />
         </div>
       )}
 

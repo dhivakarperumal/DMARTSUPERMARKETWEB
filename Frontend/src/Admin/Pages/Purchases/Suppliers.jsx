@@ -4,7 +4,8 @@ import api from "../../../api";
 import DateFilter from "../../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
 import AdminPagination from "../../AdminPagination";
-import { FiUsers, FiPlus, FiSearch, FiEdit2, FiTrash2, FiX, FiCheck, FiBook, FiDownload } from "react-icons/fi";
+import SummaryStatCard from "../../SummaryStatCard";
+import { FiUsers, FiPlus, FiSearch, FiEdit2, FiTrash2, FiX, FiCheck, FiBook, FiDownload, FiCheckCircle, FiCreditCard, FiAlertCircle } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 
 const EMPTY_FORM = {
@@ -134,9 +135,49 @@ const Suppliers = () => {
   const safePage = Math.min(currentPage, totalPages);
   const paginatedSuppliers = filteredSuppliers.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
   const hasSupplierFilters = search.trim() || dateRange !== "all";
+  const activeSuppliersCount = suppliers.filter((s) => s.status === "Active").length;
+  const activeSuppliersPct = suppliers.length > 0 ? Math.round((activeSuppliersCount / suppliers.length) * 100) : 0;
+  const totalCreditLimit = suppliers.reduce((sum, s) => sum + parseFloat(s.credit_limit || 0), 0);
+  const totalOutstanding = suppliers.reduce((sum, s) => sum + parseFloat(s.outstanding_balance || 0), 0);
+  const suppliersWithDue = suppliers.filter((s) => parseFloat(s.outstanding_balance || 0) > 0).length;
 
   return (
     <div className="p-2 md:p-2 min-h-screen pb-20">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <SummaryStatCard
+          label="Total Suppliers"
+          value={suppliers.length}
+          badge="Registered suppliers"
+          icon={<FiUsers size={22} />}
+          gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+          shadow="0 10px 32px rgba(71,118,230,0.28)"
+        />
+        <SummaryStatCard
+          label="Active Suppliers"
+          value={activeSuppliersCount}
+          badge={`${activeSuppliersPct}% of suppliers`}
+          icon={<FiCheckCircle size={22} />}
+          gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+          shadow="0 10px 32px rgba(17,153,142,0.28)"
+        />
+        <SummaryStatCard
+          label="Total Credit Limit"
+          value={fmt(totalCreditLimit)}
+          badge="Combined credit"
+          icon={<FiCreditCard size={22} />}
+          gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+          shadow="0 10px 32px rgba(240,150,30,0.25)"
+          darkText
+        />
+        <SummaryStatCard
+          label="Outstanding"
+          value={fmt(totalOutstanding)}
+          badge={`${suppliersWithDue} suppliers due`}
+          icon={<FiAlertCircle size={22} />}
+          gradient="linear-gradient(135deg, #e53935 0%, #b31217 100%)"
+          shadow="0 10px 32px rgba(179,18,23,0.24)"
+        />
+      </div>
       <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>

@@ -3,7 +3,8 @@ import api from "../../../api";
 import DateFilter from "../../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
 import AdminPagination from "../../AdminPagination";
-import { FiRotateCcw, FiPlus, FiSearch, FiX, FiCheck } from "react-icons/fi";
+import SummaryStatCard from "../../SummaryStatCard";
+import { FiRotateCcw, FiPlus, FiSearch, FiX, FiCheck, FiClock, FiDollarSign } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 
 const REASONS = ["Damaged Goods","Wrong Items Delivered","Expired Products","Quality Issues","Overstock","Supplier Agreement","Other"];
@@ -130,17 +131,32 @@ const PurchaseReturns = () => {
       </div>
 
       {/* Summary */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        {[
-          { label: "Total Returns", value: returns.length, color: "text-rose-600", bg: "bg-rose-50" },
-          { label: "Pending Approval", value: returns.filter(r=>r.status==='Pending').length, color: "text-amber-600", bg: "bg-amber-50" },
-          { label: "Total Amount", value: fmt(totalReturns), color: "text-indigo-600", bg: "bg-indigo-50" },
-        ].map((c,i) => (
-          <div key={i} className={`${c.bg} rounded-2xl p-5 border border-gray-100`}>
-            <p className={`text-2xl font-black ${c.color}`}>{c.value}</p>
-            <p className="text-xs font-bold text-gray-500 mt-1">{c.label}</p>
-          </div>
-        ))}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <SummaryStatCard
+          label="Total Returns"
+          value={returns.length}
+          badge="All recorded returns"
+          icon={<FiRotateCcw size={22} />}
+          gradient="linear-gradient(135deg, #e53935 0%, #b31217 100%)"
+          shadow="0 10px 32px rgba(179,18,23,0.24)"
+        />
+        <SummaryStatCard
+          label="Pending Approval"
+          value={returns.filter((r) => r.status === "Pending").length}
+          badge={`${returns.filter((r) => r.status === "Approved").length} approved`}
+          icon={<FiClock size={22} />}
+          gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+          shadow="0 10px 32px rgba(240,150,30,0.25)"
+          darkText
+        />
+        <SummaryStatCard
+          label="Total Amount"
+          value={fmt(totalReturns)}
+          badge={`Across ${returns.length} returns`}
+          icon={<FiDollarSign size={22} />}
+          gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+          shadow="0 10px 32px rgba(71,118,230,0.28)"
+        />
       </div>
 
       {/* Search */}

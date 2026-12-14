@@ -4,7 +4,8 @@ import api from "../../../api";
 import DateFilter from "../../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
 import AdminPagination from "../../AdminPagination";
-import { FiShoppingBag, FiPlus, FiSearch, FiX, FiCheck, FiEye, FiDownload, FiFilter, FiUpload, FiFileText } from "react-icons/fi";
+import SummaryStatCard from "../../SummaryStatCard";
+import { FiShoppingBag, FiPlus, FiSearch, FiX, FiCheck, FiEye, FiDownload, FiFilter, FiUpload, FiFileText, FiDollarSign, FiCheckCircle, FiAlertCircle } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import * as XLSX from "xlsx";
 
@@ -433,6 +434,12 @@ const PurchaseInvoices = () => {
 
   const statusColor = (s) => ({ "Paid":"bg-emerald-100 text-emerald-700 border-emerald-200", "Partially Paid":"bg-amber-100 text-amber-700 border-amber-200", "Unpaid":"bg-red-100 text-red-700 border-red-200" }[s] || "bg-gray-100 text-gray-600 border-gray-200");
 
+  const totalNetAmount = invoices.reduce((s, i) => s + parseFloat(i.net_amount || 0), 0);
+  const totalPaidAmount = invoices.reduce((s, i) => s + parseFloat(i.paid_amount || 0), 0);
+  const totalBalanceAmount = invoices.reduce((s, i) => s + parseFloat(i.balance_amount || 0), 0);
+  const paidInvoicesCount = invoices.filter((i) => i.payment_status === "Paid").length;
+  const dueInvoicesCount = invoices.filter((i) => i.payment_status !== "Paid").length;
+
   return (
     <div className="p-4 md:p-8 min-h-screen bg-slate-50 pb-20">
       {/* Header */}
@@ -445,7 +452,7 @@ const PurchaseInvoices = () => {
             Purchase Invoices (GRN)
           </h1>
           <p className="text-xs font-bold text-gray-400 mt-2 ml-14 uppercase tracking-widest">
-            {invoices.length} invoices • {fmt(invoices.reduce((s,i)=>s+parseFloat(i.net_amount||0),0))} total
+            {invoices.length} invoices • {fmt(totalNetAmount)} total
           </p>
         </div>
         <div className="flex gap-3">
@@ -456,6 +463,49 @@ const PurchaseInvoices = () => {
             <FiPlus size={18} /> Receive Goods
           </button>
         </div>
+      </div>
+
+      {/* Summary Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <SummaryStatCard
+          label="Total Invoices"
+          value={invoices.length}
+          badge={`${fmt(totalNetAmount)} total`}
+          icon={<FiFileText size={22} />}
+          gradient="linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)"
+          shadow="0 10px 32px rgba(71,118,230,0.28)"
+          active={paymentFilter === "All"}
+          onClick={() => { setPaymentFilter("All"); setCurrentPage(1); }}
+        />
+        <SummaryStatCard
+          label="Total Purchases"
+          value={fmt(totalNetAmount)}
+          badge={`${fmt(totalPaidAmount)} paid`}
+          icon={<FiDollarSign size={22} />}
+          gradient="linear-gradient(135deg, #f7971e 0%, #ffd200 100%)"
+          shadow="0 10px 32px rgba(240,150,30,0.25)"
+          darkText
+        />
+        <SummaryStatCard
+          label="Paid Invoices"
+          value={paidInvoicesCount}
+          badge={`${fmt(totalPaidAmount)} settled`}
+          icon={<FiCheckCircle size={22} />}
+          gradient="linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
+          shadow="0 10px 32px rgba(17,153,142,0.28)"
+          active={paymentFilter === "Paid"}
+          onClick={() => { setPaymentFilter(paymentFilter === "Paid" ? "All" : "Paid"); setCurrentPage(1); }}
+        />
+        <SummaryStatCard
+          label="Balance Due"
+          value={fmt(totalBalanceAmount)}
+          badge={`${dueInvoicesCount} unpaid/partial`}
+          icon={<FiAlertCircle size={22} />}
+          gradient="linear-gradient(135deg, #e53935 0%, #b31217 100%)"
+          shadow="0 10px 32px rgba(179,18,23,0.24)"
+          active={paymentFilter === "Unpaid"}
+          onClick={() => { setPaymentFilter(paymentFilter === "Unpaid" ? "All" : "Unpaid"); setCurrentPage(1); }}
+        />
       </div>
 
       {/* Filters */}

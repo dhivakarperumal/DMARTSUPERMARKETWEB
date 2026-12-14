@@ -4,7 +4,8 @@ import api from "../../../api";
 import DateFilter from "../../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
 import AdminPagination from "../../AdminPagination";
-import { FiFileText, FiPlus, FiSearch, FiEdit2, FiX, FiCheck } from "react-icons/fi";
+import SummaryStatCard from "../../SummaryStatCard";
+import { FiFileText, FiPlus, FiSearch, FiEdit2, FiX, FiCheck, FiClock, FiCheckCircle, FiTruck, FiPackage, FiXCircle, FiLayers } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 
 const STATUSES = ["Draft","Pending","Approved","Ordered","Partially Received","Fully Received","Cancelled"];
@@ -83,6 +84,95 @@ const PurchaseOrders = () => {
   const paginatedOrders = filtered.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
   const counts = STATUSES.reduce((acc, s) => { acc[s] = orders.filter(o => o.status === s).length; return acc; }, {});
+  const totalOrdersCount = orders.length;
+  const pctLabel = (count) => {
+    const pct = totalOrdersCount > 0 ? Math.round((count / totalOrdersCount) * 100) : 0;
+    return `${pct}% of orders`;
+  };
+
+  const ORDER_STAT_CARDS = [
+    {
+      key: "All",
+      label: "Total Orders",
+      value: totalOrdersCount,
+      badge: "All purchase orders",
+      icon: <FiLayers size={22} />,
+      gradient: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)",
+      shadow: "0 10px 32px rgba(17,153,142,0.28)",
+      bars: [45, 60, 52, 74, 66, 84, 95],
+    },
+    {
+      key: "Draft",
+      label: "Draft",
+      value: counts["Draft"] || 0,
+      badge: pctLabel(counts["Draft"] || 0),
+      icon: <FiFileText size={22} />,
+      gradient: "linear-gradient(135deg, #64748b 0%, #475569 100%)",
+      shadow: "0 10px 32px rgba(71,85,105,0.24)",
+      bars: [30, 42, 35, 50, 44, 58, 64],
+    },
+    {
+      key: "Pending",
+      label: "Pending",
+      value: counts["Pending"] || 0,
+      badge: pctLabel(counts["Pending"] || 0),
+      icon: <FiClock size={22} />,
+      gradient: "linear-gradient(135deg, #f7971e 0%, #ffd200 100%)",
+      shadow: "0 10px 32px rgba(240,150,30,0.25)",
+      darkText: true,
+      bars: [50, 62, 48, 70, 60, 76, 85],
+    },
+    {
+      key: "Approved",
+      label: "Approved",
+      value: counts["Approved"] || 0,
+      badge: pctLabel(counts["Approved"] || 0),
+      icon: <FiCheck size={22} />,
+      gradient: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+      shadow: "0 10px 32px rgba(37,99,235,0.26)",
+      bars: [40, 55, 48, 68, 62, 78, 88],
+    },
+    {
+      key: "Ordered",
+      label: "Ordered",
+      value: counts["Ordered"] || 0,
+      badge: pctLabel(counts["Ordered"] || 0),
+      icon: <FiTruck size={22} />,
+      gradient: "linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)",
+      shadow: "0 10px 32px rgba(71,118,230,0.28)",
+      bars: [44, 58, 50, 72, 66, 80, 90],
+    },
+    {
+      key: "Partially Received",
+      label: "Partially Received",
+      value: counts["Partially Received"] || 0,
+      badge: pctLabel(counts["Partially Received"] || 0),
+      icon: <FiPackage size={22} />,
+      gradient: "linear-gradient(135deg, #f953c6 0%, #b91d73 100%)",
+      shadow: "0 10px 32px rgba(249,83,198,0.23)",
+      bars: [36, 48, 42, 60, 54, 70, 78],
+    },
+    {
+      key: "Fully Received",
+      label: "Fully Received",
+      value: counts["Fully Received"] || 0,
+      badge: pctLabel(counts["Fully Received"] || 0),
+      icon: <FiCheckCircle size={22} />,
+      gradient: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)",
+      shadow: "0 10px 32px rgba(17,153,142,0.28)",
+      bars: [48, 64, 56, 78, 70, 88, 96],
+    },
+    {
+      key: "Cancelled",
+      label: "Cancelled",
+      value: counts["Cancelled"] || 0,
+      badge: pctLabel(counts["Cancelled"] || 0),
+      icon: <FiXCircle size={22} />,
+      gradient: "linear-gradient(135deg, #e53935 0%, #b31217 100%)",
+      shadow: "0 10px 32px rgba(179,18,23,0.24)",
+      bars: [28, 38, 32, 46, 40, 54, 60],
+    },
+  ];
 
   return (
     <div className="p-4 md:p-8 min-h-screen bg-slate-50 pb-20">
@@ -105,13 +195,24 @@ const PurchaseOrders = () => {
       </div>
 
       {/* Status Cards */}
-      <div className="grid grid-cols-3 md:grid-cols-7 gap-3 mb-6">
-        {STATUSES.map(s => (
-          <button key={s} onClick={() => setStatusFilter(statusFilter===s ? "All" : s)}
-            className={`p-3 rounded-2xl border text-center transition-all ${statusFilter===s ? 'ring-2 ring-amber-400 shadow-md' : 'hover:shadow-sm'} ${statusColor(s)} bg-white`}>
-            <p className="text-lg font-black">{counts[s]||0}</p>
-            <p className="text-[9px] font-black uppercase leading-tight mt-0.5">{s}</p>
-          </button>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {ORDER_STAT_CARDS.map((card) => (
+          <SummaryStatCard
+            key={card.key}
+            label={card.label}
+            value={card.value}
+            badge={card.badge}
+            icon={card.icon}
+            gradient={card.gradient}
+            shadow={card.shadow}
+            darkText={Boolean(card.darkText)}
+            bars={card.bars}
+            active={statusFilter === card.key}
+            onClick={() => {
+              setStatusFilter(card.key === "All" ? "All" : statusFilter === card.key ? "All" : card.key);
+              setCurrentPage(1);
+            }}
+          />
         ))}
       </div>
 
