@@ -261,9 +261,13 @@ const Dashboard = () => {
             <Toaster position="top-right" />
 
             {/* ══ WELCOME BANNER ══ */}
-            <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-r from-[#063d27] via-[#0b6635] to-[#238b3d] p-6 text-white shadow-lg sm:p-8">
-                <div aria-hidden="true" className="absolute -right-12 -top-24 h-64 w-64 rounded-full bg-lime-300/10" />
-                <div aria-hidden="true" className="absolute -bottom-28 right-36 h-56 w-56 rounded-full bg-white/5" />
+            <section
+                className="relative isolate min-h-[220px] overflow-hidden rounded-2xl bg-cover bg-center p-6 text-white shadow-lg sm:p-8"
+                style={{
+                    backgroundImage:
+                        "linear-gradient(90deg, rgba(6,61,39,0.96) 0%, rgba(6,61,39,0.82) 38%, rgba(6,61,39,0.12) 72%, rgba(6,61,39,0.05) 100%), url('/images/bannersection.png')"
+                }}
+            >
                 <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                     <div className="max-w-2xl">
                         <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-green-50">
@@ -277,12 +281,6 @@ const Dashboard = () => {
                             Here’s a quick look at your store. Let’s make today a great one.
                         </p>
                     </div>
-                    <Link
-                        to="/admin/orders/all"
-                        className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-3 text-sm font-bold text-emerald-800 shadow-md transition hover:bg-green-50 sm:self-auto"
-                    >
-                        View orders <ArrowRight className="h-4 w-4" />
-                    </Link>
                 </div>
             </section>
 
