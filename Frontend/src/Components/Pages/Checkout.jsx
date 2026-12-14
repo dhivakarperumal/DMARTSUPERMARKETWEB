@@ -5,7 +5,7 @@ import { AuthContext } from "../../PrivateRouter/AuthContext";
 import api, { getProductImageUrl } from "../../api";
 import PageHeader from "../CommenComponents/PageHeader";
 import toast from "react-hot-toast";
-import { FiMapPin, FiPackage, FiCreditCard, FiShield, FiCheckCircle, FiClock } from "react-icons/fi";
+import { FiMapPin, FiPackage, FiCreditCard, FiShield, FiCheckCircle, FiClock, FiCheck } from "react-icons/fi";
 import PageContainer from "../CommenComponents/PageContainer";
 
 const Checkout = () => {
@@ -20,6 +20,8 @@ const Checkout = () => {
   const buyNowProduct = location.state?.product;
   const buyNowVariant = location.state?.variant;
   const buyNowSize = location.state?.size;
+  const [addresses, setAddresses] = useState([]);
+  const [selectedAddress, setSelectedAddress] = useState(null);
   const [distanceInfo, setDistanceInfo] = useState({ loading: false, error: "", distanceKm: null });
   const [deliveryCharges, setDeliveryCharges] = useState(null);
   const [couponCode, setCouponCode] = useState("");
@@ -520,6 +522,7 @@ const Checkout = () => {
       longitude: userLng,
     });
 
+    setSelectedAddress(null);
     setForm((prev) => ({
       ...prev,
       street_address: generatedStreet || prev.street_address,
@@ -706,6 +709,62 @@ const Checkout = () => {
     }));
   }, [user]);
 
+  const applySavedAddress = (address) => {
+    setForm((prev) => ({
+      ...prev,
+      customer_name: address.customer_name || prev.customer_name || "",
+      customer_email: address.customer_email || prev.customer_email || "",
+      customer_phone: address.customer_phone || prev.customer_phone || "",
+      street_address: address.street_address || "",
+      city: address.city || "",
+      district: address.district || "",
+      state: address.state || "",
+      country: address.country || "India",
+      zip_code: address.zip_code || "",
+    }));
+  };
+
+  const selectAddress = (address) => {
+    setSelectedAddress(address.id);
+    applySavedAddress(address);
+  };
+
+  useEffect(() => {
+    const userId = user?.user_id || user?.id;
+    if (!userId) return;
+
+    let cancelled = false;
+
+    const loadAddresses = async () => {
+      try {
+        const res = await api.get(`/addresses/user/${userId}`);
+        if (cancelled) return;
+
+        const userAddresses = Array.isArray(res.data) ? res.data : res.data?.addresses || [];
+        setAddresses(userAddresses);
+
+        const defaultAddr =
+          userAddresses.find((a) => Number(a.is_default) === 1 || a.is_default === true) ||
+          userAddresses[0];
+
+        if (defaultAddr) {
+          setSelectedAddress(defaultAddr.id);
+          applySavedAddress(defaultAddr);
+        }
+      } catch (error) {
+        console.error("Error fetching saved addresses:", error);
+      }
+    };
+
+    loadAddresses();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.user_id, user?.id]);
+
+  const visibleAddresses = (user?.user_id || user?.id) ? addresses : [];
+
   const formatDateString = (date) => date.toISOString().slice(0, 10);
   const todayDateString = formatDateString(new Date());
   const getTodayCutoffMinutes = () => {
@@ -747,7 +806,11 @@ const Checkout = () => {
   let total = floorAmount(subtotal - discountAmount + shipping);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    if (["street_address", "city", "district", "state", "zip_code"].includes(name)) {
+      setSelectedAddress(null);
+    }
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
   const loadRazorpay = () =>
@@ -1131,37 +1194,81 @@ order_type: deliveryMethod === "pickup" ? "Pickup" : "Delivery",
                   </div>
                 )}
 
-                {/* {addresses.length > 0 && (
+                {deliveryMethod === "delivery" && visibleAddresses.length > 0 && (
                   <div className="rounded-[1.75rem] border border-green-100 bg-white p-6 shadow-[0_20px_50px_rgba(14,104,39,0.08)]">
-                    <div className="mb-4 flex items-center gap-2">
-                      <FiMapPin className="text-[#0e6827]" />
-                      <h2 className="text-lg font-semibold text-slate-800">Saved Addresses</h2>
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <FiMapPin className="text-[#0e6827]" />
+                        <h2 className="text-lg font-semibold text-slate-800">Saved Addresses</h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/account?tab=addresses")}
+                        className="text-xs font-semibold text-[#0e6827] hover:underline"
+                      >
+                        Manage Addresses
+                      </button>
                     </div>
-                    <div className="space-y-3">
-                      {addresses.map((addr) => (
-                        <div
-                          key={addr.id}
-                          onClick={() => selectAddress(addr)}
-                          className={`cursor-pointer rounded-[1.25rem] border p-4 transition ${selectedAddress === addr.id ? "border-[#0e6827] bg-green-50" : "border-gray-200 hover:border-green-300"}`}
-                        >
-                          <p className="text-sm leading-6 text-slate-700">
-                            <span className="font-semibold text-slate-900">{addr.customer_name}</span>
-                            <br />
-                            {addr.street_address}
-                            <br />
-                            {addr.city}, {addr.district}
-                            <br />
-                            {addr.state} - {addr.zip_code}
-                            <br />
-                            {addr.country}
-                            <br />
-                            Phone: {addr.customer_phone}
-                          </p>
-                        </div>
-                      ))}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {visibleAddresses.map((addr) => {
+                        const isSelected = selectedAddress === addr.id;
+                        const isDefault = Number(addr.is_default) === 1 || addr.is_default === true;
+                        return (
+                          <button
+                            type="button"
+                            key={addr.id}
+                            onClick={() => selectAddress(addr)}
+                            className={`text-left rounded-[1.25rem] border p-4 transition ${
+                              isSelected
+                                ? "border-[#0e6827] bg-green-50/70 ring-2 ring-green-100"
+                                : "border-gray-200 bg-white hover:border-green-300 hover:bg-green-50/30"
+                            }`}
+                          >
+                            <div className="mb-2 flex items-start justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-semibold text-sm text-slate-900">
+                                  {addr.customer_name}
+                                </span>
+                                {addr.address_type && (
+                                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                                    {addr.address_type}
+                                  </span>
+                                )}
+                                {isDefault && (
+                                  <span className="rounded-full bg-[#0e6827] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                                    Default
+                                  </span>
+                                )}
+                              </div>
+                              <span
+                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                                  isSelected
+                                    ? "border-[#0e6827] bg-[#0e6827] text-white"
+                                    : "border-gray-300 bg-white text-transparent"
+                                }`}
+                              >
+                                <FiCheck size={12} />
+                              </span>
+                            </div>
+                            <p className="text-xs leading-5 text-slate-600">
+                              {addr.street_address}
+                              <br />
+                              {[addr.city, addr.district].filter(Boolean).join(", ")}
+                              <br />
+                              {[addr.state, addr.zip_code].filter(Boolean).join(" - ")}
+                              {addr.country ? `, ${addr.country}` : ""}
+                            </p>
+                            {addr.customer_phone && (
+                              <p className="mt-1.5 text-xs font-medium text-slate-500">
+                                Phone: {addr.customer_phone}
+                              </p>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
-                )} */}
+                )}
 
                 <div className="rounded-[1.75rem] border border-green-100 bg-white p-6 shadow-[0_20px_50px_rgba(14,104,39,0.08)]">
                   <div className="mb-4 flex items-center gap-2">
