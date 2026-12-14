@@ -299,6 +299,58 @@ const Checkout = () => {
     validateAppliedCoupon();
   }, [checkoutItems, appliedCoupon]);
 
+  const floorAmount = (value) => Math.max(0, Math.floor(Number(value || 0)));
+  const formatCurrency = (value) =>
+    Number(value || 0).toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+  const subtotal = Math.round(
+    checkoutItems.reduce((sum, item) => sum + parseFloat(item.price || 0) * item.quantity, 0) * 100
+  ) / 100;
+
+  // Step 1: Calculate Tax & GST on subtotal from /admin/settings
+  const isGstEnabled = Boolean(
+    taxSettings &&
+    !(taxSettings.enable_gst === 0 || taxSettings.enable_gst === false || taxSettings.enable_gst === "0")
+  );
+  const gstPercent = isGstEnabled
+    ? parseFloat(String(taxSettings.default_gst_percentage || "0%").replace("%", "")) || 0
+    : 0;
+  const isTaxInclusive = isGstEnabled && taxSettings.tax_mode === "Tax Inclusive";
+
+  let calculatedTax = 0;
+  let taxLabel = "";
+  if (isGstEnabled) {
+    if (isTaxInclusive) {
+      calculatedTax = (subtotal * gstPercent) / (100 + gstPercent);
+      taxLabel = `Includes GST (${gstPercent}%)`;
+    } else {
+      calculatedTax = (subtotal * gstPercent) / 100;
+      taxLabel = `GST (${gstPercent}%)`;
+    }
+  }
+  const taxAmountValue = Math.round(calculatedTax * 100) / 100;
+
+  // Amount after tax (for Tax Exclusive: subtotal + GST; for Tax Inclusive: subtotal already includes GST)
+  const amountAfterTax = isTaxInclusive
+    ? subtotal
+    : Math.round((subtotal + taxAmountValue) * 100) / 100;
+
+  // Step 2: Apply coupon discount on the post-tax amount
+  let discountAmount = 0;
+  if (appliedCoupon) {
+    if (appliedCoupon.discount_type === "percentage") {
+      discountAmount = (amountAfterTax * parseFloat(appliedCoupon.discount_value || 0)) / 100;
+    } else {
+      discountAmount = parseFloat(appliedCoupon.discount_value || 0);
+    }
+    discountAmount = Math.min(amountAfterTax, Math.max(0, Math.round(discountAmount * 100) / 100));
+  }
+
+  const amountAfterCoupon = Math.max(0, Math.round((amountAfterTax - discountAmount) * 100) / 100);
+
   const applyCoupon = async () => {
     if (!couponCode.trim()) {
       setCouponError("Please enter a coupon code");
@@ -331,8 +383,9 @@ const Checkout = () => {
         return;
       }
 
-      // Check minimum order value
-      if (subtotal < parseFloat(coupon.min_order_value)) {
+      // Check minimum order value (against post-tax order amount)
+      const minOrderValue = parseFloat(coupon.min_order_value) || 0;
+      if (minOrderValue > 0 && amountAfterTax < minOrderValue) {
         setCouponError(`Minimum order value should be ₹${coupon.min_order_value}`);
         setAppliedCoupon(null);
         setCouponLoading(false);
@@ -949,9 +1002,6 @@ const Checkout = () => {
     return hours * 60 + minutes < todayCutoffMinutes;
   };
 
-  const floorAmount = (value) => Math.max(0, Math.floor(Number(value || 0)));
-
-  const subtotal = checkoutItems.reduce((total, item) => total + parseFloat(item.price || 0) * item.quantity, 0);
   const deliveryInfo = calculateDeliveryCharge(distanceInfo.distanceKm, subtotal);
   const shipping = deliveryMethod === "pickup" ? 0 : deliveryInfo.charge;
 
@@ -959,44 +1009,7 @@ const Checkout = () => {
     { value: "online", label: "Online Payment" },
   ], []);
 
-  // Calculate coupon discount
-  let discountAmount = 0;
-  if (appliedCoupon) {
-    if (appliedCoupon.discount_type === "percentage") {
-      discountAmount = (subtotal * parseFloat(appliedCoupon.discount_value)) / 100;
-    } else {
-      discountAmount = parseFloat(appliedCoupon.discount_value);
-    }
-    discountAmount = floorAmount(discountAmount);
-  }
-
-  // Calculate Tax & GST from /admin/settings
-  const taxableAmount = Math.max(0, subtotal - discountAmount);
-  const isGstEnabled = Boolean(
-    taxSettings &&
-    !(taxSettings.enable_gst === 0 || taxSettings.enable_gst === false || taxSettings.enable_gst === "0")
-  );
-  const gstPercent = isGstEnabled
-    ? parseFloat(String(taxSettings.default_gst_percentage || "0%").replace("%", "")) || 0
-    : 0;
-  const isTaxInclusive = isGstEnabled && taxSettings.tax_mode === "Tax Inclusive";
-
-  let calculatedTax = 0;
-  let taxLabel = "";
-  if (isGstEnabled) {
-    if (isTaxInclusive) {
-      calculatedTax = (taxableAmount * gstPercent) / (100 + gstPercent);
-      taxLabel = `Includes GST (${gstPercent}%)`;
-    } else {
-      calculatedTax = (taxableAmount * gstPercent) / 100;
-      taxLabel = `GST (${gstPercent}%)`;
-    }
-  }
-  const taxAmountValue = Math.round(calculatedTax * 100) / 100;
-
-  const total = isTaxInclusive
-    ? Math.round((taxableAmount + shipping) * 100) / 100
-    : Math.round((taxableAmount + taxAmountValue + shipping) * 100) / 100;
+  const total = Math.round((amountAfterCoupon + shipping) * 100) / 100;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -1537,39 +1550,94 @@ order_type: deliveryMethod === "pickup" ? "Pickup" : "Delivery",
                   </div>
                 </div>
                 <div className="rounded-[1.75rem] border border-green-100 bg-white p-6 shadow-[0_20px_50px_rgba(14,104,39,0.08)]">
-
-                  <div className="mt-6 space-y-3 text-sm text-slate-600">
-                    <div className="flex justify-between"><span>Subtotal</span><span>₹{Number(subtotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-                    <div className="flex justify-between">
-                      <span>Delivery Charges</span>
-                      <span className={shipping === 0 ? "font-semibold text-green-600" : "font-semibold text-slate-800"}>
-                        {shipping === 0 ? "Free" : `₹${Number(shipping || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-                      </span>
-                    </div>
-                    {deliveryMethod === "delivery" && deliveryInfo.message && (
-                      <div className={`text-xs ${deliveryInfo.isError ? "text-red-600" : "text-green-600"}`}>
-                        {deliveryInfo.message}
-                      </div>
-                    )}
-                    {appliedCoupon && (
-                      <div className="flex justify-between">
-                        <span>Discount ({appliedCoupon.code})</span>
-                        <span className="font-semibold text-green-600">-₹{Number(discountAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                      </div>
-                    )}
+                  <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                    <h2 className="text-lg font-semibold text-slate-800">Price Breakdown</h2>
                     {isGstEnabled && (
-                      <div className="flex justify-between">
-                        <span>{taxLabel}</span>
-                        <span className="font-semibold text-slate-800">
+                      <span className="rounded-full bg-green-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#0e6827]">
+                        {isTaxInclusive ? "GST Included" : "GST Exclusive"}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-4 space-y-3 text-sm text-slate-600">
+                    <div className="flex justify-between">
+                      <span>Items Subtotal</span>
+                      <span className="font-medium text-slate-800">₹{formatCurrency(subtotal)}</span>
+                    </div>
+
+                    {isGstEnabled && (
+                      <div className="space-y-0.5">
+                        <div className="flex justify-between">
+                          <span>{taxLabel}</span>
+                          <span className="font-semibold text-slate-800">
+                            {isTaxInclusive
+                              ? `(₹${formatCurrency(taxAmountValue)})`
+                              : `+₹${formatCurrency(taxAmountValue)}`}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-400">
                           {isTaxInclusive
-                            ? `(₹${Number(taxAmountValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`
-                            : `₹${Number(taxAmountValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                            ? `Includes ₹${formatCurrency(taxAmountValue)} GST within ₹${formatCurrency(subtotal)} subtotal`
+                            : `${gstPercent}% GST on ₹${formatCurrency(subtotal)}`}
+                        </p>
+                      </div>
+                    )}
+
+                    {((isGstEnabled && !isTaxInclusive) || appliedCoupon) && (
+                      <div className="flex justify-between border-t border-dashed border-gray-200 pt-2.5 text-slate-700">
+                        <span className="font-medium">Amount After Tax</span>
+                        <span className="font-semibold text-slate-900">₹{formatCurrency(amountAfterTax)}</span>
+                      </div>
+                    )}
+
+                    {appliedCoupon && (
+                      <div className="space-y-2 rounded-xl bg-green-50/70 p-3 border border-green-100">
+                        <div className="flex justify-between">
+                          <span className="font-medium text-slate-700">
+                            Coupon Discount ({appliedCoupon.code})
+                          </span>
+                          <span className="font-semibold text-green-700">
+                            -₹{formatCurrency(discountAmount)}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-green-700">
+                          {appliedCoupon.discount_type === "percentage"
+                            ? `${appliedCoupon.discount_value}% off on ₹${formatCurrency(amountAfterTax)} (after tax)`
+                            : `Flat ₹${formatCurrency(appliedCoupon.discount_value)} off on ₹${formatCurrency(amountAfterTax)} (after tax)`}
+                        </p>
+                        <div className="flex justify-between border-t border-green-200/70 pt-1.5 text-xs font-semibold text-slate-800">
+                          <span>After Coupon Amount</span>
+                          <span>₹{formatCurrency(amountAfterCoupon)}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="space-y-0.5">
+                      <div className="flex justify-between">
+                        <span>Delivery Charges</span>
+                        <span className={shipping === 0 ? "font-semibold text-green-600" : "font-semibold text-slate-800"}>
+                          {shipping === 0 ? "Free" : `+₹${formatCurrency(shipping)}`}
                         </span>
                       </div>
-                    )}
-                    <div className="flex justify-between border-t border-gray-100 pt-3 text-base font-semibold text-slate-800">
-                      <span>Total</span>
-                      <span className="text-[#0e6827]">₹{Number(total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      {deliveryMethod === "delivery" && deliveryInfo.message && (
+                        <div className={`text-[11px] ${deliveryInfo.isError ? "text-red-600" : "text-green-600"}`}>
+                          {deliveryInfo.message}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="border-t border-gray-200 pt-3">
+                      <div className="flex justify-between text-base font-bold text-slate-900">
+                        <span>Total Payable</span>
+                        <span className="text-[#0e6827]">₹{formatCurrency(total)}</span>
+                      </div>
+                      <p className="mt-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-500">
+                        ₹{formatCurrency(subtotal)}
+                        {isGstEnabled && !isTaxInclusive ? ` + ₹${formatCurrency(taxAmountValue)} GST` : ""}
+                        {appliedCoupon ? ` - ₹${formatCurrency(discountAmount)} coupon` : ""}
+                        {shipping > 0 ? ` + ₹${formatCurrency(shipping)} delivery` : " + Free delivery"}
+                        {` = ₹${formatCurrency(total)}`}
+                      </p>
                     </div>
                   </div>
 
@@ -1607,7 +1675,11 @@ order_type: deliveryMethod === "pickup" ? "Pickup" : "Delivery",
                     {couponError && <p className="mt-2 text-xs text-red-600">{couponError}</p>}
                     {appliedCoupon && (
                       <p className="mt-2 text-xs text-green-600">
-                        ✓ Coupon applied: {appliedCoupon.discount_value}% off
+                        ✓ Coupon applied:{" "}
+                        {appliedCoupon.discount_type === "percentage"
+                          ? `${appliedCoupon.discount_value}% off`
+                          : `₹${formatCurrency(appliedCoupon.discount_value)} off`}{" "}
+                        on ₹{formatCurrency(amountAfterTax)} (saved ₹{formatCurrency(discountAmount)})
                       </p>
                     )}
                   </div>
