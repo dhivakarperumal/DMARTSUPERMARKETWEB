@@ -512,7 +512,7 @@ const AllProducts = () => {
                 </div>
                         </div>
 
-                        <div className="mt-4 flex flex-wrap items-center">
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                         <DateFilter
                             value={dateRange}
                             onChange={setDateRange}
@@ -522,10 +522,6 @@ const AllProducts = () => {
                             onEndDateChange={setCustomEnd}
                             onClear={clearListFilters}
                         />
-                        </div>
-                    </div>
-
-                    <div className="flex justify-end">
                         <button
                             type="button"
                             onClick={downloadBarcodesPDF}
@@ -533,6 +529,7 @@ const AllProducts = () => {
                         >
                             <FiDownload size={14} /> PDF Barcodes
                         </button>
+                        </div>
                     </div>
 
                     {viewMode === "table" ? (
