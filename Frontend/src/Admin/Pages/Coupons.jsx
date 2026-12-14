@@ -175,6 +175,21 @@ const Coupons = () => {
     }
   };
 
+  const [nowMs] = useState(() => Date.now());
+
+  const isCouponExpired = (coupon) => {
+    if (!coupon?.expiry_date) return false;
+    const exp = new Date(coupon.expiry_date);
+    if (Number.isNaN(exp.getTime())) return false;
+    const endOfDay = new Date(exp.getFullYear(), exp.getMonth(), exp.getDate(), 23, 59, 59, 999);
+    return nowMs > endOfDay.getTime();
+  };
+
+  const getCouponDisplayStatus = (coupon) => {
+    if (isCouponExpired(coupon)) return "expired";
+    return coupon?.status || "inactive";
+  };
+
   const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
   const filteredCoupons = coupons.filter(c => {
     const q = String(searchTerm || "").toLowerCase();
@@ -199,8 +214,8 @@ const Coupons = () => {
   if (loading) return <Loader />;
 
   const totalCount = coupons.length;
-  const activeCount = coupons.filter(c => c.status === 'active').length;
-  const inactiveCount = coupons.filter(c => c.status === 'inactive').length;
+  const activeCount = coupons.filter(c => c.status === 'active' && !isCouponExpired(c)).length;
+  const inactiveCount = coupons.filter(c => c.status !== 'active' || isCouponExpired(c)).length;
   const totalUsage = coupons.reduce((total, coupon) => total + (Number(coupon.usage_count) || 0), 0);
 
   return (
@@ -362,9 +377,14 @@ const Coupons = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className={`px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-lg border ${coupon.status === 'active' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-rose-50 text-rose-600 border-rose-200'}`}>
-                        {coupon.status}
-                      </span>
+                      {(() => {
+                        const displayStatus = getCouponDisplayStatus(coupon);
+                        return (
+                          <span className={`px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-lg border ${displayStatus === 'active' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-rose-50 text-rose-600 border-rose-200'}`}>
+                            {displayStatus}
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <button onClick={() => handleOpenModal(coupon)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-xl transition mr-2">
@@ -398,9 +418,14 @@ const Coupons = () => {
                     <h3 className="font-black text-slate-800 text-lg leading-tight">{coupon.name}</h3>
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mt-1 line-clamp-2">{coupon.description}</p>
                   </div>
-                  <span className={`px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-lg border flex-shrink-0 ${coupon.status === 'active' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-rose-50 text-rose-600 border-rose-200'}`}>
-                    {coupon.status}
-                  </span>
+                  {(() => {
+                    const displayStatus = getCouponDisplayStatus(coupon);
+                    return (
+                      <span className={`px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-lg border flex-shrink-0 ${displayStatus === 'active' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-rose-50 text-rose-600 border-rose-200'}`}>
+                        {displayStatus}
+                      </span>
+                    );
+                  })()}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100 mt-2">

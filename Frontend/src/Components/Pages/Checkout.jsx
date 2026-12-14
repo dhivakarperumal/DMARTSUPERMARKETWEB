@@ -172,9 +172,15 @@ const Checkout = () => {
         if (isNewCustomer) {
           // Fetch coupons
           const couponsRes = await api.get("/coupons");
-          const newCustomerCoupons = couponsRes.data?.coupons?.filter(
-            (c) => c.coupon_scope === "new_customers_only" && c.status === "active"
-          );
+          const now = Date.now();
+          const newCustomerCoupons = couponsRes.data?.coupons?.filter((c) => {
+            if (c.coupon_scope !== "new_customers_only" || c.status !== "active") return false;
+            if (!c.expiry_date) return true;
+            const exp = new Date(c.expiry_date);
+            if (Number.isNaN(exp.getTime())) return false;
+            const endOfDay = new Date(exp.getFullYear(), exp.getMonth(), exp.getDate(), 23, 59, 59, 999);
+            return now <= endOfDay.getTime();
+          });
 
           if (newCustomerCoupons && newCustomerCoupons.length > 0) {
             const coupon = newCustomerCoupons[0];

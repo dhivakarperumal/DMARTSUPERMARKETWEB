@@ -53,6 +53,9 @@ const getCoupons = async (req, res) => {
     try {
         await initCouponsTable();
         const pool = getPool();
+        await pool.query(
+            "UPDATE coupons SET status = 'inactive' WHERE status = 'active' AND DATE(expiry_date) < CURDATE()"
+        );
         const [coupons] = await pool.query("SELECT * FROM coupons ORDER BY created_at DESC");
         
         // Parse JSON fields
@@ -76,6 +79,10 @@ const getCouponById = async (req, res) => {
         await initCouponsTable();
         const pool = getPool();
         const { id } = req.params;
+        await pool.query(
+            "UPDATE coupons SET status = 'inactive' WHERE id = ? AND status = 'active' AND DATE(expiry_date) < CURDATE()",
+            [id]
+        );
         const [coupons] = await pool.query("SELECT * FROM coupons WHERE id = ?", [id]);
         if (coupons.length === 0) {
             return res.status(404).json({ success: false, message: "Coupon not found" });
