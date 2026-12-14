@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useAuth } from "../../../PrivateRouter/AuthContext";
 import api from "../../../api";
 import { toast } from "react-hot-toast";
@@ -141,6 +142,7 @@ export default function Address() {
   };
 
   return (
+    <>
     <div className="space-y-6">
       <div className="rounded-[1.75rem] border border-green-100 bg-white p-6 shadow-[0_20px_50px_rgba(14,104,39,0.08)]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -158,10 +160,89 @@ export default function Address() {
         </div>
       </div>
 
+      {/* Address Cards */}
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[1, 2].map(i => (
+            <div key={i} className="animate-pulse space-y-3 rounded-[1.75rem] border border-green-100 bg-white p-6">
+              <div className="h-4 bg-gray-100 rounded-full w-1/2" />
+              <div className="h-3 bg-gray-100 rounded-full w-3/4" />
+              <div className="h-3 bg-gray-100 rounded-full w-1/2" />
+            </div>
+          ))}
+        </div>
+      ) : addresses.length === 0 ? (
+        <div className="rounded-[1.75rem] border border-dashed border-green-200 bg-linear-to-br from-green-50 to-white p-12 text-center">
+          <FiMapPin size={32} className="text-gray-300 mx-auto mb-4" />
+          <p className="font-black text-gray-400 uppercase tracking-widest text-xs">No addresses saved yet</p>
+          <p className="text-xs text-gray-400 mt-1">Add a delivery address to get started</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {addresses.map((address) => (
+            <div
+              key={address.id}
+              className={`relative rounded-[1.75rem] border-2 bg-white p-6 transition-all ${address.is_default ? "border-green-200 shadow-[0_20px_40px_rgba(14,104,39,0.08)]" : "border-gray-100 shadow-sm"}`}
+            >
+              {Boolean(address.is_default) && (
+                <div className="absolute right-4 top-4 flex items-center gap-1 rounded-full bg-[#0e6827] px-3 py-1 text-[9px] font-black uppercase tracking-widest text-white">
+                  <FiCheck size={10} /> Default
+                </div>
+              )}
+
+              <div className="flex items-start gap-3 mb-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-green-50">
+                  <FiMapPin className="text-[#0e6827]" size={18} />
+                </div>
+                <div>
+                  <p className="font-black text-slate-800 text-sm">{address.customer_name}</p>
+                  <p className="text-xs text-gray-400 font-bold">{address.customer_phone}</p>
+                </div>
+              </div>
+
+              <div className="space-y-1 text-xs font-bold text-slate-600 leading-5 bg-gray-50 rounded-xl p-4 mb-4">
+                <p>{address.street_address}</p>
+                {(address.city || address.district) && (
+                  <p>{[address.city, address.district].filter(Boolean).join(", ")}</p>
+                )}
+                {(address.state || address.zip_code) && (
+                  <p>{[address.state, address.zip_code].filter(Boolean).join(" - ")}</p>
+                )}
+                <p className="text-gray-400">{address.country}</p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {!address.is_default && (
+                  <button
+                    onClick={() => handleSetDefault(address.id)}
+                    className="flex-1 rounded-xl border border-gray-200 py-2 text-[10px] font-black uppercase tracking-widest text-gray-500 transition-all hover:border-green-300 hover:bg-green-50 hover:text-[#0e6827]"
+                  >
+                    Set Default
+                  </button>
+                )}
+                <button
+                  onClick={() => handleEdit(address)}
+                  className="flex items-center gap-1.5 rounded-xl bg-gray-50 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-gray-500 transition-all hover:bg-green-50 hover:text-[#0e6827]"
+                >
+                  <FiEdit2 size={12} /> Edit
+                </button>
+                <button
+                  onClick={() => setDeleteTarget(address)}
+                  className="flex items-center gap-1.5 rounded-xl bg-gray-50 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-gray-400 transition-all hover:bg-red-50 hover:text-red-500"
+                >
+                  <FiTrash2 size={12} /> Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+
       {/* Add / Edit Form Popup */}
-      {showForm && (
+      {showForm && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
           onClick={() => !submitting && resetForm()}
         >
           <div
@@ -287,91 +368,14 @@ export default function Address() {
               </button>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Address Cards */}
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[1, 2].map(i => (
-            <div key={i} className="animate-pulse space-y-3 rounded-[1.75rem] border border-green-100 bg-white p-6">
-              <div className="h-4 bg-gray-100 rounded-full w-1/2" />
-              <div className="h-3 bg-gray-100 rounded-full w-3/4" />
-              <div className="h-3 bg-gray-100 rounded-full w-1/2" />
-            </div>
-          ))}
-        </div>
-      ) : addresses.length === 0 ? (
-        <div className="rounded-[1.75rem] border border-dashed border-green-200 bg-linear-to-br from-green-50 to-white p-12 text-center">
-          <FiMapPin size={32} className="text-gray-300 mx-auto mb-4" />
-          <p className="font-black text-gray-400 uppercase tracking-widest text-xs">No addresses saved yet</p>
-          <p className="text-xs text-gray-400 mt-1">Add a delivery address to get started</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {addresses.map((address) => (
-            <div
-              key={address.id}
-              className={`relative rounded-[1.75rem] border-2 bg-white p-6 transition-all ${address.is_default ? "border-green-200 shadow-[0_20px_40px_rgba(14,104,39,0.08)]" : "border-gray-100 shadow-sm"}`}
-            >
-              {address.is_default && (
-                <div className="absolute right-4 top-4 flex items-center gap-1 rounded-full bg-[#0e6827] px-3 py-1 text-[9px] font-black uppercase tracking-widest text-white">
-                  <FiCheck size={10} /> Default
-                </div>
-              )}
-
-              <div className="flex items-start gap-3 mb-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-green-50">
-                  <FiMapPin className="text-[#0e6827]" size={18} />
-                </div>
-                <div>
-                  <p className="font-black text-slate-800 text-sm">{address.customer_name}</p>
-                  <p className="text-xs text-gray-400 font-bold">{address.customer_phone}</p>
-                </div>
-              </div>
-
-              <div className="space-y-1 text-xs font-bold text-slate-600 leading-5 bg-gray-50 rounded-xl p-4 mb-4">
-                <p>{address.street_address}</p>
-                {(address.city || address.district) && (
-                  <p>{[address.city, address.district].filter(Boolean).join(", ")}</p>
-                )}
-                {(address.state || address.zip_code) && (
-                  <p>{[address.state, address.zip_code].filter(Boolean).join(" - ")}</p>
-                )}
-                <p className="text-gray-400">{address.country}</p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {!address.is_default && (
-                  <button
-                    onClick={() => handleSetDefault(address.id)}
-                    className="flex-1 rounded-xl border border-gray-200 py-2 text-[10px] font-black uppercase tracking-widest text-gray-500 transition-all hover:border-green-300 hover:bg-green-50 hover:text-[#0e6827]"
-                  >
-                    Set Default
-                  </button>
-                )}
-                <button
-                  onClick={() => handleEdit(address)}
-                  className="flex items-center gap-1.5 rounded-xl bg-gray-50 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-gray-500 transition-all hover:bg-green-50 hover:text-[#0e6827]"
-                >
-                  <FiEdit2 size={12} /> Edit
-                </button>
-                <button
-                  onClick={() => setDeleteTarget(address)}
-                  className="flex items-center gap-1.5 rounded-xl bg-gray-50 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-gray-400 transition-all hover:bg-red-50 hover:text-red-500"
-                >
-                  <FiTrash2 size={12} /> Delete
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Custom Delete Confirmation Popup */}
-      {deleteTarget && (
+      {deleteTarget && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
           onClick={() => !deleting && setDeleteTarget(null)}
         >
           <div
@@ -435,8 +439,9 @@ export default function Address() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
-    </div>
+    </>
   );
 }
