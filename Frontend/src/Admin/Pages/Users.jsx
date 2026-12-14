@@ -413,6 +413,7 @@ const Users = ({ initialTab = "All" }) => {
                         <table className="w-full text-left border-collapse block md:table">
                         <thead className="hidden md:table-header-group">
                             <tr className="bg-[#1b7f29]">
+                                <th className="px-6 py-4 text-xs font-bold text-white uppercase tracking-wider">S No</th>
                                 <th className="px-6 py-4 text-xs font-bold text-white uppercase tracking-wider">User</th>
                                 <th className="px-6 py-4 text-xs font-bold text-white uppercase tracking-wider">Contact</th>
                                 <th className="px-6 py-4 text-xs font-bold text-white uppercase tracking-wider">Role</th>
@@ -424,13 +425,13 @@ const Users = ({ initialTab = "All" }) => {
                         <tbody className="block md:table-row-group divide-y divide-gray-50 px-3 py-4 md:p-0">
                             {loading ? (
                                 <tr className="block md:table-row">
-                                    <td colSpan="5" className="px-6 py-8 text-center text-gray-500 font-bold block md:table-cell">
+                                    <td colSpan="7" className="px-6 py-8 text-center text-gray-500 font-bold block md:table-cell">
                                         Loading users...
                                     </td>
                                 </tr>
                             ) : filteredUsers.length === 0 ? (
                                 <tr className="block md:table-row">
-                                    <td colSpan="5" className="px-6 py-12 text-center block md:table-cell">
+                                    <td colSpan="7" className="px-6 py-12 text-center block md:table-cell">
                                         <div className="flex flex-col items-center justify-center gap-2">
                                             <div className="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center text-gray-300">
                                                 <FiSearch size={24} />
@@ -441,8 +442,15 @@ const Users = ({ initialTab = "All" }) => {
                                     </td>
                                 </tr>
                             ) : (
-                                currentItems.map((user) => (
+                                currentItems.map((user, index) => (
                                     <tr key={user.id} className="hover:bg-blue-50/30 transition-colors group block md:table-row bg-white md:bg-transparent border border-gray-100 md:border-0 rounded-2xl md:rounded-none mb-4 md:mb-0 shadow-sm md:shadow-none">
+                                        {/* Serial Number */}
+                                        <td className="px-3 py-4 md:px-6 md:py-4 block md:table-cell border-b border-gray-50 md:border-b-0">
+                                            <div className="flex md:block items-center justify-between w-full">
+                                                <span className="md:hidden text-[10px] font-black text-gray-400 uppercase tracking-widest">S No</span>
+                                                <span className="text-sm font-bold text-slate-700">{indexOfFirstItem + index + 1}</span>
+                                            </div>
+                                        </td>
                                         {/* User */}
                                         <td className="px-3 py-4 md:px-6 md:py-4 block md:table-cell border-b border-gray-50 md:border-b-0">
                                             <div className="flex md:block items-center justify-between w-full">

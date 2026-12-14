@@ -330,10 +330,8 @@ const VideoManagement = () => {
                     <p className="text-gray-500 font-bold">Loading videos...</p>
                 </div>
             ) : (
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden text-slate-800">
-                    <div className="p-6 border-b border-gray-50 flex items-center justify-between gap-4">
-                        <div />
-                    </div>
+                <div className="bg-white  rounded-2xl border border-gray-100 shadow-sm overflow-hidden text-slate-800">
+                  
 
                     <div className="overflow-x-auto">
                         {viewMode === 'table' ? (

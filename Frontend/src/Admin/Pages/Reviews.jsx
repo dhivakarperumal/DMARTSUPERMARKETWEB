@@ -387,7 +387,7 @@ const Reviews = () => {
       ) : viewMode === "table" ? (
 
         /* ══ TABLE VIEW ══ */
-        <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+        <div className="bg-white  rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
           {/* Table header row */}
           {hasListFilters && (
             <div className="flex justify-end px-6 py-3 border-b border-slate-100 bg-slate-50/60">
