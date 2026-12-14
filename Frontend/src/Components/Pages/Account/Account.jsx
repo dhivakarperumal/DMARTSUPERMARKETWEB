@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { FiUser, FiPackage, FiMapPin, FiLock} from "react-icons/fi";
+import { useEffect, useRef, useState } from "react";
+import { FiUser, FiPackage, FiMapPin, FiLock } from "react-icons/fi";
 import SetPassword from "./SetPassword";
 import PersonalInfo from "./PersonalInfo";
 import Orders from "./Orders";
@@ -11,9 +11,16 @@ import { useSearchParams } from "react-router-dom";
 export default function Account() {
 
   const [searchParams] = useSearchParams();
-const tab = searchParams.get("tab");
+  const tab = searchParams.get("tab");
 
-const [activeTab, setActiveTab] = useState(tab || "personal");
+  const [activeTab, setActiveTab] = useState(tab || "personal");
+  const contentRef = useRef(null);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.scrollTo({ top: 0 });
+    }
+  }, [activeTab]);
 
   const menuItems = [
     {
@@ -41,13 +48,13 @@ const [activeTab, setActiveTab] = useState(tab || "personal");
   return (
     <>
       <PageHeader title="My Account" />
-      <div className="min-h-screen bg-[#f7f8f3] py-10 sm:py-16">
+      <div className="bg-[#f7f8f3] py-10 sm:py-12">
         <PageContainer>
-          <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
 
             {/* SIDEBAR */}
 
-            <div className="overflow-hidden rounded-[1.5rem] border border-green-100 bg-gradient-to-br from-[#0e6827] via-[#168637] to-[#0b511d] p-5 shadow-[0_20px_50px_rgba(14,104,39,0.18)] h-fit">
+            <aside className="overflow-hidden rounded-[1.5rem] border border-green-100 bg-gradient-to-br from-[#0e6827] via-[#168637] to-[#0b511d] p-5 shadow-[0_20px_50px_rgba(14,104,39,0.18)] h-fit lg:sticky lg:top-32">
               <div className="rounded-[1.25rem] border border-white/20 bg-white/10 p-4 backdrop-blur-sm">
                 <p className="text-sm font-semibold uppercase tracking-[0.25em] text-green-100">
                   Account
@@ -77,11 +84,14 @@ const [activeTab, setActiveTab] = useState(tab || "personal");
                   </button>
                 ))}
               </div>
-            </div>
+            </aside>
 
             {/* MAIN CONTENT */}
 
-            <div className="lg:col-span-1">
+            <div
+              ref={contentRef}
+              className="lg:col-span-1 lg:max-h-[calc(100vh-9.5rem)] lg:overflow-y-auto lg:pr-2"
+            >
 
               {activeTab === "personal" && <PersonalInfo />}
 

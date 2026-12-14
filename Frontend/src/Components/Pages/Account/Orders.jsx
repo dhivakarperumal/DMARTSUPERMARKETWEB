@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useContext } from "react";
-import PageContainer from "../../CommenComponents/PageContainer";
 import { Package, Truck, CheckCircle, Clock, XCircle } from "lucide-react";
 import { AuthContext } from "../../../PrivateRouter/AuthContext";
 import api from "../../../api";
@@ -111,9 +110,8 @@ export default function Orders() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f8f3] py-8 sm:py-10">
-      <PageContainer>
-        <div className="mx-auto max-w-5xl space-y-6">
+    <div>
+      <div className="space-y-6">
           <div className="rounded-[1.75rem] border border-green-100 bg-white p-6 shadow-[0_20px_50px_rgba(14,104,39,0.08)]">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
@@ -614,7 +612,6 @@ export default function Orders() {
             </div>
           </div>
         )}
-      </PageContainer>
 
       <style>
         {`
