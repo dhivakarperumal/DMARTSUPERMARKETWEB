@@ -3,6 +3,9 @@ const cors = require("cors");
 const path = require("path");
 const multer = require("multer");
 const fs = require("fs");
+const crypto = require("crypto");
+const http = require("http");
+const https = require("https");
 require("dotenv").config();
 const jwt = require("jsonwebtoken");
 const db = require("./src/config/db");
@@ -130,29 +133,161 @@ const handleUpload = (req, res) => {
 app.post("/api/upload", upload.array("files[]"), handleUpload);
 app.post("/api/upload/:category", upload.array("files[]"), handleUpload);
 
+const UPLOADS_ROOT = path.resolve(__dirname, "uploads");
+const UPLOADS_FALLBACK_ORIGIN = (
+  process.env.UPLOADS_FALLBACK_ORIGIN ||
+  (process.env.NODE_ENV !== "production" ? "https://dmart.qtechx.com" : "")
+).replace(/\/+$/, "");
+const UPLOADS_MISSING_TTL_MS = 10 * 60 * 1000;
+const missingUploadCache = new Map();
+const inflightUploadDownloads = new Map();
+
+const fileExistsLocally = async (filePath) => {
+  try {
+    const stat = await fs.promises.stat(filePath);
+    return stat.isFile();
+  } catch {
+    return false;
+  }
+};
+
+const fetchUploadToDisk = (posixPath, destPath) => {
+  if (!UPLOADS_FALLBACK_ORIGIN) return Promise.resolve(false);
+
+  const cachedMissingUntil = missingUploadCache.get(posixPath);
+  if (cachedMissingUntil && cachedMissingUntil > Date.now()) {
+    return Promise.resolve(false);
+  }
+  if (cachedMissingUntil) {
+    missingUploadCache.delete(posixPath);
+  }
+
+  if (inflightUploadDownloads.has(posixPath)) {
+    return inflightUploadDownloads.get(posixPath);
+  }
+
+  const encodedPath = posixPath.split("/").map(encodeURIComponent).join("/");
+  const upstreamUrl = `${UPLOADS_FALLBACK_ORIGIN}/api/uploads/${encodedPath}`;
+  const parsed = new URL(upstreamUrl);
+  const client = parsed.protocol === "https:" ? https : http;
+
+  const task = new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      inflightUploadDownloads.delete(posixPath);
+      resolve(ok);
+    };
+
+    const request = client.get(
+      upstreamUrl,
+      {
+        headers: {
+          "User-Agent": "DMart-Uploads-Fallback/1.0",
+          "X-Uploads-Fallback": "1",
+          Accept: "image/*,*/*;q=0.8",
+        },
+        timeout: 10000,
+      },
+      (upstreamRes) => {
+        const contentType = String(upstreamRes.headers["content-type"] || "").toLowerCase();
+        if (upstreamRes.statusCode !== 200 || contentType.includes("text/html")) {
+          upstreamRes.resume();
+          if (upstreamRes.statusCode === 404 || contentType.includes("text/html")) {
+            missingUploadCache.set(posixPath, Date.now() + UPLOADS_MISSING_TTL_MS);
+          }
+          return finish(false);
+        }
+
+        fs.mkdirSync(path.dirname(destPath), { recursive: true });
+        const tmpPath = `${destPath}.tmp-${process.pid}-${Date.now()}`;
+        const writeStream = fs.createWriteStream(tmpPath);
+
+        const cleanupTmp = () => {
+          fs.promises.unlink(tmpPath).catch(() => {});
+        };
+
+        upstreamRes.pipe(writeStream);
+
+        writeStream.on("finish", async () => {
+          try {
+            await fs.promises.rename(tmpPath, destPath);
+            finish(true);
+          } catch {
+            cleanupTmp();
+            finish(false);
+          }
+        });
+
+        writeStream.on("error", () => {
+          cleanupTmp();
+          finish(false);
+        });
+
+        upstreamRes.on("error", () => {
+          writeStream.destroy();
+          cleanupTmp();
+          finish(false);
+        });
+      }
+    );
+
+    request.on("timeout", () => {
+      request.destroy();
+      finish(false);
+    });
+
+    request.on("error", () => {
+      finish(false);
+    });
+  });
+
+  inflightUploadDownloads.set(posixPath, task);
+  return task;
+};
+
 // Serve uploaded files via a safe manual route and fallback static middleware
-app.get(['/uploads/*', '/api/uploads/*'], (req, res) => {
+app.get(['/uploads/*', '/api/uploads/*'], async (req, res) => {
   const relativePath = req.params[0];
   if (!relativePath) {
     return res.status(404).end();
   }
 
   const normalizedRelativePath = path.normalize(relativePath).replace(/^([\\/]+|\.\.([\\/]|$))+/, "");
-  const filePath = path.join(__dirname, 'uploads', normalizedRelativePath);
-  const uploadsRoot = path.join(__dirname, 'uploads');
+  const filePath = path.resolve(UPLOADS_ROOT, normalizedRelativePath);
 
-  if (!filePath.startsWith(uploadsRoot)) {
+  if (!filePath.startsWith(UPLOADS_ROOT + path.sep)) {
     return res.status(403).end();
   }
 
-  res.sendFile(filePath, (err) => {
-    if (err) {
-      console.error('Upload file serve error:', err);
-      if (err.code === 'ENOENT') {
-        return res.status(404).end();
+  let available = await fileExistsLocally(filePath);
+  if (!available && UPLOADS_FALLBACK_ORIGIN && req.headers["x-uploads-fallback"] !== "1") {
+    try {
+      const fallbackHost = new URL(UPLOADS_FALLBACK_ORIGIN).host;
+      if (req.get("host") !== fallbackHost) {
+        const posixPath = normalizedRelativePath.replace(/\\/g, "/");
+        available = await fetchUploadToDisk(posixPath, filePath);
       }
-      return res.status(err.status || 500).end();
+    } catch {
+      available = false;
     }
+  }
+
+  if (!available) {
+    return res.status(404).end();
+  }
+
+  res.sendFile(filePath, (err) => {
+    if (!err) return;
+    if (err.code === 'ENOENT') {
+      return res.status(404).end();
+    }
+    if (err.code === 'ECONNABORTED' || res.headersSent) {
+      return;
+    }
+    console.error('Upload file serve error:', err);
+    return res.status(err.status || 500).end();
   });
 });
 
@@ -160,9 +295,6 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Proxy endpoint with host allowlist and simple disk cache.
-const crypto = require('crypto');
-const http = require('http');
-const https = require('https');
 
 const PROXY_ALLOWED_HOSTS = (process.env.PROXY_ALLOWED_HOSTS || 'dmart.qtechx.com').split(',').map(s => s.trim()).filter(Boolean);
 const PROXY_CACHE_DIR = path.join(__dirname, 'uploads', 'proxy-cache');
