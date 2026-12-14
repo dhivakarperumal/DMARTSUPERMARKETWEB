@@ -409,8 +409,20 @@ const getOrderById = async (req, res) => {
     try {
         await initOrdersTable();
         const pool = getPool();
-        const { id } = req.params;
-        const [orders] = await pool.query("SELECT * FROM orders WHERE id = ?", [id]);
+        const rawIdentifier = String(req.params.id || "").trim();
+        if (!rawIdentifier) {
+            return res.status(400).json({ message: "Order ID is required" });
+        }
+
+        const isNumericId = /^\d+$/.test(rawIdentifier);
+        const query = isNumericId
+            ? "SELECT * FROM orders WHERE id = ? OR UPPER(order_id) = UPPER(?) OR tracking_number = ? LIMIT 1"
+            : "SELECT * FROM orders WHERE UPPER(order_id) = UPPER(?) OR tracking_number = ? OR unique_id = ? LIMIT 1";
+        const params = isNumericId
+            ? [Number(rawIdentifier), rawIdentifier, rawIdentifier]
+            : [rawIdentifier, rawIdentifier, rawIdentifier];
+
+        const [orders] = await pool.query(query, params);
         if (!orders || orders.length === 0) {
             return res.status(404).json({ message: "Order not found" });
         }

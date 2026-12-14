@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import logo from "/images/logo.png";
 import PageContainer from "./PageContainer";
+import TrackOrderModal from "./TrackOrderModal";
 import api, { getProductImageUrl } from "../../api";
 import { toast } from "react-hot-toast";
 import { FiHome, FiShoppingBag, FiGrid, FiFileText, FiPhone, FiChevronRight, FiTag } from "react-icons/fi";
@@ -60,6 +61,7 @@ const Navbar = () => {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [userMenu, setUserMenu] = useState(false);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
+  const [trackOrderOpen, setTrackOrderOpen] = useState(false);
   const [sidebarPanel, setSidebarPanel] = useState(null); // 'cart' | 'wishlist' | null
   const [categories, setCategories] = useState([]);
   const [allCategories, setAllCategories] = useState([]);
@@ -953,11 +955,16 @@ const Navbar = () => {
                 </div>
               </div>
 
-              {/* Hot Deals */}
+              {/* Track Order */}
               <div className="flex justify-end">
-                <Link to="/combo" className="bg-white text-[#16a34a] flex items-center gap-1.5 px-4 py-1.5 rounded text-[13px] font-bold  hover:bg-[#f0fdf4] hover:text-[#15803d] transition shadow-sm h-8">
-                  Combo <span className="text-sm">🔥</span>
-                </Link>
+                <button
+                  type="button"
+                  onClick={() => setTrackOrderOpen(true)}
+                  className="bg-white text-[#16a34a] flex items-center gap-1.5 px-4 py-1.5 rounded text-[13px] font-bold hover:bg-[#f0fdf4] hover:text-[#15803d] transition shadow-sm h-8 cursor-pointer"
+                >
+                  <Package size={15} />
+                  <span>Track Order</span>
+                </button>
               </div>
 
             </div>
@@ -1082,6 +1089,17 @@ const Navbar = () => {
                     <FiChevronRight size={18} />
                   </button>
 
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenu(false);
+                      setTrackOrderOpen(true);
+                    }}
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-[#0e6827] bg-green-50 hover:bg-green-100 transition font-semibold w-full text-left"
+                  >
+                    <Package size={18} /> Track Order
+                  </button>
+
                   <div className="my-2 border-t border-gray-100"></div>
 
                   <Link to="/cart" onClick={() => setMobileMenu(false)} className="flex items-center justify-between px-4 py-3 rounded-lg text-sm text-gray-700 hover:bg-green-50 hover:text-green-800 transition font-medium">
@@ -1161,6 +1179,12 @@ const Navbar = () => {
           </div>
         </div>
       )}
+
+      <TrackOrderModal
+        open={trackOrderOpen}
+        onClose={() => setTrackOrderOpen(false)}
+        user={user}
+      />
     </div>
   );
 };
