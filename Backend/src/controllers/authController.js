@@ -286,3 +286,150 @@ exports.updateUser = async (req, res) => {
         res.status(500).json({ error: 'Internal server error', details: error.message });
     }
 };
+
+const findUserByIdentifier = async (identifier) => {
+    const isNumericId = /^\d+$/.test(String(identifier));
+    const query = isNumericId
+        ? 'SELECT * FROM users WHERE id = ? OR user_id = ? LIMIT 1'
+        : 'SELECT * FROM users WHERE user_id = ? LIMIT 1';
+    const params = isNumericId ? [Number(identifier), String(identifier)] : [String(identifier)];
+    const [users] = await pool.query(query, params);
+    return users[0] || null;
+};
+
+const sanitizeUser = (user) => {
+    if (!user) return null;
+    const { password, password_hash, ...safeUser } = user;
+    return safeUser;
+};
+
+exports.getProfile = async (req, res) => {
+    try {
+        const user = await findUserByIdentifier(req.params.id);
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+        return res.status(200).json(sanitizeUser(user));
+    } catch (error) {
+        console.error('Error fetching profile:', error);
+        return res.status(500).json({ success: false, message: 'Failed to fetch profile' });
+    }
+};
+
+exports.updateProfile = async (req, res) => {
+    try {
+        const existingUser = await findUserByIdentifier(req.params.id);
+        if (!existingUser) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        const { username, email } = req.body || {};
+        if (!username || !String(username).trim()) {
+            return res.status(400).json({ success: false, message: 'Username is required' });
+        }
+        if (!email || !String(email).trim()) {
+            return res.status(400).json({ success: false, message: 'Email is required' });
+        }
+
+        const editableFields = [
+            'username', 'name', 'email', 'phone',
+            'street_address', 'city', 'district', 'state', 'country', 'zip_code'
+        ];
+        const updateFields = [];
+        const updateValues = [];
+
+        for (const field of editableFields) {
+            if (
+                Object.prototype.hasOwnProperty.call(existingUser, field) &&
+                req.body[field] !== undefined
+            ) {
+                updateFields.push(`${field} = ?`);
+                updateValues.push(req.body[field] === '' ? null : req.body[field]);
+            }
+        }
+
+        if (Object.prototype.hasOwnProperty.call(existingUser, 'updated_at')) {
+            updateFields.push('updated_at = NOW()');
+        }
+
+        if (updateFields.length > 0) {
+            updateValues.push(existingUser.id);
+            await pool.query(
+                `UPDATE users SET ${updateFields.join(', ')} WHERE id = ?`,
+                updateValues
+            );
+        }
+
+        const updatedUser = await findUserByIdentifier(existingUser.id);
+        return res.status(200).json({
+            success: true,
+            message: 'Profile updated successfully',
+            user: sanitizeUser(updatedUser),
+        });
+    } catch (error) {
+        console.error('Error updating profile:', error);
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(400).json({ success: false, message: 'Email, username, or phone is already in use' });
+        }
+        return res.status(500).json({ success: false, message: 'Failed to update profile' });
+    }
+};
+
+exports.updatePassword = async (req, res) => {
+    try {
+        const { currentPassword, newPassword } = req.body || {};
+
+        if (!currentPassword || !String(currentPassword).trim()) {
+            return res.status(400).json({ success: false, message: 'Current password is required' });
+        }
+
+        if (!newPassword || String(newPassword).length < 6) {
+            return res.status(400).json({ success: false, message: 'New password must be at least 6 characters' });
+        }
+
+        const user = await findUserByIdentifier(req.params.id);
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        const storedHash = user.password_hash || user.password || null;
+        const isMatch = await verifyPassword(currentPassword, storedHash);
+        if (!isMatch) {
+            return res.status(400).json({ success: false, message: 'Current password is incorrect' });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        const setClauses = [];
+        const values = [];
+
+        if (Object.prototype.hasOwnProperty.call(user, 'password')) {
+            setClauses.push('password = ?');
+            values.push(hashedPassword);
+        }
+        if (Object.prototype.hasOwnProperty.call(user, 'password_hash')) {
+            setClauses.push('password_hash = ?');
+            values.push(hashedPassword);
+        }
+        if (Object.prototype.hasOwnProperty.call(user, 'updated_at')) {
+            setClauses.push('updated_at = NOW()');
+        }
+
+        if (setClauses.length === 0) {
+            return res.status(500).json({ success: false, message: 'Password column not configured on users table' });
+        }
+
+        values.push(user.id);
+        await pool.query(
+            `UPDATE users SET ${setClauses.join(', ')} WHERE id = ?`,
+            values
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: 'Password updated successfully',
+        });
+    } catch (error) {
+        console.error('Error updating password:', error);
+        return res.status(500).json({ success: false, message: 'Failed to update password' });
+    }
+};

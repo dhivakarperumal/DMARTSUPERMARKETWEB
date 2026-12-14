@@ -1,8 +1,8 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import { AuthContext } from "../../../PrivateRouter/AuthContext";
 import api from "../../../api";
 import { toast } from "react-hot-toast";
-import { FiLock, FiKey, FiLoader } from "react-icons/fi";
+import { FiLock, FiKey, FiLoader, FiEye, FiEyeOff } from "react-icons/fi";
 
 const SetPassword = () => {
 
@@ -11,7 +11,22 @@ const SetPassword = () => {
   const [currentPwd, setCurrentPwd] = useState("");
   const [newPwd, setNewPwd] = useState("");
   const [confirmPwd, setConfirmPwd] = useState("");
+  const [showPasswords, setShowPasswords] = useState({
+    current: false,
+    next: false,
+    confirm: false,
+  });
   const [loading, setLoading] = useState(false);
+
+  const toggleVisibility = (field) => {
+    setShowPasswords((prev) => ({ ...prev, [field]: !prev[field] }));
+  };
+
+  const passwordFields = [
+    { key: "current", placeholder: "Current Password", value: currentPwd, onChange: setCurrentPwd },
+    { key: "next", placeholder: "New Password", value: newPwd, onChange: setNewPwd },
+    { key: "confirm", placeholder: "Confirm New Password", value: confirmPwd, onChange: setConfirmPwd },
+  ];
 
   const handlePasswordUpdate = async () => {
 
@@ -69,29 +84,25 @@ const SetPassword = () => {
 
       <div className="space-y-4">
 
-        <input
-          type="password"
-          placeholder="Current Password"
-          value={currentPwd}
-          onChange={(e)=>setCurrentPwd(e.target.value)}
-          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
-        />
-
-        <input
-          type="password"
-          placeholder="New Password"
-          value={newPwd}
-          onChange={(e)=>setNewPwd(e.target.value)}
-          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
-        />
-
-        <input
-          type="password"
-          placeholder="Confirm New Password"
-          value={confirmPwd}
-          onChange={(e)=>setConfirmPwd(e.target.value)}
-          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
-        />
+        {passwordFields.map((field) => (
+          <div key={field.key} className="relative">
+            <input
+              type={showPasswords[field.key] ? "text" : "password"}
+              placeholder={field.placeholder}
+              value={field.value}
+              onChange={(e) => field.onChange(e.target.value)}
+              className="w-full rounded-xl border border-gray-200 py-3 pl-4 pr-11 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
+            />
+            <button
+              type="button"
+              onClick={() => toggleVisibility(field.key)}
+              aria-label={`${showPasswords[field.key] ? "Hide" : "Show"} ${field.placeholder}`}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-gray-800"
+            >
+              {showPasswords[field.key] ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+            </button>
+          </div>
+        ))}
 
         <button
           onClick={handlePasswordUpdate}
