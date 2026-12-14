@@ -37,6 +37,7 @@ const Checkout = () => {
   const [couponError, setCouponError] = useState("");
   const [couponLoading, setCouponLoading] = useState(false);
   const [storeSettings, setStoreSettings] = useState(null);
+  const [taxSettings, setTaxSettings] = useState(null);
 
   const [pickupConfig] = useState(() => {
     const todayDate = new Date();
@@ -152,12 +153,24 @@ const Checkout = () => {
     }
   };
 
+  const fetchTaxSettings = async () => {
+    try {
+      const response = await api.get("/settings/tax");
+      if (response.data?.success && response.data?.data) {
+        setTaxSettings(response.data.data);
+      }
+    } catch (error) {
+      console.error("Error fetching tax settings:", error);
+    }
+  };
+
   useEffect(() => {
     const initializeCheckout = async () => {
       await Promise.all([
         fetchDeliveryCharges(),
         fetchPaymentSettings(),
         fetchStoreSettings(),
+        fetchTaxSettings(),
       ]);
     };
 
@@ -957,7 +970,33 @@ const Checkout = () => {
     discountAmount = floorAmount(discountAmount);
   }
 
-  let total = floorAmount(subtotal - discountAmount + shipping);
+  // Calculate Tax & GST from /admin/settings
+  const taxableAmount = Math.max(0, subtotal - discountAmount);
+  const isGstEnabled = Boolean(
+    taxSettings &&
+    !(taxSettings.enable_gst === 0 || taxSettings.enable_gst === false || taxSettings.enable_gst === "0")
+  );
+  const gstPercent = isGstEnabled
+    ? parseFloat(String(taxSettings.default_gst_percentage || "0%").replace("%", "")) || 0
+    : 0;
+  const isTaxInclusive = isGstEnabled && taxSettings.tax_mode === "Tax Inclusive";
+
+  let calculatedTax = 0;
+  let taxLabel = "";
+  if (isGstEnabled) {
+    if (isTaxInclusive) {
+      calculatedTax = (taxableAmount * gstPercent) / (100 + gstPercent);
+      taxLabel = `Includes GST (${gstPercent}%)`;
+    } else {
+      calculatedTax = (taxableAmount * gstPercent) / 100;
+      taxLabel = `GST (${gstPercent}%)`;
+    }
+  }
+  const taxAmountValue = Math.round(calculatedTax * 100) / 100;
+
+  const total = isTaxInclusive
+    ? Math.round((taxableAmount + shipping) * 100) / 100
+    : Math.round((taxableAmount + taxAmountValue + shipping) * 100) / 100;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -1007,13 +1046,16 @@ order_type: deliveryMethod === "pickup" ? "Pickup" : "Delivery",
       payment_method: paymentMethod === "online" ? "Online Payment" : "Cash",
       payment_id: paymentId,
       items: orderItems,
-      total_amount: floorAmount(total),
+      total_amount: Math.round(total * 100) / 100,
       delivery_charge: floorAmount(shipping),
       delivery_method: deliveryMethod,
       distance_km: deliveryMethod === "pickup" ? 0 : distanceInfo.distanceKm,
       coupon_code: appliedCoupon?.code || null,
       coupon_discount: discountAmount || 0,
       subtotal_before_discount: subtotal,
+      tax_amount: taxAmountValue,
+      tax_percentage: gstPercent,
+      tax_mode: isGstEnabled ? (taxSettings?.tax_mode || "Tax Exclusive") : null,
       pickup_date: form.pickup_date || null,
       pickup_time: form.pickup_time || null,
       pickup_person_name: form.pickup_person_name || null,
@@ -1149,7 +1191,7 @@ order_type: deliveryMethod === "pickup" ? "Pickup" : "Delivery",
 
       const options = {
         key: paymentSettings.razorpayKey,
-        amount: floorAmount(total) * 100,
+        amount: Math.round(total * 100),
         currency: "INR",
         name: "D-Mart Supermarket",
         description: "Order Payment",
@@ -1513,6 +1555,16 @@ order_type: deliveryMethod === "pickup" ? "Pickup" : "Delivery",
                       <div className="flex justify-between">
                         <span>Discount ({appliedCoupon.code})</span>
                         <span className="font-semibold text-green-600">-₹{Number(discountAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      </div>
+                    )}
+                    {isGstEnabled && (
+                      <div className="flex justify-between">
+                        <span>{taxLabel}</span>
+                        <span className="font-semibold text-slate-800">
+                          {isTaxInclusive
+                            ? `(₹${Number(taxAmountValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`
+                            : `₹${Number(taxAmountValue || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                        </span>
                       </div>
                     )}
                     <div className="flex justify-between border-t border-gray-100 pt-3 text-base font-semibold text-slate-800">
