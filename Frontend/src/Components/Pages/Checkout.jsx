@@ -1,4 +1,4 @@
-import { useContext, useState, useEffect, useMemo } from "react";
+import { useContext, useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
@@ -24,7 +24,13 @@ const Checkout = () => {
   const [addresses, setAddresses] = useState([]);
   const [selectedAddress, setSelectedAddress] = useState(null);
   const [showSavedAddressModal, setShowSavedAddressModal] = useState(false);
-  const [distanceInfo, setDistanceInfo] = useState({ loading: false, error: "", distanceKm: null });
+  const distanceCalcIdRef = useRef(0);
+  const [distanceInfo, setDistanceInfo] = useState({
+    loading: false,
+    loadingMessage: "",
+    error: "",
+    distanceKm: null,
+  });
   const [deliveryCharges, setDeliveryCharges] = useState(null);
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
@@ -522,6 +528,7 @@ const Checkout = () => {
       address: fullAddress,
       latitude: userLat,
       longitude: userLng,
+      source: "gps",
     });
 
     setSelectedAddress(null);
@@ -537,20 +544,28 @@ const Checkout = () => {
   };
 
   const detectDistanceToShop = async () => {
+    const calcId = ++distanceCalcIdRef.current;
+
     if (!navigator.geolocation) {
-      setDistanceInfo({ loading: false, error: "Location access is not supported by this browser.", distanceKm: null });
+      setDistanceInfo({ loading: false, loadingMessage: "", error: "Location access is not supported by this browser.", distanceKm: null });
       return;
     }
 
-    setDistanceInfo((prev) => ({ ...prev, loading: true, error: "" }));
+    setDistanceInfo((prev) => ({
+      ...prev,
+      loading: true,
+      loadingMessage: "Fetching your current location...",
+      error: "",
+    }));
 
     // Ensure store settings are loaded before proceeding
     let currentStoreSettings = storeSettings;
     if (!currentStoreSettings || !currentStoreSettings.latitude || !currentStoreSettings.longitude) {
       console.log("Store settings not available, fetching...");
       currentStoreSettings = await fetchStoreSettings();
+      if (calcId !== distanceCalcIdRef.current) return;
       if (!currentStoreSettings || !currentStoreSettings.latitude || !currentStoreSettings.longitude) {
-        setDistanceInfo({ loading: false, error: 'Store location is not configured by admin.', distanceKm: null });
+        setDistanceInfo({ loading: false, loadingMessage: "", error: 'Store location is not configured by admin.', distanceKm: null });
         return;
       }
     }
@@ -558,13 +573,15 @@ const Checkout = () => {
     // Fetch user's current position and compute distance to shop using admin-configured storeSettings.
     navigator.permissions && navigator.permissions.query
       ? navigator.permissions.query({ name: 'geolocation' }).then((perm) => {
+        if (calcId !== distanceCalcIdRef.current) return;
         if (perm.state === 'denied') {
-          setDistanceInfo({ loading: false, error: 'Location permission is denied. Please enable location access in your browser.', distanceKm: null });
+          setDistanceInfo({ loading: false, loadingMessage: "", error: 'Location permission is denied. Please enable location access in your browser.', distanceKm: null });
           return;
         }
 
         navigator.geolocation.getCurrentPosition(
           async (position) => {
+            if (calcId !== distanceCalcIdRef.current) return;
             try {
               const userLat = position.coords.latitude;
               const userLng = position.coords.longitude;
@@ -575,6 +592,7 @@ const Checkout = () => {
 
               // attempt to refresh delivery charges
               await fetchDeliveryCharges();
+              if (calcId !== distanceCalcIdRef.current) return;
 
               // Reverse geocode to fill form address fields (user's address only)
               try {
@@ -582,24 +600,27 @@ const Checkout = () => {
                   `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${userLat}&lon=${userLng}&addressdetails=1`
                 );
 
-                if (reverseResponse.ok) {
+                if (reverseResponse.ok && calcId === distanceCalcIdRef.current) {
                   const reverseData = await reverseResponse.json();
                   populateLocationAddress(reverseData, userLat, userLng);
                 }
               } catch (err) { console.warn('Reverse geocode failed', err); }
 
-              setDistanceInfo({ loading: false, error: '', distanceKm: Number(distance.toFixed(1)) });
+              if (calcId !== distanceCalcIdRef.current) return;
+              setDistanceInfo({ loading: false, loadingMessage: "", error: '', distanceKm: Number(distance.toFixed(1)) });
             } catch (error) {
+              if (calcId !== distanceCalcIdRef.current) return;
               console.error(error);
-              setDistanceInfo({ loading: false, error: 'We could not calculate the distance right now.', distanceKm: null });
+              setDistanceInfo({ loading: false, loadingMessage: "", error: 'We could not calculate the distance right now.', distanceKm: null });
             }
           },
           (error) => {
+            if (calcId !== distanceCalcIdRef.current) return;
             let message = 'We could not access your location.';
             if (error.code === 1) message = 'Location permission was denied. Please allow location access to see the distance.';
             else if (error.code === 2) message = 'Your location is currently unavailable.';
             else if (error.code === 3) message = 'Location request timed out.';
-            setDistanceInfo({ loading: false, error: message, distanceKm: null });
+            setDistanceInfo({ loading: false, loadingMessage: "", error: message, distanceKm: null });
           },
           { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
         );
@@ -607,6 +628,7 @@ const Checkout = () => {
       : (() => {
         // Browser doesn't support permissions API; proceed to geolocation and hope for the best
         navigator.geolocation.getCurrentPosition(async (position) => {
+          if (calcId !== distanceCalcIdRef.current) return;
           try {
             const userLat = position.coords.latitude;
             const userLng = position.coords.longitude;
@@ -614,6 +636,7 @@ const Checkout = () => {
               latitude: userLat,
               longitude: userLng,
               address: "",
+              source: "gps",
             });
 
             try {
@@ -621,7 +644,7 @@ const Checkout = () => {
                 `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${userLat}&lon=${userLng}&addressdetails=1`
               );
 
-              if (reverseResponse.ok) {
+              if (reverseResponse.ok && calcId === distanceCalcIdRef.current) {
                 const reverseData = await reverseResponse.json();
                 populateLocationAddress(reverseData, userLat, userLng);
               }
@@ -629,20 +652,23 @@ const Checkout = () => {
               console.warn('Reverse geocode failed in fallback path', err);
             }
 
+            if (calcId !== distanceCalcIdRef.current) return;
             const shopLat = parseFloat(currentStoreSettings.latitude);
             const shopLng = parseFloat(currentStoreSettings.longitude);
             const distance = calculateDistanceKm(userLat, userLng, shopLat, shopLng);
-            setDistanceInfo({ loading: false, error: '', distanceKm: Number(distance.toFixed(1)) });
+            setDistanceInfo({ loading: false, loadingMessage: "", error: '', distanceKm: Number(distance.toFixed(1)) });
           } catch (err) {
+            if (calcId !== distanceCalcIdRef.current) return;
             console.error(err);
-            setDistanceInfo({ loading: false, error: 'We could not calculate the distance right now.', distanceKm: null });
+            setDistanceInfo({ loading: false, loadingMessage: "", error: 'We could not calculate the distance right now.', distanceKm: null });
           }
         }, (error) => {
+          if (calcId !== distanceCalcIdRef.current) return;
           let message = 'We could not access your location.';
           if (error.code === 1) message = 'Location permission was denied. Please allow location access to see the distance.';
           else if (error.code === 2) message = 'Your location is currently unavailable.';
           else if (error.code === 3) message = 'Location request timed out.';
-          setDistanceInfo({ loading: false, error: message, distanceKm: null });
+          setDistanceInfo({ loading: false, loadingMessage: "", error: message, distanceKm: null });
         }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
       })();
   };
@@ -726,10 +752,134 @@ const Checkout = () => {
     }));
   };
 
+  const calculateDeliveryFromAddress = async (targetAddress = form, options = {}) => {
+    const { notifyOnEmpty = false } = options;
+    const street = String(targetAddress?.street_address || "").trim();
+    const city = String(targetAddress?.city || "").trim();
+    const district = String(targetAddress?.district || "").trim();
+    const state = String(targetAddress?.state || "").trim();
+    const zip = String(targetAddress?.zip_code || "").trim();
+    const country = String(targetAddress?.country || "India").trim() || "India";
+
+    if (!street && !city && !district && !state && !zip) {
+      if (notifyOnEmpty) {
+        toast.error("Please select or enter a shipping address first");
+      }
+      return;
+    }
+
+    const calcId = ++distanceCalcIdRef.current;
+
+    setDistanceInfo((prev) => ({
+      ...prev,
+      loading: true,
+      loadingMessage: "Calculating delivery charges for your address...",
+      error: "",
+    }));
+
+    try {
+      let currentStoreSettings = storeSettings;
+      if (!currentStoreSettings || !currentStoreSettings.latitude || !currentStoreSettings.longitude) {
+        currentStoreSettings = await fetchStoreSettings();
+      }
+      if (calcId !== distanceCalcIdRef.current) return;
+
+      if (!currentStoreSettings || !currentStoreSettings.latitude || !currentStoreSettings.longitude) {
+        setDistanceInfo({
+          loading: false,
+          loadingMessage: "",
+          error: "Store location is not configured by admin.",
+          distanceKm: null,
+        });
+        return;
+      }
+
+      if (!deliveryCharges) {
+        await fetchDeliveryCharges();
+        if (calcId !== distanceCalcIdRef.current) return;
+      }
+
+      const queries = [
+        [street, city, district, state, zip, country],
+        [city, district, state, zip, country],
+        [zip, state, country],
+        [city, state, country],
+        [district, state, country],
+      ]
+        .map((parts) => parts.filter(Boolean).join(", "))
+        .filter((q, idx, arr) => q && arr.indexOf(q) === idx);
+
+      let geoHit = null;
+      for (const query of queries) {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(query)}`
+        );
+        if (calcId !== distanceCalcIdRef.current) return;
+        if (res.ok) {
+          const results = await res.json();
+          if (Array.isArray(results) && results.length > 0) {
+            const lat = parseFloat(results[0].lat);
+            const lon = parseFloat(results[0].lon);
+            if (Number.isFinite(lat) && Number.isFinite(lon)) {
+              geoHit = { lat, lon, displayName: results[0].display_name || query };
+              break;
+            }
+          }
+        }
+      }
+
+      if (calcId !== distanceCalcIdRef.current) return;
+
+      if (!geoHit) {
+        setDistanceInfo({
+          loading: false,
+          loadingMessage: "",
+          error: "Could not calculate distance for this address. Please check your city/pin code or click Fetch location.",
+          distanceKm: null,
+        });
+        return;
+      }
+
+      const shopLat = parseFloat(currentStoreSettings.latitude);
+      const shopLng = parseFloat(currentStoreSettings.longitude);
+      const distance = calculateDistanceKm(geoHit.lat, geoHit.lon, shopLat, shopLng);
+      const summaryAddress = [street, city, district, state, zip, country].filter(Boolean).join(", ");
+
+      setLocationData({
+        address: summaryAddress || geoHit.displayName,
+        latitude: Number(geoHit.lat.toFixed(6)),
+        longitude: Number(geoHit.lon.toFixed(6)),
+        source: "address",
+      });
+
+      setDistanceInfo({
+        loading: false,
+        loadingMessage: "",
+        error: "",
+        distanceKm: Number(distance.toFixed(1)),
+      });
+    } catch (error) {
+      if (calcId !== distanceCalcIdRef.current) return;
+      console.error("Error calculating delivery from address:", error);
+      setDistanceInfo({
+        loading: false,
+        loadingMessage: "",
+        error: "Unable to calculate delivery charges right now. Please try again or use Fetch location.",
+        distanceKm: null,
+      });
+    }
+  };
+
+  const calculateDeliveryRef = useRef(null);
+  useEffect(() => {
+    calculateDeliveryRef.current = calculateDeliveryFromAddress;
+  });
+
   const selectAddress = (address) => {
     setSelectedAddress(address.id);
     applySavedAddress(address);
     setShowSavedAddressModal(false);
+    calculateDeliveryFromAddress(address);
   };
 
   useEffect(() => {
@@ -753,6 +903,7 @@ const Checkout = () => {
         if (defaultAddr) {
           setSelectedAddress(defaultAddr.id);
           applySavedAddress(defaultAddr);
+          calculateDeliveryRef.current?.(defaultAddr);
         }
       } catch (error) {
         console.error("Error fetching saved addresses:", error);
@@ -1084,7 +1235,7 @@ order_type: deliveryMethod === "pickup" ? "Pickup" : "Delivery",
                       )}
 
                       {distanceInfo.loading ? (
-                        <p className="text-sm text-slate-600">Fetching your current location...</p>
+                        <p className="text-sm text-slate-600">{distanceInfo.loadingMessage || "Calculating delivery charges..."}</p>
                       ) : distanceInfo.distanceKm !== null ? (
                         <>
                           {/* <p className="text-sm text-slate-600">Shop address</p> */}
@@ -1112,14 +1263,27 @@ order_type: deliveryMethod === "pickup" ? "Pickup" : "Delivery",
                                 </p>
                               )}
                             </div>
-                            <button type="button" onClick={detectDistanceToShop} className="rounded-full border border-green-200 bg-white px-4 py-2 text-sm font-semibold text-[#0e6827] transition hover:border-green-300 hover:bg-green-100">
-                              Fetch location
-                            </button>
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => calculateDeliveryFromAddress(form, { notifyOnEmpty: true })}
+                                className="rounded-full border border-[#0e6827] bg-[#0e6827] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#168637]"
+                              >
+                                Calculate Delivery Charges
+                              </button>
+                              <button
+                                type="button"
+                                onClick={detectDistanceToShop}
+                                className="rounded-full border border-green-200 bg-white px-4 py-2 text-sm font-semibold text-[#0e6827] transition hover:border-green-300 hover:bg-green-100"
+                              >
+                                Fetch location
+                              </button>
+                            </div>
                           </div>
                           {locationData.address && (
                             <div className="mt-4 rounded-xl bg-white border border-green-200 p-4">
                               <p className="text-sm font-semibold text-slate-700">
-                                Your Current Location
+                                {locationData.source === "address" ? "Selected Delivery Location" : "Your Current Location"}
                               </p>
 
                               <p className="mt-2 text-sm text-slate-600 break-words">
@@ -1146,10 +1310,23 @@ order_type: deliveryMethod === "pickup" ? "Pickup" : "Delivery",
                         </>
                       ) : (
                         <>
-                          <p className="text-sm text-slate-600">{distanceInfo.error || "We could not calculate the distance right now."}</p>
-                          <button type="button" onClick={detectDistanceToShop} className="mt-3 rounded-full border border-green-200 bg-white px-4 py-2 text-sm font-semibold text-[#0e6827] transition hover:border-green-300 hover:bg-green-100">
-                            Fetch location
-                          </button>
+                          <p className="text-sm text-slate-600">{distanceInfo.error || "Fetch your location or enter/select a shipping address to calculate delivery charges."}</p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => calculateDeliveryFromAddress(form, { notifyOnEmpty: true })}
+                              className="rounded-full border border-[#0e6827] bg-[#0e6827] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#168637]"
+                            >
+                              Calculate Delivery Charges
+                            </button>
+                            <button
+                              type="button"
+                              onClick={detectDistanceToShop}
+                              className="rounded-full border border-green-200 bg-white px-4 py-2 text-sm font-semibold text-[#0e6827] transition hover:border-green-300 hover:bg-green-100"
+                            >
+                              Fetch location
+                            </button>
+                          </div>
                         </>
                       )}
                     </div>
@@ -1240,6 +1417,20 @@ order_type: deliveryMethod === "pickup" ? "Pickup" : "Delivery",
                     <div className="mt-4 grid gap-4 md:grid-cols-2">
                       <input name="zip_code" placeholder="Zip Code" value={form.zip_code} onChange={handleChange} className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#0e6827] focus:bg-white focus:ring-2 focus:ring-green-100" />
                       <input name="country" value="India" readOnly className="cursor-not-allowed rounded-xl border border-gray-200 bg-gray-100 px-4 py-3.5 text-sm text-slate-500 outline-none" />
+                    </div>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-2">
+                      <p className="text-xs text-slate-500">
+                        Update your address above and click to recalculate delivery distance &amp; fee.
+                      </p>
+                      <button
+                        type="button"
+                        disabled={distanceInfo.loading}
+                        onClick={() => calculateDeliveryFromAddress(form, { notifyOnEmpty: true })}
+                        className="inline-flex items-center gap-2 rounded-full bg-[#0e6827] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#168637] disabled:opacity-60"
+                      >
+                        <FiMapPin size={14} />
+                        {distanceInfo.loading ? "Calculating..." : "Calculate Delivery Charges"}
+                      </button>
                     </div>
                   </div>
                 )}
