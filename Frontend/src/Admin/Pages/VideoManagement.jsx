@@ -19,9 +19,11 @@ import { toast } from "react-hot-toast";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import { useAdminDialog } from "../AdminDialogContext";
 
 const VideoManagement = () => {
     const { videosCache, setVideosCache } = useAdmin();
+    const { confirm } = useAdminDialog();
     const { user } = useAuth();
     const [videos, setVideos] = useState(videosCache || []);
     const [loading, setLoading] = useState(!videosCache);
@@ -87,7 +89,13 @@ const VideoManagement = () => {
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this video?")) return;
+        const confirmed = await confirm({
+            title: "Delete Video",
+            message: "Are you sure you want to delete this video?",
+            confirmText: "Delete",
+            variant: "danger",
+        });
+        if (!confirmed) return;
         try {
             await api.delete(`/videos/${id}`);
             setVideos(videos.filter(v => v.id !== id));

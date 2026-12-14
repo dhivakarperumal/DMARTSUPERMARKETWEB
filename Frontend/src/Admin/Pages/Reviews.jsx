@@ -12,6 +12,7 @@ import { compressAndUpload } from "../../utils/uploadService";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import { useAdminDialog } from "../AdminDialogContext";
 
 /* ── Helpers ── */
 const Stars = ({ rating, size = "sm" }) => {
@@ -53,6 +54,7 @@ const avatarGrad = (name) => avatarColors[(name?.charCodeAt(0) || 0) % avatarCol
 ══════════════════════════════════════════ */
 const Reviews = () => {
   const { reviewsCache, setReviewsCache } = useAdmin();
+  const { confirm } = useAdminDialog();
 
   /* View mode — "table" is default */
   const [viewMode, setViewMode] = useState("table");
@@ -137,7 +139,13 @@ const Reviews = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this review permanently?")) return;
+    const confirmed = await confirm({
+      title: "Delete Review",
+      message: "Delete this review permanently?",
+      confirmText: "Delete",
+      variant: "danger",
+    });
+    if (!confirmed) return;
     try { await api.delete(`/reviews/admin/${id}`); toast.success("Deleted"); fetchReviews(); }
     catch { toast.error("Failed to delete"); }
   };

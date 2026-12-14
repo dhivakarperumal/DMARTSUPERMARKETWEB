@@ -8,8 +8,10 @@ import Loader from "../../Components/CommenComponents/Loader";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import { useAdminDialog } from "../AdminDialogContext";
 
 const Coupons = () => {
+  const { confirm } = useAdminDialog();
   const [coupons, setCoupons] = useState([]);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -153,7 +155,13 @@ const Coupons = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this coupon?")) {
+    const confirmed = await confirm({
+      title: "Delete Coupon",
+      message: "Are you sure you want to delete this coupon?",
+      confirmText: "Delete",
+      variant: "danger",
+    });
+    if (confirmed) {
       try {
         const { data } = await api.delete(`/coupons/${id}`);
         if (data.success) {

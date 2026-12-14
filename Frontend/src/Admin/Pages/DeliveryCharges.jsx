@@ -3,9 +3,11 @@ import "./Coupons.css";
 import { Truck, Save, RotateCcw, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api";
+import { useAdminDialog } from "../AdminDialogContext";
 
 const DeliveryCharges = () => {
   const navigate = useNavigate();
+  const { alert: showAlert } = useAdminDialog();
   const [formData, setFormData] = useState({
     base_delivery_charge: 50,
     free_delivery_minimum_order_amount: 500,
@@ -68,10 +70,18 @@ const DeliveryCharges = () => {
         is_enabled: formData.is_enabled ? 1 : 0,
       };
       await api.post("/deliveryCharges", payload);
-      alert("Delivery charges saved successfully.");
+      await showAlert({
+        title: "Saved",
+        message: "Delivery charges saved successfully.",
+        variant: "success",
+      });
     } catch (error) {
       console.error("Failed to save delivery charges", error);
-      alert(error?.response?.data?.message || "Failed to save delivery charges.");
+      await showAlert({
+        title: "Save Failed",
+        message: error?.response?.data?.message || "Failed to save delivery charges.",
+        variant: "error",
+      });
     } finally {
       setSaving(false);
     }

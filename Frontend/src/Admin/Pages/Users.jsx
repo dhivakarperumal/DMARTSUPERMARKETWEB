@@ -25,9 +25,11 @@ import { normalizeApiData } from "../../utils/normalizeApiData";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import { useAdminDialog } from "../AdminDialogContext";
 
 
 const Users = ({ initialTab = "All" }) => {
+    const { confirm } = useAdminDialog();
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedTab, setSelectedTab] = useState(initialTab);
@@ -165,7 +167,13 @@ const Users = ({ initialTab = "All" }) => {
     };
 
     const handleDeleteUser = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this user? This action cannot be undone.")) return;
+        const confirmed = await confirm({
+            title: "Delete User",
+            message: "Are you sure you want to delete this user? This action cannot be undone.",
+            confirmText: "Delete",
+            variant: "danger",
+        });
+        if (!confirmed) return;
         try {
             await api.delete(`/auth/users/${id}`);
             toast.success("User eliminated from system.");

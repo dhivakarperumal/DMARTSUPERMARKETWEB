@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+import { AdminDialogProvider } from "./AdminDialogContext";
 import "./admin.css";
 
 const AdminLayout = () => {
@@ -23,6 +24,7 @@ const AdminLayout = () => {
     }, []);
 
     return (
+        <AdminDialogProvider>
         <div className="admin-root flex min-h-screen bg-gray-50 text-slate-900">
 
             {/* Sidebar */}
@@ -58,6 +60,7 @@ const AdminLayout = () => {
 
             </div>
         </div>
+        </AdminDialogProvider>
     );
 };
 

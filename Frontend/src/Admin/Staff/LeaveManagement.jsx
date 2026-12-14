@@ -11,6 +11,7 @@ import {
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import { useAdminDialog } from "../AdminDialogContext";
 
 /* ─── helpers ─── */
 const fmtDate = d => d ? new Date(d).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}) : "—";
@@ -123,6 +124,7 @@ const LeaveForm = ({ initial, employees, leaveTypes, onSave, onClose }) => {
 ════════════════════════════════ */
 const LeaveManagement = () => {
   const navigate = useNavigate();
+  const { confirm } = useAdminDialog();
   const [tab, setTab] = useState("requests"); // requests | balance
   const [leaves, setLeaves]         = useState([]);
   const [leaveTypes, setLeaveTypes] = useState([]);
@@ -200,7 +202,13 @@ const LeaveManagement = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this leave request?")) return;
+    const confirmed = await confirm({
+      title: "Delete Leave Request",
+      message: "Delete this leave request?",
+      confirmText: "Delete",
+      variant: "danger",
+    });
+    if (!confirmed) return;
     try { await api.delete(`/leave/${id}`); toast.success("Deleted"); loadLeaves(); }
     catch { toast.error("Delete failed"); }
   };

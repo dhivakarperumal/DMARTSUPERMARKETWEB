@@ -21,8 +21,10 @@ import { toast } from "react-hot-toast";
 import { compressAndUpload } from "../../utils/uploadService";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import { useAdminDialog } from "../AdminDialogContext";
 
 const BannerManagement = () => {
+    const { confirm } = useAdminDialog();
     const [banners, setBanners] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState("");
@@ -72,7 +74,13 @@ const BannerManagement = () => {
     );
 
     const handleDelete = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this banner?")) return;
+        const confirmed = await confirm({
+            title: "Delete Banner",
+            message: "Are you sure you want to delete this banner?",
+            confirmText: "Delete",
+            variant: "danger",
+        });
+        if (!confirmed) return;
         try {
             await api.delete(`/banners/${id}`);
             setBanners(banners.filter(b => b.id !== id));

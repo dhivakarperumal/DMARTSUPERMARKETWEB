@@ -22,6 +22,7 @@ import { toast, Toaster } from "react-hot-toast";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import { useAdminDialog } from "../AdminDialogContext";
 
 const isCategoryActive = (category) =>
     category.show_in_navbar !== false &&
@@ -29,6 +30,7 @@ const isCategoryActive = (category) =>
     category.show_in_navbar !== "0";
 
 const Category = () => {
+    const { confirm, alert: showAlert } = useAdminDialog();
     // ---- Global State ----
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -244,7 +246,13 @@ const Category = () => {
     };
 
     const handleDeleteCategory = async (catIdToDelete) => {
-        if (window.confirm("Are you sure you want to delete this category?")) {
+        const confirmed = await confirm({
+            title: "Delete Category",
+            message: "Are you sure you want to delete this category?",
+            confirmText: "Delete",
+            variant: "danger",
+        });
+        if (confirmed) {
             try {
                 await api.delete(`/categories/${catIdToDelete}`);
                 setCategories(categories.filter(cat => cat.catId !== catIdToDelete));
@@ -255,7 +263,11 @@ const Category = () => {
                 }
             } catch (error) {
                 console.error("Failed to delete category:", error);
-                alert("Failed to delete category.");
+                await showAlert({
+                    title: "Delete Failed",
+                    message: "Failed to delete category.",
+                    variant: "error",
+                });
             }
         }
     };

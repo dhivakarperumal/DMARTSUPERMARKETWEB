@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import { useAdminDialog } from "../AdminDialogContext";
 import {
   FiDollarSign, FiCheck, FiRefreshCw, FiEdit2, FiTrash2,
   FiDownload, FiEye, FiUsers, FiClock, FiSearch, FiX, FiPlus
@@ -212,6 +213,7 @@ const PayModal = ({ record, onPay, onClose }) => {
 ════════════════════════════════ */
 const SalaryManagement = () => {
   const navigate = useNavigate();
+  const { confirm } = useAdminDialog();
   const [salaries, setSalaries]   = useState([]);
   const [employees, setEmployees] = useState([]);
   const [dashData, setDashData]   = useState({});
@@ -247,7 +249,13 @@ const SalaryManagement = () => {
 
   /* ── auto calculate ── */
   const calculateSalary = async () => {
-    if (!window.confirm(`Auto-calculate salary for all employees for ${filters.month}?`)) return;
+    const confirmed = await confirm({
+      title: "Auto-Calculate Salary",
+      message: `Auto-calculate salary for all employees for ${filters.month}?`,
+      confirmText: "Calculate",
+      variant: "primary",
+    });
+    if (!confirmed) return;
     setCalcLoading(true);
     try {
       const r = await api.post("/salary/calculate", { salary_month: filters.month });
@@ -279,7 +287,13 @@ const SalaryManagement = () => {
 
   /* ── delete ── */
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this salary record?")) return;
+    const confirmed = await confirm({
+      title: "Delete Salary Record",
+      message: "Delete this salary record?",
+      confirmText: "Delete",
+      variant: "danger",
+    });
+    if (!confirmed) return;
     try { await api.delete(`/salary/${id}`); toast.success("Deleted"); loadSalaries(); }
     catch { toast.error("Delete failed"); }
   };

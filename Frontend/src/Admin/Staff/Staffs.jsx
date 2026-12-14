@@ -19,8 +19,10 @@ import { FiGrid, FiList } from "react-icons/fi";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import { useAdminDialog } from "../AdminDialogContext";
 
 const Staffs = () => {
+  const { confirm } = useAdminDialog();
   const [staff, setStaff] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
@@ -126,7 +128,13 @@ const Staffs = () => {
   }, [search, statusFilter]);
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this staff member?")) return;
+    const confirmed = await confirm({
+      title: "Delete Staff Member",
+      message: "Delete this staff member?",
+      confirmText: "Delete",
+      variant: "danger",
+    });
+    if (!confirmed) return;
 
     // Optimistic UI: remove immediately
     const backup = [...staff];

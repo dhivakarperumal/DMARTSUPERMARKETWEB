@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 import { BsQrCode, BsBox, BsBoxSeam, BsUpc } from "react-icons/bs";
 import { MdOutlineLocalOffer, MdVerified } from "react-icons/md";
+import { useAdminDialog } from "../AdminDialogContext";
 
 // Use getFileUrl() from api to resolve backend file URLs reliably
 
@@ -58,6 +59,7 @@ const Section = ({ title, icon: Icon, children, accent = false }) => (
 const ProductDetail = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { confirm } = useAdminDialog();
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
     const [activeImage, setActiveImage] = useState(0);
@@ -80,7 +82,13 @@ const ProductDetail = () => {
     }, [id]);
 
     const handleDelete = async () => {
-        if (!window.confirm("Are you sure you want to delete this product?")) return;
+        const confirmed = await confirm({
+            title: "Delete Product",
+            message: "Are you sure you want to delete this product?",
+            confirmText: "Delete",
+            variant: "danger",
+        });
+        if (!confirmed) return;
         setDeleting(true);
         try {
             await api.delete(`/products/${id}`);

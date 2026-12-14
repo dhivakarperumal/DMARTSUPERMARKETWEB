@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../../api';
 import { useNavigate } from 'react-router-dom';
 import { FiPlus, FiTrash2 } from 'react-icons/fi';
+import { useAdminDialog } from '../AdminDialogContext';
 
 const statusColors = {
   Draft: 'bg-gray-100 text-gray-700',
@@ -17,6 +18,7 @@ const Badge = ({ label }) => <span className={`px-3 py-1 rounded-full text-xs fo
 
 const PurchaseOrder = () => {
   const navigate = useNavigate();
+  const { alert: showAlert } = useAdminDialog();
   const [dealers, setDealers] = useState([]);
   const [products, setProducts] = useState([]);
   const [po, setPo] = useState({
@@ -66,7 +68,7 @@ const PurchaseOrder = () => {
   const gstAmount = taxable * (parseFloat(po.gst_percent || 0) / 100);
   const total = taxable + gstAmount + parseFloat(po.shipping || 0);
 
-  const saveDraft = async () => {
+  const saveDraft = async (showNotice = true) => {
     // For now, save as order on backend (reuse orders endpoint)
     const payload = {
       order_type: 'PurchaseOrder',
@@ -79,18 +81,23 @@ const PurchaseOrder = () => {
     };
     try {
       await api.post('/orders', payload);
-      alert('Draft saved');
+      if (showNotice) {
+        await showAlert({ title: 'Draft Saved', message: 'Draft saved', variant: 'success' });
+      }
+      return true;
     } catch (e) {
       console.error(e);
-      alert('Failed to save draft');
+      await showAlert({ title: 'Save Failed', message: 'Failed to save draft', variant: 'error' });
+      return false;
     }
   };
 
   const submitOrder = async () => {
     try {
       setPo(p => ({ ...p, status: 'Sent' }));
-      await saveDraft();
-      alert('Order submitted');
+      const ok = await saveDraft(false);
+      if (!ok) return;
+      await showAlert({ title: 'Order Submitted', message: 'Order submitted', variant: 'success' });
       navigate('/admin/dealer/orders');
     } catch (e) { console.error(e); }
   };

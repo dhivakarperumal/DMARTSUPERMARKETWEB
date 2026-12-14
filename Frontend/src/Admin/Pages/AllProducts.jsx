@@ -25,9 +25,11 @@ import {
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import { useAdminDialog } from "../AdminDialogContext";
 
 const AllProducts = () => {
     const navigate = useNavigate();
+    const { confirm } = useAdminDialog();
     const { productsCache, setProductsCached } = useAdmin();
 
     const [searchTerm, setSearchTerm] = useState("");
@@ -152,7 +154,13 @@ const AllProducts = () => {
     }, [currentPage, searchTerm, showLowStockOnly]);
 
     const handleDelete = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this product?")) return;
+        const confirmed = await confirm({
+            title: "Delete Product",
+            message: "Are you sure you want to delete this product?",
+            confirmText: "Delete",
+            variant: "danger",
+        });
+        if (!confirmed) return;
         try {
             await api.delete(`/products/${id}`);
             toast.success("Product removed from vault.");
