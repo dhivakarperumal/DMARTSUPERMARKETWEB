@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../../api";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
@@ -7,7 +7,8 @@ import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import {
     FiDownload,
     FiSearch,
-    FiMoreVertical,
+    FiEye,
+    FiPrinter,
     FiCreditCard,
     FiFileText,
     FiTrendingUp,
@@ -301,9 +302,23 @@ const Billing = () => {
                                                         <button className="p-2 text-blue-500 hover:bg-blue-100 rounded-lg transition-all" title="Download">
                                                             <FiDownload size={16} />
                                                         </button>
-                                                        <button className="p-2 text-gray-400 hover:bg-gray-100 rounded-lg transition-all">
-                                                            <FiMoreVertical size={16} />
-                                                        </button>
+                                                        <Link
+                                                            to={`/admin/orders/${order.id}`}
+                                                            state={{ autoPrint: true }}
+                                                            className="p-2 text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all"
+                                                            title="Print Invoice"
+                                                            aria-label="Print invoice"
+                                                        >
+                                                            <FiPrinter size={16} />
+                                                        </Link>
+                                                        <Link
+                                                            to={`/admin/orders/${order.id}`}
+                                                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                                                            title="View Details"
+                                                            aria-label="View order details"
+                                                        >
+                                                            <FiEye size={16} />
+                                                        </Link>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -353,9 +368,23 @@ const Billing = () => {
                                                 <button className="p-2.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-xl transition-colors">
                                                     <FiDownload size={16} />
                                                 </button>
-                                                <button className="p-2.5 bg-gray-50 text-gray-400 hover:bg-gray-100 rounded-xl transition-colors">
-                                                    <FiMoreVertical size={16} />
-                                                </button>
+                                                <Link
+                                                    to={`/admin/orders/${order.id}`}
+                                                    state={{ autoPrint: true }}
+                                                    className="p-2.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-xl transition-colors"
+                                                    title="Print Invoice"
+                                                    aria-label="Print invoice"
+                                                >
+                                                    <FiPrinter size={16} />
+                                                </Link>
+                                                <Link
+                                                    to={`/admin/orders/${order.id}`}
+                                                    className="p-2.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-xl transition-colors"
+                                                    title="View Details"
+                                                    aria-label="View order details"
+                                                >
+                                                    <FiEye size={16} />
+                                                </Link>
                                             </div>
                                             <span className="text-xl font-black text-slate-800">₹{calculateAmount(order)}</span>
                                         </div>
