@@ -29,15 +29,21 @@ import {
   Loader
 } from "lucide-react";
 
-const Toggle = ({ label, defaultChecked = false, checked, onChange }) => (
-  <div className="toggle-switch">
-    <span className="toggle-label">{label}</span>
-    <label className="switch">
-      <input type="checkbox" defaultChecked={defaultChecked} checked={checked} onChange={onChange} />
-      <span className="slider"></span>
-    </label>
-  </div>
-);
+const Toggle = ({ label, defaultChecked = false, checked, onChange }) => {
+  const isControlled = checked !== undefined;
+  return (
+    <div className="toggle-switch">
+      <span className="toggle-label">{label}</span>
+      <label className="switch">
+        <input
+          type="checkbox"
+          {...(isControlled ? { checked, onChange } : { defaultChecked, onChange })}
+        />
+        <span className="slider"></span>
+      </label>
+    </div>
+  );
+};
 
 const Input = ({ label, type = "text", placeholder, value, onChange, accept }) => (
   <div className="form-group">
@@ -219,7 +225,7 @@ const Settings = () => {
         if (Object.keys(response.data.data).length > 0) {
           const dbData = response.data.data;
           setTaxSettings({
-            enableGst: dbData.enable_gst === 1 || dbData.enable_gst === true || dbData.enable_gst == null,
+            enableGst: !(dbData.enable_gst === 0 || dbData.enable_gst === false || dbData.enable_gst === "0"),
             defaultGstPercentage: dbData.default_gst_percentage || '5%',
             taxMode: dbData.tax_mode || 'Tax Exclusive',
           });
@@ -393,6 +399,26 @@ const Settings = () => {
       } catch (error) {
         console.error("Error saving payment settings:", error);
         toast.error("Failed to save payment settings.");
+      }
+    } else if (activeTab === 'tax') {
+      try {
+        const payload = {
+          enableGst: Boolean(taxSettings.enableGst),
+          defaultGstPercentage: taxSettings.defaultGstPercentage || '5%',
+          taxMode: taxSettings.taxMode || 'Tax Exclusive',
+        };
+        const response = await api.post("/settings/tax", payload);
+        if (response.data?.success) {
+          toast.success("Tax settings saved successfully!");
+          await fetchTaxSettings();
+        } else {
+          toast.error("Failed to save tax settings.");
+          return;
+        }
+      } catch (error) {
+        console.error("Error saving tax settings:", error);
+        toast.error("Failed to save tax settings.");
+        return;
       }
     } else if (activeTab === 'store') {
       try {
@@ -1069,9 +1095,23 @@ const Settings = () => {
       case 'tax':
         return (
           <>
-            <Toggle label="Enable GST" defaultChecked />
-            <Select label="Default GST Percentage" options={['0%', '5%', '12%', '18%', '28%']} />
-            <Select label="Tax Mode" options={['Tax Exclusive', 'Tax Inclusive']} />
+            <Toggle
+              label="Enable GST"
+              checked={Boolean(taxSettings.enableGst)}
+              onChange={(e) => updateTaxSetting('enableGst', e.target.checked)}
+            />
+            <Select
+              label="Default GST Percentage"
+              options={['0%', '5%', '12%', '18%', '28%']}
+              value={taxSettings.defaultGstPercentage}
+              onChange={(e) => updateTaxSetting('defaultGstPercentage', e.target.value)}
+            />
+            <Select
+              label="Tax Mode"
+              options={['Tax Exclusive', 'Tax Inclusive']}
+              value={taxSettings.taxMode}
+              onChange={(e) => updateTaxSetting('taxMode', e.target.value)}
+            />
           </>
         );
       case 'localization':

@@ -295,10 +295,46 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
+const ensureTaxSettingsSchema = async (pool) => {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS tax_settings (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      tax_id VARCHAR(36) UNIQUE DEFAULT NULL,
+      enable_gst TINYINT(1) DEFAULT 1,
+      default_gst_percentage VARCHAR(20) DEFAULT '5%',
+      tax_mode VARCHAR(50) DEFAULT 'Tax Exclusive',
+      created_by VARCHAR(36) DEFAULT NULL,
+      updated_by VARCHAR(36) DEFAULT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    )
+  `);
+
+  const alterStatements = [
+    "ALTER TABLE tax_settings ADD COLUMN IF NOT EXISTS tax_id VARCHAR(36) DEFAULT NULL",
+    "ALTER TABLE tax_settings ADD COLUMN IF NOT EXISTS enable_gst TINYINT(1) DEFAULT 1",
+    "ALTER TABLE tax_settings ADD COLUMN IF NOT EXISTS default_gst_percentage VARCHAR(20) DEFAULT '5%'",
+    "ALTER TABLE tax_settings ADD COLUMN IF NOT EXISTS tax_mode VARCHAR(50) DEFAULT 'Tax Exclusive'",
+    "ALTER TABLE tax_settings ADD COLUMN IF NOT EXISTS created_by VARCHAR(36) DEFAULT NULL",
+    "ALTER TABLE tax_settings ADD COLUMN IF NOT EXISTS updated_by VARCHAR(36) DEFAULT NULL",
+  ];
+
+  for (const statement of alterStatements) {
+    try {
+      await pool.query(statement);
+    } catch (error) {
+      if (!/duplicate column|already exists/i.test(error.message || "")) {
+        throw error;
+      }
+    }
+  }
+};
+
 // Get Tax Settings
 exports.getTaxSettings = async (req, res) => {
   try {
     const pool = getPool();
+    await ensureTaxSettingsSchema(pool);
     const [rows] = await pool.query("SELECT * FROM tax_settings LIMIT 1");
     if (rows.length === 0) {
       return res.status(200).json({
@@ -314,7 +350,7 @@ exports.getTaxSettings = async (req, res) => {
     const row = rows[0];
     const normalized = {
       ...row,
-      enable_gst: row.enable_gst === 0 || row.enable_gst === false ? 0 : 1,
+      enable_gst: row.enable_gst === 0 || row.enable_gst === false || row.enable_gst === "0" ? 0 : 1,
       default_gst_percentage: row.default_gst_percentage || "5%",
       tax_mode: row.tax_mode || "Tax Exclusive"
     };
@@ -330,11 +366,15 @@ exports.getTaxSettings = async (req, res) => {
 exports.updateTaxSettings = async (req, res) => {
   try {
     const pool = getPool();
-    const {
-      enableGst,
-      defaultGstPercentage,
-      taxMode
-    } = req.body;
+    await ensureTaxSettingsSchema(pool);
+
+    const rawEnableGst = req.body?.enableGst ?? req.body?.enable_gst;
+    const normalizedEnableGst =
+      rawEnableGst === false || rawEnableGst === 0 || rawEnableGst === "0" || rawEnableGst === "false"
+        ? 0
+        : 1;
+    const defaultGstPercentage = req.body?.defaultGstPercentage ?? req.body?.default_gst_percentage ?? "5%";
+    const taxMode = req.body?.taxMode ?? req.body?.tax_mode ?? "Tax Exclusive";
 
     const userId = req.headers['x-user-id'] || null;
     const createdBy = userId;
@@ -342,9 +382,12 @@ exports.updateTaxSettings = async (req, res) => {
 
     const [rows] = await pool.query("SELECT id, tax_id FROM tax_settings LIMIT 1");
 
+    let savedId;
+    let savedTaxId;
+
     if (rows.length > 0) {
-      const id = rows[0].id;
-      const taxId = rows[0].tax_id || crypto.randomUUID();
+      savedId = rows[0].id;
+      savedTaxId = rows[0].tax_id || crypto.randomUUID();
       await pool.query(
         `UPDATE tax_settings SET
 enable_gst=?,
@@ -354,17 +397,17 @@ tax_id=?,
 updated_by=?
 WHERE id=?`,
         [
-          enableGst,
+          normalizedEnableGst,
           defaultGstPercentage,
           taxMode,
-          taxId,
+          savedTaxId,
           updatedBy,
-          id
+          savedId
         ]
       );
     } else {
-      const taxId = crypto.randomUUID();
-      await pool.query(
+      savedTaxId = crypto.randomUUID();
+      const [insertRes] = await pool.query(
         `INSERT INTO tax_settings(
 enable_gst,
 default_gst_percentage,
@@ -375,17 +418,28 @@ updated_by
 )
 VALUES (?, ?, ?, ?, ?, ?)`,
         [
-          enableGst,
+          normalizedEnableGst,
           defaultGstPercentage,
           taxMode,
-          taxId,
+          savedTaxId,
           createdBy,
           updatedBy
         ]
       );
+      savedId = insertRes.insertId;
     }
 
-    res.status(200).json({ success: true, message: "Tax settings saved successfully." });
+    const [savedRows] = await pool.query("SELECT * FROM tax_settings WHERE id = ?", [savedId]);
+    res.status(200).json({
+      success: true,
+      message: "Tax settings saved successfully.",
+      data: savedRows[0] || {
+        enable_gst: normalizedEnableGst,
+        default_gst_percentage: defaultGstPercentage,
+        tax_mode: taxMode,
+        tax_id: savedTaxId,
+      },
+    });
   } catch (error) {
     console.error("Error updating tax settings:", error);
     res.status(500).json({ success: false, message: "Internal server error" });
