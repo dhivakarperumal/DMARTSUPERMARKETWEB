@@ -20,6 +20,7 @@ import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import { useAdminDialog } from "../AdminDialogContext";
+import AdminPagination from "../AdminPagination";
 
 const Staffs = () => {
   const { confirm } = useAdminDialog();
@@ -38,7 +39,7 @@ const Staffs = () => {
   const [viewMode, setViewMode] = useState("table");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const itemsPerPage = 25;
+  const itemsPerPage = 10;
 
   const loadStaff = async () => {
     if (cache.adminStaff) {
@@ -664,61 +665,14 @@ const Staffs = () => {
       )}
 
       {/* ===== PAGINATION ===== */}
-
-      {totalPages > 1 && (
-
-        <div className="bg-white rounded-2xl border border-[#dce9df] shadow-sm px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-
-          <span className="text-sm font-semibold text-gray-500">
-
-            Showing page {currentPage} of {totalPages}
-
-          </span>
-
-          <div className="flex items-center gap-2 flex-wrap">
-
-            <button
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage((p) => p - 1)}
-              className={`px-4 py-2 rounded-lg font-semibold transition ${currentPage === 1
-                  ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                  : "bg-[#f5f8f6] text-[#123524] hover:bg-[#e8f6ea]"
-                }`}
-            >
-              Prev
-            </button>
-
-            {[...Array(totalPages)].map((_, i) => (
-
-              <button
-                key={i}
-                onClick={() => setCurrentPage(i + 1)}
-                className={`w-10 h-10 rounded-lg font-bold transition ${currentPage === i + 1
-                    ? "bg-[#1b7f29] text-white"
-                    : "bg-[#f5f8f6] text-[#123524] hover:bg-[#e8f6ea]"
-                  }`}
-              >
-                {i + 1}
-              </button>
-
-            ))}
-
-            <button
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage((p) => p + 1)}
-              className={`px-4 py-2 rounded-lg font-semibold transition ${currentPage === totalPages
-                  ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                  : "bg-[#f5f8f6] text-[#123524] hover:bg-[#e8f6ea]"
-                }`}
-            >
-              Next
-            </button>
-
-          </div>
-
-        </div>
-
-      )}
+      <AdminPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={filteredStaff.length}
+        itemsPerPage={itemsPerPage}
+        onPageChange={setCurrentPage}
+        itemLabel="staff"
+      />
 
     </div>
   );

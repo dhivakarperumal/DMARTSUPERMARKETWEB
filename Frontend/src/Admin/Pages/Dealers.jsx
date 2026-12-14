@@ -20,6 +20,7 @@ import { toast, Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import AdminPagination from "../AdminPagination";
 
 const Dealers = () => {
     const navigate = useNavigate();
@@ -81,6 +82,11 @@ const Dealers = () => {
         dealer.location?.toLowerCase().includes(searchTerm.toLowerCase())) &&
         isDateWithinRange(dealer.created_at, dateBounds)
     );
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
+    const totalPages = Math.max(1, Math.ceil(filteredDealers.length / itemsPerPage));
+    const safePage = Math.min(currentPage, totalPages);
+    const currentDealers = filteredDealers.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
     const clearListFilters = () => {
         setSearchTerm("");
@@ -289,9 +295,9 @@ const Dealers = () => {
                                         </tr>
                                     ))
                                 ) : (
-                                    filteredDealers.map((dealer, index) => (
+                                    currentDealers.map((dealer, index) => (
                                         <tr key={dealer.id} className="border-t border-gray-50 hover:bg-gray-50">
-                                            <td className="px-4 py-4 text-xs font-bold text-gray-500 text-center">#{String(index + 1).padStart(2, '0')}</td>
+                                            <td className="px-4 py-4 text-xs font-bold text-gray-500 text-center">#{String((safePage - 1) * itemsPerPage + index + 1).padStart(2, '0')}</td>
                                             <td className="px-4 py-4 flex items-center justify-center gap-3">
                                                 <div className="w-10 h-10 rounded-lg bg-gray-50 overflow-hidden border border-gray-100 flex items-center justify-center">
                                                     {dealer.image ? (<img src={dealer.image} alt={dealer.name} className="w-full h-full object-cover" />) : (<span className="text-sm font-bold text-blue-600">{dealer.name?.charAt(0)}</span>)}
@@ -335,7 +341,7 @@ const Dealers = () => {
                                     </div>
                                 </div>
                             ))
-                        ) : filteredDealers.map((dealer) => (
+                        ) : currentDealers.map((dealer) => (
                             <div key={dealer.id} className="bg-white rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-xl transition-all group p-6">
                                 <div className="flex items-start justify-between mb-6">
                                     <div className="flex items-center gap-4">
@@ -418,6 +424,17 @@ const Dealers = () => {
                 </div>
                 )}
             </div>
+
+            {!loading && (
+                <AdminPagination
+                    currentPage={safePage}
+                    totalPages={totalPages}
+                    totalItems={filteredDealers.length}
+                    itemsPerPage={itemsPerPage}
+                    onPageChange={setCurrentPage}
+                    itemLabel="dealers"
+                />
+            )}
 
             {historyModal}
         </div>

@@ -22,6 +22,7 @@ import { compressAndUpload } from "../../utils/uploadService";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import { useAdminDialog } from "../AdminDialogContext";
+import AdminPagination from "../AdminPagination";
 
 const BannerManagement = () => {
     const { confirm } = useAdminDialog();
@@ -72,6 +73,11 @@ const BannerManagement = () => {
         (banner.title || "").toLowerCase().includes(searchTerm.toLowerCase()) &&
         isDateWithinRange(banner.created_at, dateBounds)
     );
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
+    const totalPages = Math.max(1, Math.ceil(filteredBanners.length / itemsPerPage));
+    const safePage = Math.min(currentPage, totalPages);
+    const currentBanners = filteredBanners.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
     const handleDelete = async (id) => {
         const confirmed = await confirm({
@@ -283,7 +289,7 @@ const BannerManagement = () => {
                                 </tr>
                             </thead>
                             <tbody className="block md:table-row-group divide-y divide-gray-50 text-slate-800 px-3 py-4 md:p-0">
-                                {filteredBanners.map((banner) => (
+                                {currentBanners.map((banner) => (
                                         <tr key={banner.id} className="hover:bg-indigo-50/30 transition-colors group block md:table-row bg-white md:bg-transparent border border-gray-100 md:border-0 rounded-2xl md:rounded-none mb-4 md:mb-0 shadow-sm md:shadow-none">
                                             <td className="px-3 py-4 md:px-6 md:py-4 block md:table-cell border-b border-gray-50 md:border-b-0">
                                                 <div className="flex md:block items-center justify-between w-full">
@@ -366,7 +372,7 @@ const BannerManagement = () => {
                                     <FiImage className="mx-auto mb-4 text-gray-200" size={48} />
                                     <p className="font-bold text-gray-400">No creative banners discovered.</p>
                                 </div>
-                            ) : filteredBanners.map((banner) => (
+                            ) : currentBanners.map((banner) => (
                                 <article key={banner.id} className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:shadow-md">
                                     <div className="relative h-44 bg-gray-100">
                                         {banner.image && (
@@ -429,6 +435,15 @@ const BannerManagement = () => {
                             ))}
                         </div>
                     )}
+
+                    <AdminPagination
+                        currentPage={safePage}
+                        totalPages={totalPages}
+                        totalItems={filteredBanners.length}
+                        itemsPerPage={itemsPerPage}
+                        onPageChange={setCurrentPage}
+                        itemLabel="banners"
+                    />
                 </div>
             )}
 

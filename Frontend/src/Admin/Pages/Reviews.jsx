@@ -13,6 +13,7 @@ import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import { useAdminDialog } from "../AdminDialogContext";
+import AdminPagination from "../AdminPagination";
 
 /* ── Helpers ── */
 const Stars = ({ rating, size = "sm" }) => {
@@ -127,6 +128,11 @@ const Reviews = () => {
   const filteredReviews = reviews.filter(item =>
     isDateWithinRange(item.created_at, dateBounds)
   );
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.max(1, Math.ceil(filteredReviews.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const currentReviews = filteredReviews.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
   const hasListFilters = filter !== "All" || selectedRating || searchQuery || dateRange !== "all" || customStart || customEnd;
 
   /* ── Actions ── */
@@ -421,11 +427,11 @@ const Reviews = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
-                {filteredReviews.map((item, index) => (
+                {currentReviews.map((item, index) => (
                   <TableRow
                     key={item.id}
                     item={item}
-                    index={index}
+                    index={(safePage - 1) * itemsPerPage + index}
                     onApprove={() => handleStatusUpdate(item.id, "Published")}
                     onFlag={()    => handleStatusUpdate(item.id, "Flagged")}
                     onDelete={()  => handleDelete(item.id)}
@@ -452,7 +458,7 @@ const Reviews = () => {
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {filteredReviews.map((item) => (
+            {currentReviews.map((item) => (
               <ReviewCard
                 key={item.id}
                 item={item}
@@ -468,6 +474,17 @@ const Reviews = () => {
             ))}
           </div>
         </>
+      )}
+
+      {!loading && (
+        <AdminPagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={filteredReviews.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          itemLabel="reviews"
+        />
       )}
 
       {/* ── REPLY MODAL (for table row) ── */}

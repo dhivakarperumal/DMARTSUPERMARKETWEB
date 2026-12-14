@@ -12,6 +12,7 @@ import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import { useAdminDialog } from "../AdminDialogContext";
+import AdminPagination from "../AdminPagination";
 
 /* ─── helpers ─── */
 const fmtDate = d => d ? new Date(d).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}) : "—";
@@ -219,6 +220,11 @@ const LeaveManagement = () => {
     (l.employee_name || "").toLowerCase().includes(filters.search.toLowerCase()) &&
     isDateWithinRange(l.from_date, dateBounds)
   );
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedLeaves = filtered.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
   const pendingCount  = leaves.filter(l => l.status === "Pending").length;
   const approvedCount = leaves.filter(l => l.status === "Approved").length;
@@ -328,7 +334,7 @@ const LeaveManagement = () => {
                   <tbody className="divide-y divide-gray-50">
                     {filtered.length === 0 ? (
                       <tr><td colSpan={8} className="py-16 text-center text-gray-400 font-bold">No leave requests found</td></tr>
-                    ) : filtered.map((l, i) => (
+                    ) : paginatedLeaves.map((l) => (
                       <tr key={l.id} className="hover:bg-gray-50/50 transition-colors">
                         <td className="px-4 py-3">
                           <div>
@@ -380,6 +386,17 @@ const LeaveManagement = () => {
               </div>
             )}
           </div>
+
+          {!loading && (
+            <AdminPagination
+              currentPage={safePage}
+              totalPages={totalPages}
+              totalItems={filtered.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setCurrentPage}
+              itemLabel="leave requests"
+            />
+          )}
         </div>
       )}
 

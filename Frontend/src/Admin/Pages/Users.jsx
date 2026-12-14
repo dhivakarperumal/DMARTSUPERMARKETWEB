@@ -26,6 +26,7 @@ import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import { useAdminDialog } from "../AdminDialogContext";
+import AdminPagination from "../AdminPagination";
 
 
 const Users = ({ initialTab = "All" }) => {
@@ -629,43 +630,17 @@ const Users = ({ initialTab = "All" }) => {
                         </div>
                     )}
                 </div>
-
-                {/* Pagination UI */}
-                {totalPages > 1 && (
-                    <div className="p-6 border-t border-gray-50 flex items-center justify-between bg-gray-50/30">
-                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
-                            Showing {pageStart} to {pageEnd} of {filteredUsers.length} Users
-                        </p>
-                        <div className="flex items-center gap-2">
-                            <button
-                                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                                disabled={currentPage === 1}
-                                className="px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-400 hover:text-blue-600 disabled:opacity-30 transition-all"
-                            >
-                                Previous
-                            </button>
-                            <div className="flex items-center gap-1">
-                                {[...Array(totalPages)].map((_, i) => (
-                                    <button
-                                        key={i}
-                                        onClick={() => setCurrentPage(i + 1)}
-                                        className={`w-8 h-8 rounded-lg text-[10px] font-black transition-all ${currentPage === i + 1 ? "bg-blue-600 text-white shadow-lg shadow-blue-200" : "text-gray-400 hover:bg-gray-100"}`}
-                                    >
-                                        {i + 1}
-                                    </button>
-                                ))}
-                            </div>
-                            <button
-                                onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                                disabled={currentPage === totalPages}
-                                className="px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-400 hover:text-blue-600 disabled:opacity-30 transition-all"
-                            >
-                                Next
-                            </button>
-                        </div>
-                    </div>
-                )}
             </div>
+
+            {/* Pagination UI */}
+            <AdminPagination
+                currentPage={safeCurrentPage}
+                totalPages={totalPages}
+                totalItems={filteredUsers.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+                itemLabel="users"
+            />
 
             {/* Add User Modal */}
             {isModalOpen && createPortal(

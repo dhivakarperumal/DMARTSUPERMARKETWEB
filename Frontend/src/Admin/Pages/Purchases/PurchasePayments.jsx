@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import api from "../../../api";
 import DateFilter from "../../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
+import AdminPagination from "../../AdminPagination";
 import { FiCreditCard, FiPlus, FiSearch, FiX, FiCheck } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 
@@ -55,6 +56,11 @@ const PurchasePayments = () => {
     const matchSearch = !q || (p.grn_number||"").toLowerCase().includes(q) || (p.supplier_name||"").toLowerCase().includes(q);
     return matchSearch && isDateWithinRange(p.payment_date, dateBounds);
   });
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedPayments = filtered.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
   const methodColor = (m) => {
     const map = { Cash: "bg-emerald-100 text-emerald-700", UPI: "bg-blue-100 text-blue-700", "Bank Transfer": "bg-indigo-100 text-indigo-700", Cheque: "bg-amber-100 text-amber-700" };
@@ -143,7 +149,7 @@ const PurchasePayments = () => {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map(pay => (
+                {paginatedPayments.map(pay => (
                   <tr key={pay.id} className="border-b border-gray-50 hover:bg-emerald-50/30 transition-colors">
                     <td className="py-4 px-5">
                       <p className="text-sm font-bold text-slate-800">{pay.grn_number}</p>
@@ -163,6 +169,17 @@ const PurchasePayments = () => {
           </div>
         )}
       </div>
+
+      {!loading && (
+        <AdminPagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={filtered.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          itemLabel="payments"
+        />
+      )}
 
       {/* Record Payment Modal */}
       {isModalOpen && createPortal(

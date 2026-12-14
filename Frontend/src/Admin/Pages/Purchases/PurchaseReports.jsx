@@ -4,6 +4,7 @@ import { FiBarChart2, FiSearch, FiDownload, FiFilter, FiCalendar } from "react-i
 import { toast } from "react-hot-toast";
 import DateFilter from "../../DateFilter";
 import { getDateRangeBounds } from "../../dateFilterUtils";
+import AdminPagination from "../../AdminPagination";
 
 const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
@@ -23,7 +24,7 @@ const PurchaseReports = () => {
     purchase_type: ""
   });
   const [page, setPage] = useState(1);
-  const PER_PAGE = 20;
+  const PER_PAGE = 10;
 
   const fetchReports = async () => {
     try {
@@ -156,7 +157,6 @@ const PurchaseReports = () => {
             <p className="text-xs font-bold text-gray-400 mt-1">Adjust filters and click Apply.</p>
           </div>
         ) : (
-          <>
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead className="bg-gray-50 border-b border-gray-100">
@@ -190,20 +190,17 @@ const PurchaseReports = () => {
                 </tbody>
               </table>
             </div>
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="px-5 py-4 border-t border-gray-100 flex justify-between items-center">
-                <p className="text-xs font-bold text-gray-400">Showing {(page-1)*PER_PAGE+1}–{Math.min(page*PER_PAGE, data.length)} of {data.length}</p>
-                <div className="flex gap-2">
-                  <button disabled={page===1} onClick={() => setPage(p=>p-1)} className="px-3 py-1.5 text-xs font-bold bg-gray-100 rounded-lg disabled:opacity-40 hover:bg-gray-200 transition-colors">Prev</button>
-                  <span className="px-3 py-1.5 text-xs font-bold text-violet-600 bg-violet-50 rounded-lg">{page}</span>
-                  <button disabled={page===totalPages} onClick={() => setPage(p=>p+1)} className="px-3 py-1.5 text-xs font-bold bg-gray-100 rounded-lg disabled:opacity-40 hover:bg-gray-200 transition-colors">Next</button>
-                </div>
-              </div>
-            )}
-          </>
         )}
       </div>
+
+      <AdminPagination
+        currentPage={page}
+        totalPages={totalPages}
+        totalItems={data.length}
+        itemsPerPage={PER_PAGE}
+        onPageChange={setPage}
+        itemLabel="records"
+      />
     </div>
   );
 };

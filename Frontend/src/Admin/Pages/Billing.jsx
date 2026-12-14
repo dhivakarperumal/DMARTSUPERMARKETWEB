@@ -4,6 +4,7 @@ import api from "../../api";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import AdminPagination from "../AdminPagination";
 import {
     FiSearch,
     FiEye,
@@ -387,66 +388,17 @@ const Billing = () => {
                         </div>
                     )}
                 </div>
-
-                {/* Pagination Controls */}
-                {totalPages > 0 && (
-                    <div className="p-4 md:p-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white">
-                        <span className="text-sm font-bold text-gray-400">
-                            Showing {indexOfFirstItem + 1} to {Math.min(indexOfLastItem, filteredOrders.length)} of {filteredOrders.length} orders
-                        </span>
-                        
-                        <div className="flex items-center gap-1.5">
-                            <button 
-                                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                                disabled={currentPage === 1}
-                                className="p-2 border border-gray-100 text-gray-500 rounded-xl hover:bg-gray-50 hover:text-slate-800 disabled:opacity-30 disabled:hover:bg-transparent transition-all"
-                            >
-                                <FiChevronLeft size={18} />
-                            </button>
-                            
-                            <div className="flex items-center gap-1 px-2">
-                                {Array.from({ length: totalPages }).map((_, idx) => {
-                                    const pageNum = idx + 1;
-                                    if (
-                                        totalPages <= 7 ||
-                                        pageNum === 1 || 
-                                        pageNum === totalPages ||
-                                        (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)
-                                    ) {
-                                        return (
-                                            <button
-                                                key={pageNum}
-                                                onClick={() => setCurrentPage(pageNum)}
-                                                className={`w-9 h-9 flex items-center justify-center rounded-xl text-sm font-bold transition-all ${
-                                                    currentPage === pageNum 
-                                                    ? 'bg-blue-600 text-white shadow-md shadow-blue-100' 
-                                                    : 'text-gray-500 hover:bg-gray-50 hover:text-slate-800'
-                                                }`}
-                                            >
-                                                {pageNum}
-                                            </button>
-                                        );
-                                    } else if (
-                                        (pageNum === 2 && currentPage > 3) ||
-                                        (pageNum === totalPages - 1 && currentPage < totalPages - 2)
-                                    ) {
-                                        return <span key={pageNum} className="w-6 text-center text-gray-400">...</span>;
-                                    }
-                                    return null;
-                                })}
-                            </div>
-
-                            <button 
-                                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                                disabled={currentPage === totalPages}
-                                className="p-2 border border-gray-100 text-gray-500 rounded-xl hover:bg-gray-50 hover:text-slate-800 disabled:opacity-30 disabled:hover:bg-transparent transition-all"
-                            >
-                                <FiChevronRight size={18} />
-                            </button>
-                        </div>
-                    </div>
-                )}
             </div>
+
+            {/* Pagination Controls */}
+            <AdminPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={filteredOrders.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+                itemLabel="orders"
+            />
         </div>
     );
 };

@@ -23,6 +23,7 @@ import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import { useAdminDialog } from "../AdminDialogContext";
+import AdminPagination from "../AdminPagination";
 
 const isCategoryActive = (category) =>
     category.show_in_navbar !== false &&
@@ -66,7 +67,7 @@ const Category = () => {
     const [customStart, setCustomStart] = useState("");
     const [customEnd, setCustomEnd] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 6;
+    const itemsPerPage = 10;
 
     // ---- Modal State ----
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -587,33 +588,14 @@ const Category = () => {
                     )}
 
                     {/* PAGINATION CONTROLS */}
-                    {totalPages > 1 && (
-                        <div className="flex items-center justify-between bg-white px-6 py-4 rounded-2xl border border-gray-100 shadow-sm mt-6">
-                            <span className="text-sm font-medium text-gray-500">
-                                Showing <span className="text-slate-800 font-bold">{(currentPage - 1) * itemsPerPage + 1}</span> to <span className="text-slate-800 font-bold">{Math.min(currentPage * itemsPerPage, filteredCategories.length)}</span> of <span className="text-slate-800 font-bold">{filteredCategories.length}</span> categories
-                            </span>
-
-                            <div className="flex items-center gap-2">
-                                <button
-                                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                                    disabled={currentPage === 1}
-                                    className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                                >
-                                    <FiChevronLeft />
-                                </button>
-                                <span className="text-sm font-bold text-slate-800 px-4">
-                                    Page {currentPage} of {totalPages}
-                                </span>
-                                <button
-                                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                                    disabled={currentPage === totalPages}
-                                    className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                                >
-                                    <FiChevronRight />
-                                </button>
-                            </div>
-                        </div>
-                    )}
+                    <AdminPagination
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        totalItems={filteredCategories.length}
+                        itemsPerPage={itemsPerPage}
+                        onPageChange={setCurrentPage}
+                        itemLabel="categories"
+                    />
                 </>
             )}
 

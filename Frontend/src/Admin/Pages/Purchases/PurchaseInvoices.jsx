@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import api from "../../../api";
 import DateFilter from "../../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
+import AdminPagination from "../../AdminPagination";
 import { FiShoppingBag, FiPlus, FiSearch, FiX, FiCheck, FiEye, FiDownload, FiFilter, FiUpload, FiFileText } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import * as XLSX from "xlsx";
@@ -424,6 +425,11 @@ const PurchaseInvoices = () => {
     const matchStatus = paymentFilter === "All" || i.payment_status === paymentFilter;
     return matchSearch && matchStatus && isDateWithinRange(i.invoice_date, dateBounds);
   });
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedInvoices = filtered.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
   const statusColor = (s) => ({ "Paid":"bg-emerald-100 text-emerald-700 border-emerald-200", "Partially Paid":"bg-amber-100 text-amber-700 border-amber-200", "Unpaid":"bg-red-100 text-red-700 border-red-200" }[s] || "bg-gray-100 text-gray-600 border-gray-200");
 
@@ -511,7 +517,7 @@ const PurchaseInvoices = () => {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map(inv => (
+                {paginatedInvoices.map(inv => (
                   <tr key={inv.id} className="border-b border-gray-50 hover:bg-indigo-50/30 transition-colors group">
                     <td className="py-4 px-5">
                       <p className="text-sm font-bold text-slate-800">{inv.grn_number}</p>
@@ -546,6 +552,17 @@ const PurchaseInvoices = () => {
           </div>
         )}
       </div>
+
+      {!loading && (
+        <AdminPagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={filtered.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          itemLabel="invoices"
+        />
+      )}
 
       {/* ─── Create GRN Modal ─── */}
       {isModalOpen && createPortal(

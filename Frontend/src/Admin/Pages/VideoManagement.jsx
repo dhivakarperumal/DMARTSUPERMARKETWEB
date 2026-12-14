@@ -20,6 +20,7 @@ import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import { useAdminDialog } from "../AdminDialogContext";
+import AdminPagination from "../AdminPagination";
 
 const VideoManagement = () => {
     const { videosCache, setVideosCache } = useAdmin();
@@ -79,6 +80,11 @@ const VideoManagement = () => {
         const matchesDate = isDateWithinRange(v.createdAt || v.created_at, dateBounds);
         return matchesSearch && matchesType && matchesDate;
     });
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
+    const totalPages = Math.max(1, Math.ceil(filteredVideos.length / itemsPerPage));
+    const safePage = Math.min(currentPage, totalPages);
+    const currentVideos = filteredVideos.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
     const clearListFilters = () => {
         setSearchTerm("");
@@ -353,7 +359,7 @@ const VideoManagement = () => {
                                     </tr>
                                 </thead>
                                 <tbody className="block md:table-row-group divide-y divide-gray-50 text-slate-800 px-3 py-4 md:p-0">
-                                    {filteredVideos.map((video) => (
+                                    {currentVideos.map((video) => (
                                         <tr key={video.id} className="hover:bg-blue-50/30 transition-colors group block md:table-row bg-white md:bg-transparent border border-gray-100 md:border-0 rounded-2xl md:rounded-none mb-4 md:mb-0 shadow-sm md:shadow-none">
                                             <td className="px-3 py-4 md:px-6 md:py-4 block md:table-cell border-b border-gray-50 md:border-b-0">
                                                 <div className="flex md:block items-center justify-between w-full">
@@ -408,7 +414,7 @@ const VideoManagement = () => {
                             </table>
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-6">
-                                {filteredVideos.map((video) => (
+                                {currentVideos.map((video) => (
                                     <div key={video.id} className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm flex flex-col">
                                         <div className="relative w-full h-44 rounded-lg overflow-hidden bg-gray-100 mb-4">
                                             {video.thumbnailUrl ? (
@@ -446,6 +452,17 @@ const VideoManagement = () => {
                         )}
                     </div>
                 </div>
+            )}
+
+            {!loading && (
+                <AdminPagination
+                    currentPage={safePage}
+                    totalPages={totalPages}
+                    totalItems={filteredVideos.length}
+                    itemsPerPage={itemsPerPage}
+                    onPageChange={setCurrentPage}
+                    itemLabel="videos"
+                />
             )}
 
             {/* ADD VIDEO MODAL */}

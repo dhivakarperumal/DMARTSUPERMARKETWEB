@@ -22,6 +22,7 @@ import { toast, Toaster } from "react-hot-toast";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import AdminPagination from "../AdminPagination";
 
 const getOrderDisplayId = (order) =>
     order?.order_id || `ORD${String(order?.id ?? "").padStart(5, "0")}`;
@@ -623,41 +624,16 @@ const Orders = ({ statusFilter = "All", dateFilter = "All" }) => {
                         </div>
                     )}
                 </div>
-
-                {/* Footer Controls */}
-                <div className="p-8 border-t border-gray-50 flex flex-col sm:flex-row items-center justify-between bg-gray-50/30 gap-4">
-
-                    {totalPages > 1 && (
-                        <div className="flex items-center gap-2">
-                            <button
-                                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                                    disabled={currentPage === 1}
-                                    className="px-4 py-2 text-xs font-semibold text-gray-500 hover:text-blue-600 disabled:opacity-50 transition-all border border-gray-200 rounded-lg bg-white"
-                                >
-                                    Previous
-                                </button>
-                                <div className="flex items-center gap-1 overflow-x-auto max-w-[120px] sm:max-w-none hide-scrollbar">
-                                    {[...Array(totalPages)].map((_, i) => (
-                                        <button
-                                            key={i}
-                                            onClick={() => setCurrentPage(i + 1)}
-                                            className={`min-w-[32px] h-8 rounded-lg text-xs font-semibold transition-all ${currentPage === i + 1 ? "bg-blue-600 text-white shadow-md shadow-blue-600/20" : "text-gray-600 hover:bg-gray-100 bg-white border border-gray-200"}`}
-                                        >
-                                            {i + 1}
-                                        </button>
-                                    ))}
-                                </div>
-                                <button
-                                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                                    disabled={currentPage === totalPages}
-                                    className="px-4 py-2 text-xs font-semibold text-gray-500 hover:text-blue-600 disabled:opacity-50 transition-all border border-gray-200 rounded-lg bg-white"
-                                >
-                                    Next
-                                </button>
-                        </div>
-                    )}
-                </div>
             </div>
+
+            <AdminPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={filteredOrders.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+                itemLabel="orders"
+            />
             {/* Logistics Pipeline Modal */}
             {showModal && createPortal(
                 <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4">

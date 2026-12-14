@@ -20,6 +20,7 @@ import { useNavigate } from "react-router-dom";
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import AdminPagination from "../AdminPagination";
 
 const StockDetails = () => {
     const navigate = useNavigate();
@@ -524,42 +525,14 @@ const StockDetails = () => {
             )}
 
             {/* Pagination UI */}
-            {totalPages > 1 && (
-                <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden text-slate-800">
-                    <div className="p-8 flex items-center justify-between bg-gray-50/30">
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                            Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, pagination.total)} of {pagination.total} Stock Records
-                        </p>
-                        <div className="flex items-center gap-2">
-                            <button
-                                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                                disabled={currentPage === 1}
-                                className="px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-400 hover:text-blue-600 disabled:opacity-30 transition-all border border-transparent hover:border-gray-100 rounded-lg"
-                            >
-                                Previous
-                            </button>
-                            <div className="flex items-center gap-1 overflow-x-auto max-w-[150px] sm:max-w-none hide-scrollbar">
-                                {[...Array(totalPages)].map((_, i) => (
-                                    <button
-                                        key={i}
-                                        onClick={() => setCurrentPage(i + 1)}
-                                        className={`min-w-[32px] h-8 rounded-lg text-[10px] font-black transition-all ${currentPage === i + 1 ? "bg-slate-900 text-white shadow-lg" : "text-gray-400 hover:bg-gray-100"}`}
-                                    >
-                                        {i + 1}
-                                    </button>
-                                ))}
-                            </div>
-                            <button
-                                onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                                disabled={currentPage === totalPages}
-                                className="px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-400 hover:text-blue-600 disabled:opacity-30 transition-all border border-transparent hover:border-gray-100 rounded-lg"
-                            >
-                                Next
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <AdminPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={pagination.total}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+                itemLabel="stock records"
+            />
 
             {/* Quick Stock Update Modal */}
             {isModalOpen && selectedProduct && createPortal(

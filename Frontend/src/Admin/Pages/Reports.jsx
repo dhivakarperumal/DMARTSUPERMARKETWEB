@@ -11,6 +11,7 @@ import {
   FiFileText, FiGrid, FiTruck, FiDatabase, FiStar
 } from "react-icons/fi";
 import SummaryStatCard from "../SummaryStatCard";
+import AdminPagination from "../AdminPagination";
 
 /* ──────────────────────────────────────────────
    Utility helpers
@@ -113,24 +114,42 @@ const DateRangeBar = ({ range, setRange, customFrom, setCustomFrom, customTo, se
   />
 );
 
-const Table = ({ id, headers, rows, renderRow, emptyMsg = "No records found" }) => (
-  <div id={id} className="overflow-x-auto">
-    <table className="min-w-full text-xs">
-      <thead>
-        <tr className="bg-[#1b7f29]">
-          {headers.map((h) => (
-            <th key={h} className="px-4 py-3 text-left text-[10px] font-black uppercase tracking-widest text-white whitespace-nowrap">{h}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-gray-50">
-        {rows.length === 0 ? (
-          <tr><td colSpan={headers.length} className="text-center py-12 text-gray-400 font-bold">{emptyMsg}</td></tr>
-        ) : rows.map((row, i) => renderRow(row, i))}
-      </tbody>
-    </table>
-  </div>
-);
+const Table = ({ id, headers, rows, renderRow, emptyMsg = "No records found", itemLabel = "records" }) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.max(1, Math.ceil(rows.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedRows = rows.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
+
+  return (
+    <div>
+      <div id={id} className="overflow-x-auto">
+        <table className="min-w-full text-xs">
+          <thead>
+            <tr className="bg-[#1b7f29]">
+              {headers.map((h) => (
+                <th key={h} className="px-4 py-3 text-left text-[10px] font-black uppercase tracking-widest text-white whitespace-nowrap">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-50">
+            {rows.length === 0 ? (
+              <tr><td colSpan={headers.length} className="text-center py-12 text-gray-400 font-bold">{emptyMsg}</td></tr>
+            ) : paginatedRows.map((row, i) => renderRow(row, (safePage - 1) * itemsPerPage + i))}
+          </tbody>
+        </table>
+      </div>
+      <AdminPagination
+        currentPage={safePage}
+        totalPages={totalPages}
+        totalItems={rows.length}
+        itemsPerPage={itemsPerPage}
+        onPageChange={setCurrentPage}
+        itemLabel={itemLabel}
+      />
+    </div>
+  );
+};
 
 const StatusBadge = ({ status }) => {
   const s = (status || "").toLowerCase();

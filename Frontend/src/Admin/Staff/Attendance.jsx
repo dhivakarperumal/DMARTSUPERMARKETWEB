@@ -11,6 +11,7 @@ import {
 import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
+import AdminPagination from "../AdminPagination";
 
 /* ─── helpers ─── */
 const fmt = (t) => t ? t.slice(0, 5) : "—";
@@ -57,6 +58,10 @@ const Attendance = () => {
   const [summary, setSummary]    = useState([]);     // monthly summary
   const [todayStats, setTodayStats] = useState({});
   const [edited, setEdited] = useState({});          // employee_id → {status,check_in,check_out}
+  const [markPage, setMarkPage] = useState(1);
+  const [historyPage, setHistoryPage] = useState(1);
+  const [summaryPage, setSummaryPage] = useState(1);
+  const itemsPerPage = 10;
 
   const dateBounds = getDateRangeBounds(dateRange, customStart, customEnd);
   const filteredHistory = history.filter(record =>
@@ -65,6 +70,18 @@ const Attendance = () => {
     (!historySearch.trim() ||
       record.employee_name?.toLowerCase().includes(historySearch.trim().toLowerCase()))
   );
+
+  const markTotalPages = Math.max(1, Math.ceil(employees.length / itemsPerPage));
+  const safeMarkPage = Math.min(markPage, markTotalPages);
+  const paginatedEmployees = employees.slice((safeMarkPage - 1) * itemsPerPage, safeMarkPage * itemsPerPage);
+
+  const historyTotalPages = Math.max(1, Math.ceil(filteredHistory.length / itemsPerPage));
+  const safeHistoryPage = Math.min(historyPage, historyTotalPages);
+  const paginatedHistory = filteredHistory.slice((safeHistoryPage - 1) * itemsPerPage, safeHistoryPage * itemsPerPage);
+
+  const summaryTotalPages = Math.max(1, Math.ceil(summary.length / itemsPerPage));
+  const safeSummaryPage = Math.min(summaryPage, summaryTotalPages);
+  const paginatedSummary = summary.slice((safeSummaryPage - 1) * itemsPerPage, safeSummaryPage * itemsPerPage);
   /* ── load today's stats ── */
   const loadTodayStats = useCallback(async () => {
     try {
@@ -256,11 +273,11 @@ const Attendance = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
-                    {employees.map((emp, i) => {
+                    {paginatedEmployees.map((emp, i) => {
                       const ed = edited[emp.id] || {};
                       return (
                         <tr key={emp.id} className="hover:bg-gray-50/50 transition-colors">
-                          <td className="px-4 py-3 text-gray-400 font-bold">{i+1}</td>
+                          <td className="px-4 py-3 text-gray-400 font-bold">{(safeMarkPage - 1) * itemsPerPage + i + 1}</td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-3">
                               <Avatar name={emp.name} photo={emp.photo} />
@@ -304,6 +321,17 @@ const Attendance = () => {
               </div>
             )}
           </div>
+
+          {!loading && (
+            <AdminPagination
+              currentPage={safeMarkPage}
+              totalPages={markTotalPages}
+              totalItems={employees.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setMarkPage}
+              itemLabel="employees"
+            />
+          )}
         </div>
       )}
 
@@ -419,7 +447,7 @@ const Attendance = () => {
                   <tbody className="divide-y divide-gray-50">
                     {filteredHistory.length === 0 ? (
                       <tr><td colSpan={9} className="py-16 text-center text-gray-400 font-bold">No records for this month</td></tr>
-                    ) : filteredHistory.map((r, i) => (
+                    ) : paginatedHistory.map((r, i) => (
                       <tr key={i} className="hover:bg-gray-50/50 transition-colors">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
@@ -458,7 +486,7 @@ const Attendance = () => {
                 <div className="col-span-full rounded-2xl border border-gray-100 bg-white py-16 text-center font-bold text-gray-400 shadow-sm">
                   No attendance records found
                 </div>
-              ) : filteredHistory.map((record, index) => (
+              ) : paginatedHistory.map((record, index) => (
                 <article key={`${record.employee_id || record.employee_name}-${record.date}-${index}`} className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
                   <div className="flex items-center justify-between bg-[#1b7f29] px-5 py-4 text-white">
                     <div className="flex min-w-0 items-center gap-3">
@@ -500,6 +528,17 @@ const Attendance = () => {
               ))}
             </div>
           )}
+
+          {!loading && (
+            <AdminPagination
+              currentPage={safeHistoryPage}
+              totalPages={historyTotalPages}
+              totalItems={filteredHistory.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setHistoryPage}
+              itemLabel="records"
+            />
+          )}
         </div>
       )}
 
@@ -533,7 +572,7 @@ const Attendance = () => {
                   <tbody className="divide-y divide-gray-50">
                     {summary.length === 0 ? (
                       <tr><td colSpan={10} className="py-16 text-center text-gray-400 font-bold">No data for this month</td></tr>
-                    ) : summary.map((r, i) => (
+                    ) : paginatedSummary.map((r, i) => (
                       <tr key={i} className="hover:bg-gray-50/50 transition-colors">
                         <td className="px-4 py-3 font-black text-slate-700">{r.name}</td>
                         <td className="px-4 py-3 text-gray-500">{r.department}</td>
@@ -552,6 +591,17 @@ const Attendance = () => {
               </div>
             )}
           </div>
+
+          {!loading && (
+            <AdminPagination
+              currentPage={safeSummaryPage}
+              totalPages={summaryTotalPages}
+              totalItems={summary.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setSummaryPage}
+              itemLabel="employees"
+            />
+          )}
         </div>
       )}
     </div>

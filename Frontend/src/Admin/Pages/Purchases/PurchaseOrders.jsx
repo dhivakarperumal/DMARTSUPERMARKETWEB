@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import api from "../../../api";
 import DateFilter from "../../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
+import AdminPagination from "../../AdminPagination";
 import { FiFileText, FiPlus, FiSearch, FiEdit2, FiX, FiCheck } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 
@@ -75,6 +76,11 @@ const PurchaseOrders = () => {
     const matchStatus = statusFilter === "All" || o.status === statusFilter;
     return matchSearch && matchStatus && isDateWithinRange(o.purchase_date, dateBounds);
   });
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedOrders = filtered.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
   const counts = STATUSES.reduce((acc, s) => { acc[s] = orders.filter(o => o.status === s).length; return acc; }, {});
 
@@ -159,7 +165,7 @@ const PurchaseOrders = () => {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map(ord => (
+                {paginatedOrders.map(ord => (
                   <tr key={ord.id} className="border-b border-gray-50 hover:bg-amber-50/30 transition-colors group">
                     <td className="py-4 px-5">
                       <p className="text-sm font-bold text-slate-800">{ord.po_number}</p>
@@ -195,6 +201,17 @@ const PurchaseOrders = () => {
           </div>
         )}
       </div>
+
+      {!loading && (
+        <AdminPagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={filtered.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          itemLabel="purchase orders"
+        />
+      )}
 
       {/* Modal */}
       {isModalOpen && createPortal(

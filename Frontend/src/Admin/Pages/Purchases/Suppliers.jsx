@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import api from "../../../api";
 import DateFilter from "../../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
+import AdminPagination from "../../AdminPagination";
 import { FiUsers, FiPlus, FiSearch, FiEdit2, FiTrash2, FiX, FiCheck, FiBook, FiDownload } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 
@@ -127,6 +128,11 @@ const Suppliers = () => {
       .some((value) => String(value || "").toLowerCase().includes(search.trim().toLowerCase()));
     return matchSearch && isDateWithinRange(supplier.created_at, dateBounds);
   });
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.max(1, Math.ceil(filteredSuppliers.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedSuppliers = filteredSuppliers.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
   const hasSupplierFilters = search.trim() || dateRange !== "all";
 
   return (
@@ -196,7 +202,7 @@ const Suppliers = () => {
                 <tr><td colSpan="8" className="px-5 py-10 text-center text-slate-500">Loading suppliers...</td></tr>
               ) : filteredSuppliers.length === 0 ? (
                 <tr><td colSpan="8" className="px-5 py-10 text-center text-slate-500">{hasSupplierFilters ? "No matching suppliers found." : "No suppliers yet."}</td></tr>
-              ) : filteredSuppliers.map((supplier) => (
+              ) : paginatedSuppliers.map((supplier) => (
                 <tr key={supplier.id} className="hover:bg-slate-50/70">
                   <td className="px-5 py-3">
                     <p className="font-semibold text-slate-800">{supplier.supplier_name}</p>
@@ -231,6 +237,17 @@ const Suppliers = () => {
           </table>
         </div>
       </section>
+
+      {!loading && (
+        <AdminPagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={filteredSuppliers.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          itemLabel="suppliers"
+        />
+      )}
 
       {/* ─── Add/Edit Modal ─── */}
       {isModalOpen && createPortal(

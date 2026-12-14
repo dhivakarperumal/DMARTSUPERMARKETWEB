@@ -7,6 +7,7 @@ import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import { useAdminDialog } from "../AdminDialogContext";
+import AdminPagination from "../AdminPagination";
 import {
   FiDollarSign, FiCheck, FiRefreshCw, FiEdit2, FiTrash2,
   FiDownload, FiEye, FiUsers, FiClock, FiSearch, FiX, FiPlus
@@ -303,6 +304,11 @@ const SalaryManagement = () => {
     (s.employee_name || "").toLowerCase().includes(filters.search.toLowerCase()) &&
     isDateWithinRange(s.payment_date, dateBounds)
   );
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedSalaries = filtered.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
   /* ─── render ─── */
   return (
@@ -427,7 +433,7 @@ const SalaryManagement = () => {
                   <tr><td colSpan={8} className="py-16 text-center text-gray-400 font-bold">
                     No salary records. Click "Auto Calculate" to generate from attendance.
                   </td></tr>
-                ) : filtered.map(s => (
+                ) : paginatedSalaries.map(s => (
                   <tr key={s.id} className="hover:bg-gray-50/50 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
@@ -478,6 +484,17 @@ const SalaryManagement = () => {
           </div>
         )}
       </div>
+
+      {!loading && (
+        <AdminPagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={filtered.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          itemLabel="records"
+        />
+      )}
 
       {/* ── Add / Edit Modal ── */}
       {showForm && (

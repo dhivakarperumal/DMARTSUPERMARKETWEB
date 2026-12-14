@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import api from "../../../api";
 import DateFilter from "../../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../../dateFilterUtils";
+import AdminPagination from "../../AdminPagination";
 import { FiRotateCcw, FiPlus, FiSearch, FiX, FiCheck } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 
@@ -99,6 +100,11 @@ const PurchaseReturns = () => {
     const matchSearch = !q || (r.return_number||"").toLowerCase().includes(q) || (r.supplier_name||"").toLowerCase().includes(q);
     return matchSearch && isDateWithinRange(r.return_date, dateBounds);
   });
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedReturns = filtered.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
   const totalReturns = returns.reduce((s,r) => s + parseFloat(r.total_amount||0), 0);
 
@@ -186,7 +192,7 @@ const PurchaseReturns = () => {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map(ret => (
+                {paginatedReturns.map(ret => (
                   <tr key={ret.id} className="border-b border-gray-50 hover:bg-rose-50/20 transition-colors">
                     <td className="py-4 px-5"><p className="text-sm font-bold text-slate-800">{ret.return_number}</p></td>
                     <td className="py-4 px-4 text-xs font-bold text-slate-700">{ret.supplier_name || '—'}</td>
@@ -204,6 +210,17 @@ const PurchaseReturns = () => {
           </div>
         )}
       </div>
+
+      {!loading && (
+        <AdminPagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={filtered.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          itemLabel="returns"
+        />
+      )}
 
       {/* Modal */}
       {isModalOpen && (

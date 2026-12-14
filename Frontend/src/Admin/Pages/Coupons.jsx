@@ -9,6 +9,7 @@ import SummaryStatCard from "../SummaryStatCard";
 import DateFilter from "../DateFilter";
 import { getDateRangeBounds, isDateWithinRange } from "../dateFilterUtils";
 import { useAdminDialog } from "../AdminDialogContext";
+import AdminPagination from "../AdminPagination";
 
 const Coupons = () => {
   const { confirm } = useAdminDialog();
@@ -182,6 +183,11 @@ const Coupons = () => {
     return (code.includes(q) || name.includes(q)) &&
       isDateWithinRange(c.expiry_date, dateBounds);
   });
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.max(1, Math.ceil(filteredCoupons.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const currentCoupons = filteredCoupons.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
 
   const clearListFilters = () => {
     setSearchTerm("");
@@ -327,7 +333,7 @@ const Coupons = () => {
                   </td>
                 </tr>
               ) : (
-                filteredCoupons.map((coupon) => (
+                currentCoupons.map((coupon) => (
                   <tr key={coupon.id} className="hover:bg-gray-50/50 transition-colors">
                     <td className="px-6 py-4">
                       <span className="inline-flex px-3 py-1 bg-gray-100 text-gray-800 font-bold text-xs rounded-lg border border-gray-200">
@@ -382,7 +388,7 @@ const Coupons = () => {
               No coupons found. Create one to get started.
             </div>
           ) : (
-            filteredCoupons.map((coupon) => (
+            currentCoupons.map((coupon) => (
               <div key={coupon.id} className="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition border border-slate-100 flex flex-col gap-4">
                 <div className="flex justify-between items-start gap-4">
                   <div>
@@ -431,6 +437,15 @@ const Coupons = () => {
           )}
         </div>
       )}
+
+      <AdminPagination
+        currentPage={safePage}
+        totalPages={totalPages}
+        totalItems={filteredCoupons.length}
+        itemsPerPage={itemsPerPage}
+        onPageChange={setCurrentPage}
+        itemLabel="coupons"
+      />
 
       {isModalOpen && createPortal(
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[10000] p-4">
