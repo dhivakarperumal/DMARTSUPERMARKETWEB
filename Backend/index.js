@@ -302,6 +302,7 @@ const wishlistRouter = require('./src/routers/wishlistRouter');
 // API Routes
 app.use('/api/auth', authRouter);
 app.use('/api/address', addressRouter);
+app.use('/api/addresses', addressRouter);
 app.use('/api/attendance', attendanceRouter);
 app.use('/api/banners', bannersRouter);
 app.use('/api/cart', cartRouter);

@@ -37,6 +37,8 @@ export default function Address() {
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [form, setForm] = useState(emptyForm(user?.user_id));
 
   const fetchAddresses = async () => {
@@ -98,14 +100,21 @@ export default function Address() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this address?")) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await api.delete(`/addresses/${id}`);
+      await api.delete(`/addresses/${deleteTarget.id}`);
+      if (editingId === deleteTarget.id) {
+        resetForm();
+      }
       toast.success("Address deleted");
+      setDeleteTarget(null);
       fetchAddresses();
     } catch {
       toast.error("Failed to delete address");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -313,7 +322,7 @@ export default function Address() {
                   <FiEdit2 size={12} /> Edit
                 </button>
                 <button
-                  onClick={() => handleDelete(address.id)}
+                  onClick={() => setDeleteTarget(address)}
                   className="flex items-center gap-1.5 rounded-xl bg-gray-50 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-gray-400 transition-all hover:bg-red-50 hover:text-red-500"
                 >
                   <FiTrash2 size={12} /> Delete
@@ -321,6 +330,76 @@ export default function Address() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Custom Delete Confirmation Popup */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onClick={() => !deleting && setDeleteTarget(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-address-title"
+            className="w-full max-w-md rounded-[1.75rem] border border-green-100 bg-white p-6 shadow-[0_25px_70px_rgba(0,0,0,0.2)] sm:p-7"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+                  <FiTrash2 size={22} />
+                </div>
+                <div>
+                  <h3 id="delete-address-title" className="text-lg font-black text-slate-800">
+                    Delete Address?
+                  </h3>
+                  <p className="text-xs font-semibold text-gray-400">
+                    This action cannot be undone.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                aria-label="Close delete confirmation"
+                className="rounded-xl p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-slate-700 disabled:opacity-50"
+              >
+                <FiX size={18} />
+              </button>
+            </div>
+
+            <div className="mt-5 rounded-2xl border border-gray-100 bg-gray-50 p-4 text-xs text-slate-600">
+              <p className="font-bold text-slate-800">{deleteTarget.customer_name}</p>
+              <p className="mt-1 leading-5">{deleteTarget.street_address}</p>
+              {(deleteTarget.city || deleteTarget.state || deleteTarget.zip_code) && (
+                <p className="mt-0.5 text-gray-500">
+                  {[deleteTarget.city, deleteTarget.state, deleteTarget.zip_code].filter(Boolean).join(", ")}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-6 flex items-center gap-3">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className="flex-1 rounded-full border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-gray-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={confirmDelete}
+                className="flex-1 rounded-full bg-red-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-red-100 transition hover:bg-red-700 disabled:opacity-60"
+              >
+                {deleting ? "Deleting..." : "Delete Address"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
